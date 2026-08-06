@@ -1,0 +1,38 @@
+[
+  {
+    "id": "exp-1",
+    "role": "Senior Frontend Engineer",
+    "company": "Tech United FC",
+    "period": "2024 — Present",
+    "description": "Leading frontend architecture for a sports analytics platform serving millions of fans.",
+    "highlights": [
+      "Architected a component library used across 5 product teams",
+      "Reduced initial load time by 45% through code splitting and lazy loading",
+      "Mentored 3 junior engineers and established coding standards"
+    ]
+  },
+  {
+    "id": "exp-2",
+    "role": "Full Stack Developer",
+    "company": "Data Dynamo",
+    "period": "2023 — 2024",
+    "description": "Built and maintained full-stack applications for enterprise clients in the sports industry.",
+    "highlights": [
+      "Shipped 12+ production features across web and mobile platforms",
+      "Implemented real-time data pipelines using WebSockets and Redis",
+      "Improved test coverage from 40% to 85% across core services"
+    ]
+  },
+  {
+    "id": "exp-3",
+    "role": "Frontend Developer Intern",
+    "company": "Pixel Pitch",
+    "period": "2022 — 2023",
+    "description": "Contributed to the development of interactive fan engagement web experiences.",
+    "highlights": [
+      "Built responsive UI components with React and TailwindCSS",
+      "Collaborated with designers to implement pixel-perfect interfaces",
+      "Participated in agile ceremonies and code reviews"
+    ]
+  }
+]

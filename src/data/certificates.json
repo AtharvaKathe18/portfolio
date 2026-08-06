@@ -1,0 +1,56 @@
+[
+  {
+    "id": "cert-1",
+    "title": "AWS Certified Solutions Architect",
+    "issuer": "Amazon Web Services",
+    "date": "2025",
+    "description": "Validated expertise in designing distributed systems on AWS, including compute, storage, networking, and security best practices.",
+    "verifyLink": "https://aws.amazon.com/verification",
+    "icon": "cloud"
+  },
+  {
+    "id": "cert-2",
+    "title": "Meta Front-End Developer",
+    "issuer": "Meta",
+    "date": "2024",
+    "description": "Professional certification covering modern front-end development with React, responsive design, and testing methodologies.",
+    "verifyLink": "https://coursera.org/verify",
+    "icon": "code"
+  },
+  {
+    "id": "cert-3",
+    "title": "Google Cloud Professional Developer",
+    "issuer": "Google Cloud",
+    "date": "2024",
+    "description": "Demonstrated proficiency in building scalable applications on Google Cloud Platform, including CI/CD and microservices.",
+    "verifyLink": "https://cloud.google.com/certification",
+    "icon": "cloud"
+  },
+  {
+    "id": "cert-4",
+    "title": "MongoDB Certified Developer",
+    "issuer": "MongoDB University",
+    "date": "2023",
+    "description": "Certified in designing and implementing data models, aggregation pipelines, and performance optimization with MongoDB.",
+    "verifyLink": "https://learn.mongodb.com",
+    "icon": "database"
+  },
+  {
+    "id": "cert-5",
+    "title": "Docker Certified Associate",
+    "issuer": "Docker",
+    "date": "2023",
+    "description": "Validated skills in containerization, orchestration, and deployment of applications using Docker and Kubernetes.",
+    "verifyLink": "https://training.mirantis.com",
+    "icon": "container"
+  },
+  {
+    "id": "cert-6",
+    "title": "Professional Scrum Master I",
+    "issuer": "Scrum.org",
+    "date": "2022",
+    "description": "Certified understanding of Scrum framework, agile practices, and effective team facilitation in software delivery.",
+    "verifyLink": "https://www.scrum.org",
+    "icon": "users"
+  }
+]

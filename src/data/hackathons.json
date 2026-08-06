@@ -1,0 +1,26 @@
+[
+  {
+    "id": "hack-1",
+    "name": "National Hackathon 2024",
+    "year": "2024",
+    "position": "1st Place",
+    "description": "Built a real-time sports analytics dashboard that processes live match data and generates tactical insights.",
+    "tech": ["Next.js", "WebSockets", "Recharts", "TailwindCSS"]
+  },
+  {
+    "id": "hack-2",
+    "name": "Hack the Future 2023",
+    "year": "2023",
+    "position": "2nd Place",
+    "description": "Developed an AI-powered scouting assistant that summarizes player performance from video highlights.",
+    "tech": ["React", "Python", "OpenAI API", "FFmpeg"]
+  },
+  {
+    "id": "hack-3",
+    "name": "Code for Good 2023",
+    "year": "2023",
+    "position": "Finalist",
+    "description": "Created a volunteer matching platform connecting local nonprofits with skilled developers.",
+    "tech": ["Next.js", "PostgreSQL", "Prisma", "TailwindCSS"]
+  }
+]

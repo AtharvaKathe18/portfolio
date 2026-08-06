@@ -1,0 +1,12 @@
+[
+  { "id": "skill-1", "name": "TypeScript", "level": 90, "category": "frontend" },
+  { "id": "skill-2", "name": "React", "level": 92, "category": "frontend" },
+  { "id": "skill-3", "name": "Next.js", "level": 88, "category": "frontend" },
+  { "id": "skill-4", "name": "TailwindCSS", "level": 90, "category": "frontend" },
+  { "id": "skill-5", "name": "Node.js", "level": 85, "category": "backend" },
+  { "id": "skill-6", "name": "PostgreSQL", "level": 80, "category": "backend" },
+  { "id": "skill-7", "name": "Docker", "level": 75, "category": "tools" },
+  { "id": "skill-8", "name": "Git & CI/CD", "level": 85, "category": "tools" },
+  { "id": "skill-9", "name": "System Design", "level": 78, "category": "other" },
+  { "id": "skill-10", "name": "Testing", "level": 80, "category": "other" }
+]

@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+/* -------------------------------------------------------------------------- */
+/* Design tokens — docs/05_DESIGN_SYSTEM.md                                    */
+/* -------------------------------------------------------------------------- */
+@theme {
+  --color-background: #050505;
+  --color-surface: #111111;
+  --color-gold: #d4af37;
+  --color-foreground: #f8f8f8;
+
+  --font-heading: var(--font-space-grotesk);
+  --font-body: var(--font-inter);
+
+  --radius-card: 1.5rem; /* 24px */
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Reusable recipes                                                           */
+/* -------------------------------------------------------------------------- */
+
+/* Glass card — glass blur + gold border per DESIGN_SYSTEM.md */
+@utility card-glass {
+  @apply border border-gold/15 bg-white/[0.03] backdrop-blur-md;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Base                                                                        */
+/* -------------------------------------------------------------------------- */
+@layer base {
+  :root {
+    color-scheme: dark; /* Dark mode only */
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background font-body text-foreground antialiased;
+  }
+
+  ::selection {
+    @apply bg-gold/30 text-foreground;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-gold;
+  }
+
+  ::-webkit-scrollbar {
+    width: 0.5rem;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-background;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-surface;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-gold/60;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

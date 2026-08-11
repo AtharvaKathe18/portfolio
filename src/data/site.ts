@@ -5,12 +5,11 @@ import type { SiteConfig } from "@/types";
  */
 export const siteConfig: SiteConfig = {
   siteName: "THE JOURNEY",
-  tagline: "Software Engineer · Builder · Problem Solver",
+  tagline: "Backend Engineering · Open Source · Problem Solver",
   description:
-    "An interactive, football-inspired portfolio experience exploring a software engineering journey — scene by scene.",
+    "An interactive, football-inspired portfolio experience exploring the software engineering journey of Atharva Kathe — scene by scene.",
   socials: [
-    { label: "GitHub", href: "https://github.com/yourusername", icon: "github" },
-    { label: "LinkedIn", href: "https://linkedin.com/in/yourusername", icon: "linkedin" },
-    { label: "Twitter", href: "https://twitter.com/yourusername", icon: "twitter" },
+    { label: "GitHub", href: "https://github.com/AtharvaKathe18", icon: "github" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/atharva-kathe-84a178325/", icon: "linkedin" },
   ],
 };

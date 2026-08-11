@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Mail } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -38,6 +38,16 @@ export function ContactSection() {
             </a>
           </Button>
         </motion.div>
+
+        {about.phone && (
+          <motion.p
+            variants={staggerItem}
+            className="mt-4 inline-flex items-center gap-2 text-sm text-foreground/60"
+          >
+            <Phone className="h-4 w-4 text-gold" aria-hidden />
+            {about.phone}
+          </motion.p>
+        )}
 
         {siteConfig.socials.length > 0 && (
           <motion.ul

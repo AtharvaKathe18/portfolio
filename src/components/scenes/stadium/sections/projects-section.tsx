@@ -73,6 +73,31 @@ export function ProjectsSection() {
       >
         {selected && (
           <div className="space-y-6">
+            {/* Screenshots */}
+            {selected.screenshots && selected.screenshots.length > 0 && (
+              <div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-gold">
+                  Screenshots
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  {selected.screenshots.slice(0, 4).map((src) => (
+                    <div
+                      key={src}
+                      className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.02]"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={src}
+                        alt={`${selected.title} screenshot`}
+                        className="h-auto w-full object-cover"
+                        loading="lazy"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <p className="text-sm leading-relaxed text-foreground/70">
               {selected.longDescription}
             </p>

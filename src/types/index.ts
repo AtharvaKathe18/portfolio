@@ -12,6 +12,7 @@ export interface Project {
   github?: string;
   demo?: string;
   image: string;
+  screenshots?: string[];
   featured: boolean;
   year: string;
 }
@@ -23,6 +24,7 @@ export interface Certificate {
   date: string;
   description: string;
   verifyLink?: string;
+  pdf?: string;
   icon: string;
 }
 
@@ -71,6 +73,7 @@ export interface AboutInfo {
   role: string;
   location: string;
   email: string;
+  phone?: string;
   bio: string;
   highlights: string[];
 }

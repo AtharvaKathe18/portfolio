@@ -1,80 +1,36 @@
 [
   {
     "id": "project-1",
-    "title": "Stadium Analytics Dashboard",
-    "slug": "stadium-analytics-dashboard",
-    "description": "Real-time analytics platform for football match data with interactive visualizations.",
-    "longDescription": "A comprehensive analytics dashboard that ingests live match data and presents it through interactive charts, player heatmaps, and tactical overlays. Built for coaches and analysts to make data-driven decisions during matches.",
-    "tech": ["Next.js", "TypeScript", "TailwindCSS", "Recharts", "WebSockets"],
-    "github": "https://github.com/yourusername/stadium-analytics",
-    "demo": "https://stadium-analytics.vercel.app",
-    "image": "/assets/projects/stadium-analytics.png",
+    "title": "Zylem",
+    "slug": "zylem",
+    "description": "Offline-first gamified learning platform optimized for low-bandwidth environments.",
+    "longDescription": "Developed an offline-first learning platform optimized for low-bandwidth environments. Built reusable React components with efficient state management and implemented persistent client-side storage using LocalStorage. Deployed the production-ready application on Vercel using Git version control.",
+    "tech": ["React", "JavaScript", "LocalStorage", "Vercel", "HTML", "CSS"],
+    "demo": "https://zylem.vercel.app",
+    "image": "/projects/Zylem/Screenshot 2026-08-11 220840.png",
+    "screenshots": [
+      "/projects/Zylem/Screenshot 2026-08-11 220840.png",
+      "/projects/Zylem/Screenshot 2026-08-11 220855.png",
+      "/projects/Zylem/Screenshot 2026-08-11 220906.png"
+    ],
     "featured": true,
-    "year": "2025"
+    "year": "2026"
   },
   {
     "id": "project-2",
-    "title": "Transfer Market API",
-    "slug": "transfer-market-api",
-    "description": "RESTful API for football player transfer data with advanced filtering and search.",
-    "longDescription": "A production-grade REST API serving structured player transfer data. Features include pagination, filtering by league and position, fuzzy search, and rate limiting. Documented with OpenAPI and deployed with CI/CD.",
-    "tech": ["Node.js", "Express", "PostgreSQL", "Redis", "Docker"],
-    "github": "https://github.com/yourusername/transfer-market-api",
-    "demo": "https://transfer-market-api.onrender.com",
-    "image": "/assets/projects/transfer-market-api.png",
+    "title": "Open-Source Organization Recommender",
+    "slug": "open-source-organization-recommender",
+    "description": "GSoC-inspired platform that recommends open-source organizations to contributors.",
+    "longDescription": "Designed RESTful APIs using Express.js and JWT authentication. Developed scalable backend services following a modular architecture. Optimized MongoDB aggregation queries for analytics dashboards and implemented secure authentication with role-based authorization.",
+    "tech": ["React", "Node.js", "Express.js", "MongoDB", "REST APIs", "JWT", "GitHub"],
+    "image": "/projects/Open source Org finder/Screenshot 2026-08-11 221011.png",
+    "screenshots": [
+      "/projects/Open source Org finder/Screenshot 2026-08-11 221011.png",
+      "/projects/Open source Org finder/Screenshot 2026-08-11 221046.png",
+      "/projects/Open source Org finder/Screenshot 2026-08-11 221102.png",
+      "/projects/Open source Org finder/Screenshot 2026-08-11 221130.png"
+    ],
     "featured": true,
-    "year": "2025"
-  },
-  {
-    "id": "project-3",
-    "title": "Fan Engagement Platform",
-    "slug": "fan-engagement-platform",
-    "description": "Community platform connecting fans with live match discussions and predictions.",
-    "longDescription": "A real-time community platform where fans can discuss matches, make predictions, and track their accuracy over time. Features include live chat, leaderboards, and push notifications.",
-    "tech": ["React", "Firebase", "TailwindCSS", "Socket.io"],
-    "github": "https://github.com/yourusername/fan-engagement",
-    "demo": "https://fan-engagement.vercel.app",
-    "image": "/assets/projects/fan-engagement.png",
-    "featured": false,
-    "year": "2024"
-  },
-  {
-    "id": "project-4",
-    "title": "Tactics Board",
-    "slug": "tactics-board",
-    "description": "Interactive tactical whiteboard for coaches to plan formations and set pieces.",
-    "longDescription": "A drag-and-drop tactical board that allows coaches to design formations, draw movement lines, and save set-piece routines. Includes a library of common formations and exportable diagrams.",
-    "tech": ["React", "TypeScript", "Framer Motion", "Canvas API"],
-    "github": "https://github.com/yourusername/tactics-board",
-    "demo": "https://tactics-board.vercel.app",
-    "image": "/assets/projects/tactics-board.png",
-    "featured": false,
-    "year": "2024"
-  },
-  {
-    "id": "project-5",
-    "title": "Scouting Reports Generator",
-    "slug": "scouting-reports-generator",
-    "description": "Automated scouting report generator that compiles player statistics into PDF reports.",
-    "longDescription": "A tool that aggregates player statistics from multiple sources and generates professional scouting reports in PDF format. Includes customizable templates and automated data refresh.",
-    "tech": ["Next.js", "Puppeteer", "PostgreSQL", "TailwindCSS"],
-    "github": "https://github.com/yourusername/scouting-reports",
-    "demo": "https://scouting-reports.vercel.app",
-    "image": "/assets/projects/scouting-reports.png",
-    "featured": false,
-    "year": "2023"
-  },
-  {
-    "id": "project-6",
-    "title": "Match Day Companion",
-    "slug": "match-day-companion",
-    "description": "Mobile-first PWA for match day schedules, lineups, and live scores.",
-    "longDescription": "A progressive web app that delivers match day information including schedules, confirmed lineups, and live score updates. Optimized for mobile with offline support and push notifications.",
-    "tech": ["React", "PWA", "IndexedDB", "TailwindCSS"],
-    "github": "https://github.com/yourusername/match-day-companion",
-    "demo": "https://match-day-companion.vercel.app",
-    "image": "/assets/projects/match-day-companion.png",
-    "featured": false,
-    "year": "2023"
+    "year": "2026"
   }
 ]

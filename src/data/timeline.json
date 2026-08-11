@@ -1,37 +1,30 @@
 [
   {
     "id": "timeline-1",
-    "year": "2021",
-    "title": "The First Kickoff",
-    "description": "Wrote my first line of code and discovered a passion for building things on the web.",
-    "icon": "code"
-  },
-  {
-    "id": "timeline-2",
-    "year": "2022",
-    "title": "Joined the Academy",
-    "description": "Enrolled in a rigorous software engineering program, mastering fundamentals of computer science.",
+    "year": "HSE",
+    "title": "Higher Secondary Education",
+    "description": "Completed Higher Secondary Education (HSE) at Indrayani Junior College, Pune.",
     "icon": "graduation"
   },
   {
+    "id": "timeline-2",
+    "year": "2028",
+    "title": "B.Tech Computer Science & Engineering",
+    "description": "Pursuing Bachelor of Technology in Computer Science & Engineering at Pimpri Chinchwad University, Pune — CGPA 9.01/10.",
+    "icon": "code"
+  },
+  {
     "id": "timeline-3",
-    "year": "2023",
-    "title": "First Professional Contract",
-    "description": "Landed my first internship as a front-end developer, shipping production features to real users.",
-    "icon": "briefcase"
+    "year": "Open Source",
+    "title": "Open-Source Engineering Contributions",
+    "description": "Contributed to production-grade open-source projects including OneBusAway, Diomede, and Hyperledger Cacti using GitHub workflow and code reviews.",
+    "icon": "github"
   },
   {
     "id": "timeline-4",
-    "year": "2024",
-    "title": "Started the Starting XI",
-    "description": "Built and shipped multiple full-stack projects, earning recognition in hackathons and open source.",
+    "year": "Hackathons",
+    "title": "Hackathon Achievements",
+    "description": "Runner-up at the PCU Techeon Hackathon and the Smart India Hackathon Internal Round.",
     "icon": "trophy"
-  },
-  {
-    "id": "timeline-5",
-    "year": "2025",
-    "title": "The Main Stadium",
-    "description": "Now building scalable, production-grade applications as a full-stack software engineer.",
-    "icon": "stadium"
   }
 ]

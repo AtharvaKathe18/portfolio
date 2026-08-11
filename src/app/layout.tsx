@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { Inter, Space_Grotesk } from "next/font/google";
 
 import { Navbar } from "@/components/layout/navbar";
-import { siteConfig } from "@/data/site";
 
 import "@/styles/globals.css";
 
@@ -21,29 +20,33 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: siteConfig.siteName,
-    template: `%s — ${siteConfig.siteName}`,
+    default: "Atharva Kathe | Software Engineer",
+    template: `%s — Atharva Kathe`,
   },
-  description: siteConfig.description,
+  description:
+    "Backend Engineering student focused on Java, Node.js, REST APIs and software engineering, with experience building projects and contributing to open-source systems.",
   keywords: [
+    "Atharva Kathe",
     "software engineer",
+    "backend engineer",
     "portfolio",
-    "frontend",
-    "full stack",
-    "react",
-    "next.js",
-    "typescript",
+    "node.js",
+    "java",
+    "open source",
+    "rest apis",
   ],
-  authors: [{ name: siteConfig.siteName }],
+  authors: [{ name: "Atharva Kathe" }],
   openGraph: {
-    title: siteConfig.siteName,
-    description: siteConfig.description,
+    title: "Atharva Kathe | Software Engineer",
+    description:
+      "Backend Engineering student focused on Java, Node.js, REST APIs and software engineering, with experience building projects and contributing to open-source systems.",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: siteConfig.siteName,
-    description: siteConfig.description,
+    title: "Atharva Kathe | Software Engineer",
+    description:
+      "Backend Engineering student focused on Java, Node.js, REST APIs and software engineering, with experience building projects and contributing to open-source systems.",
   },
 };
 
@@ -57,10 +60,26 @@ interface RootLayoutProps {
   children: ReactNode;
 }
 
+/**
+ * RootLayout — global atmosphere injection.
+ * Adds vignette, light streak, particles, and grain.
+ */
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="en" className={`${spaceGrotesk.variable} ${inter.variable}`}>
       <body className="min-h-dvh bg-background font-body text-foreground antialiased">
+        {/* Global atmosphere — Phase 1B */}
+        <div aria-hidden className="atmosphere-vignette" />
+        <div aria-hidden className="atmosphere-light-streak" />
+        <div aria-hidden className="atmosphere-particles">
+          <div className="particle" />
+          <div className="particle" />
+          <div className="particle" />
+          <div className="particle" />
+          <div className="particle" />
+        </div>
+        <div aria-hidden className="atmosphere-grain" />
+
         <Navbar />
         <main>{children}</main>
       </body>

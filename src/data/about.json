@@ -1,13 +1,14 @@
 {
-  "name": "Your Name",
-  "role": "Software Engineer",
-  "location": "India",
-  "email": "hello@yourname.dev",
-  "bio": "I'm a software engineer who treats every project like a match — with strategy, discipline, and a relentless drive to improve. From architecting scalable systems to crafting pixel-perfect interfaces, I build products that perform under pressure.",
+  "name": "Atharva Kathe",
+  "role": "Backend Engineering Student",
+  "location": "Pune, Maharashtra, India",
+  "email": "atharva.kathe24@pcu.edu.in",
+  "phone": "+91-7709377830",
+  "bio": "Backend Engineering student focused on Java, Node.js, REST APIs and software engineering, with experience building projects and contributing to open-source systems.",
   "highlights": [
-    "3+ years building production software",
-    "Full-stack engineer with frontend focus",
-    "Open source contributor and community builder",
-    "Passionate about clean architecture and performance"
+    "B.Tech Computer Science & Engineering — CGPA 9.01/10",
+    "Open-source contributor to OneBusAway, Diomede, and Hyperledger Cacti",
+    "Experience with Node.js, Express.js, REST APIs, and JWT authentication",
+    "Active hackathon participant — Runner-up at PCU Techeon and SIH Internal Round"
   ]
 }

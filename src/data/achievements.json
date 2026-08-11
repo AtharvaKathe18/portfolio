@@ -1,26 +1,14 @@
 [
   {
     "id": "ach-1",
-    "title": "Open Source Contributor",
-    "description": "Contributed to 15+ open source projects with 200+ merged pull requests.",
-    "icon": "github"
-  },
-  {
-    "id": "ach-2",
-    "title": "Hackathon Winner",
-    "description": "First place at the National Hackathon 2024 with a real-time sports analytics tool.",
+    "title": "Runner-up — PCU Techeon Hackathon",
+    "description": "Achieved Runner-up position at the PCU Techeon Hackathon.",
     "icon": "trophy"
   },
   {
-    "id": "ach-3",
-    "title": "Technical Speaker",
-    "description": "Spoke at 5+ developer conferences on modern frontend architecture.",
-    "icon": "mic"
-  },
-  {
-    "id": "ach-4",
-    "title": "Community Builder",
-    "description": "Founded a local developer community with 500+ active members.",
-    "icon": "users"
+    "id": "ach-2",
+    "title": "Runner-up — Smart India Hackathon Internal Round",
+    "description": "Achieved Runner-up position at the Smart India Hackathon Internal Round.",
+    "icon": "trophy"
   }
 ]

@@ -45,35 +45,33 @@ function CinematicCamera({ phase, onArrive }: { phase: CameraPhase; onArrive?: (
 }
 
 /** A slowly rotating double helix built from instanced-looking 3D beads and rungs. */
-function DnaHelix() {
+function NetworkCore() {
   const group = useRef<Group | null>(null);
-  const basePairs = Array.from({ length: 34 }, (_, i) => {
-    const y = i * 0.34 - 5.6;
-    const angle = i * 0.48;
-    const radius = 2.1;
-    return {
-      y, angle,
-      a: [Math.cos(angle) * radius, y, Math.sin(angle) * radius] as [number, number, number],
-      b: [Math.cos(angle + Math.PI) * radius, y, Math.sin(angle + Math.PI) * radius] as [number, number, number],
-    };
+  const nodes = Array.from({ length: 18 }, (_, i) => {
+    const angle = (i / 18) * Math.PI * 2;
+    const radius = i % 3 === 0 ? 5.2 : 3.8;
+    const y = Math.sin(i * 1.7) * 2.5;
+    return [Math.cos(angle) * radius, y, Math.sin(angle) * radius] as [number, number, number];
   });
-  useFrame((_, delta) => { if (group.current) group.current.rotation.y += delta * 0.12; });
+  useFrame((_, delta) => { if (group.current) group.current.rotation.y += delta * 0.1; });
   return (
-    <group ref={group} position={[0, 4, 0]}>
-      {basePairs.map((pair, i) => (
-        <group key={i}>
-          <mesh position={pair.a}><sphereGeometry args={[0.19, 16, 16]} /><meshStandardMaterial color="#55d6c2" emissive="#147d78" emissiveIntensity={0.55} metalness={0.45} roughness={0.25} /></mesh>
-          <mesh position={pair.b}><sphereGeometry args={[0.19, 16, 16]} /><meshStandardMaterial color="#8b9cff" emissive="#3847a8" emissiveIntensity={0.55} metalness={0.45} roughness={0.25} /></mesh>
-          <mesh position={[0, pair.y, 0]} rotation={[0, 0, Math.PI / 2]}>
-            <cylinderGeometry args={[0.045, 0.045, 4.15, 8]} />
-            <meshStandardMaterial color={i % 2 ? "#d2e7ed" : "#79b9ca"} emissive="#235a69" emissiveIntensity={0.25} />
-          </mesh>
-        </group>
-      ))}
+    <group ref={group} position={[0, 3.5, 0]}>
+      <mesh><icosahedronGeometry args={[1.35, 2]} /><meshStandardMaterial color="#55d6c2" emissive="#147d78" emissiveIntensity={0.8} metalness={0.65} roughness={0.2} wireframe /></mesh>
+      <mesh><dodecahedronGeometry args={[0.8, 1]} /><meshStandardMaterial color="#8b9cff" emissive="#3847a8" emissiveIntensity={0.8} metalness={0.55} roughness={0.2} /></mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[2.4, 0.025, 8, 80]} /><meshStandardMaterial color="#79b9ca" emissive="#235a69" emissiveIntensity={0.8} /></mesh>
+      {nodes.map((p, i) => {
+        const length = Math.hypot(p[0], p[1], p[2]);
+        const midpoint: [number, number, number] = [p[0] / 2, p[1] / 2, p[2] / 2];
+        const yaw = Math.atan2(p[0], p[2]);
+        const pitch = Math.atan2(Math.hypot(p[0], p[2]), p[1]);
+        return <group key={i}>
+          <mesh position={p}><sphereGeometry args={[i % 3 === 0 ? 0.24 : 0.16, 16, 16]} /><meshStandardMaterial color={i % 2 ? "#8b9cff" : "#55d6c2"} emissive={i % 2 ? "#3847a8" : "#147d78"} emissiveIntensity={0.65} metalness={0.5} roughness={0.22} /></mesh>
+          <mesh position={midpoint} rotation={[pitch, yaw, 0]}><cylinderGeometry args={[0.025, 0.025, length, 6]} /><meshStandardMaterial color="#9ccbd6" emissive="#235a69" emissiveIntensity={0.45} /></mesh>
+        </group>;
+      })}
     </group>
   );
 }
-
 function ServiceCluster({ position, scale = 1, color = "#7ce5d2" }: { position: [number, number, number]; scale?: number; color?: string }) {
   return (
     <group position={position} scale={scale}>
@@ -113,9 +111,9 @@ function InfrastructureField() {
     <group ref={group}>
       <NetworkCore />
       <ServiceCluster position={[-7, 5, -3]} scale={0.8} color="#72b7ff" />
-      <Molecule position={[7, 1, -4]} scale={0.65} color="#e1b7ff" />
-      <Molecule position={[-6, -1, 4]} scale={0.55} color="#77e0ba" />
-      <Molecule position={[6, 8, 3]} scale={0.72} color="#77e0ba" />
+      <ServiceCluster position={[7, 1, -4]} scale={0.65} color="#e1b7ff" />
+      <ServiceCluster position={[-6, -1, 4]} scale={0.55} color="#77e0ba" />
+      <ServiceCluster position={[6, 8, 3]} scale={0.72} color="#77e0ba" />
     </group>
   );
 }

@@ -79,11 +79,16 @@ export function StadiumScene() {
 
         {/* ========== STADIUM FALLBACK ENVIRONMENT ========== */}
         {!webglAvailable && (
-          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden bg-[radial-gradient(ellipse_at_center,rgba(45,190,115,0.14),transparent_55%)]">
-            <div className="absolute left-1/2 top-1/2 h-[22rem] w-[22rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-emerald-200/20" />
-            <div className="absolute left-1/2 top-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-lime-200/10" />
-            <div className="absolute left-[18%] top-[22%] h-40 w-40 rounded-full bg-teal-300/10 blur-3xl" />
-            <div className="absolute bottom-[15%] right-[15%] h-56 w-56 rounded-full bg-indigo-400/10 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden bg-[#07130f]">
+            <div className="absolute inset-x-[5%] top-[18%] h-[62%] rounded-[48%] border border-white/10 bg-gradient-to-b from-emerald-900/50 to-emerald-950/70 shadow-[0_0_100px_rgba(34,197,94,0.12)]">
+              <div className="absolute inset-[7%] border border-white/35" />
+              <div className="absolute left-1/2 top-[7%] h-[86%] border-l border-white/30" />
+              <div className="absolute left-1/2 top-1/2 aspect-square w-[22%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/30" />
+              <div className="absolute left-[7%] top-[28%] h-[44%] w-[15%] border border-white/30" />
+              <div className="absolute right-[7%] top-[28%] h-[44%] w-[15%] border border-white/30" />
+            </div>
+            <div className="absolute left-[12%] top-0 h-52 w-52 rounded-full bg-sky-200/15 blur-[90px]" />
+            <div className="absolute right-[12%] top-0 h-52 w-52 rounded-full bg-sky-200/15 blur-[90px]" />
           </div>
         )}
 

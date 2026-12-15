@@ -22,7 +22,7 @@ type SectionId = "about" | "skills" | "projects" | "experience" | "achievements"
 
 /**
  * StadiumScene — scene 7 "Main Stadium" (docs/06_SCENES.md).
- * Cinematic portfolio command center with stadium environment.
+ * Cinematic software portfolio command center with a 3D infrastructure environment.
  */
 export function StadiumScene() {
   const [activeSection, setActiveSection] = useState<SectionId>(null);
@@ -68,7 +68,7 @@ export function StadiumScene() {
   const contentY = uiVisible || !webglAvailable ? 0 : 20;
 
   return (
-    <SceneContainer sectionId="stadium" label="Research portfolio scene" className="min-h-dvh">
+    <SceneContainer sectionId="stadium" label="Software engineering portfolio scene" className="min-h-dvh">
       <div className="relative flex flex-1 flex-col overflow-hidden">
         {/* ========== 3D STADIUM ENVIRONMENT ========== */}
         {webglAvailable && (
@@ -77,7 +77,7 @@ export function StadiumScene() {
           </div>
         )}
 
-        {/* ========== MOLECULAR FALLBACK ENVIRONMENT ========== */}
+        {/* ========== NETWORK FALLBACK ENVIRONMENT ========== */}
         {!webglAvailable && (
           <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden bg-[radial-gradient(ellipse_at_center,rgba(87,214,197,0.12),transparent_55%)]">
             <div className="absolute left-1/2 top-1/2 h-[22rem] w-[22rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-teal-200/15" />

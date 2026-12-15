@@ -21,9 +21,9 @@ export function ProjectsSection() {
   return (
     <section id="projects" aria-labelledby="projects-heading" className="scroll-mt-24 py-20">
       <SectionHeading
-        eyebrow="The Portfolio"
-        title="Research Projects"
-        description="Research projects spanning nanotechnology, molecular biology and environmental biotechnology."
+        eyebrow="Selected Work"
+        title="Software Projects"
+        description="Applications and backend platforms built with modern web technologies."
       />
 
       <motion.div
@@ -73,7 +73,7 @@ export function ProjectsSection() {
       >
         {selected && (
           <div className="space-y-6">
-            {/* Screenshots */}
+            {/* Project previews */}
             {selected.screenshots && selected.screenshots.length > 0 && (
               <div>
                 <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-gold">
@@ -104,7 +104,7 @@ export function ProjectsSection() {
 
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-gold">
-                Tech Stack
+                Technology
               </p>
               <div className="flex flex-wrap gap-2">
                 {selected.tech.map((tech) => (

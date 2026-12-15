@@ -6,7 +6,7 @@ export const siteConfig: SiteConfig = {
   tagline: "Backend Engineering · Open Source · Cloud",
   description: "Building reliable backend systems, useful APIs and cloud-native software.",
   socials: [
-    { label: "LinkedIn", href: "https://linkedin.com/in/atharva-kathe-84a178325/" },
-    { label: "GitHub", href: "https://github.com/AtharvaKathe18" },
+    { label: "LinkedIn", icon: "linkedin", href: "https://linkedin.com/in/atharva-kathe-84a178325/" },
+    { label: "GitHub", icon: "github", href: "https://github.com/AtharvaKathe18" },
   ],
 };

@@ -7,11 +7,7 @@ import { User, Briefcase, Code, FolderGit2, Award, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SceneContainer } from "@/components/layout/scene-container";
 import { StadiumEnvironment } from "@/components/three/StadiumEnvironment";
-import {
-  floodlightReveal,
-  pitchReveal,
-  standsReveal,
-} from "@/lib/motion";
+import { staggerContainer } from "@/lib/motion";
 import { AboutSection } from "@/components/scenes/stadium/sections/about-section";
 import { SkillsSection } from "@/components/scenes/stadium/sections/skills-section";
 import { ExperienceSection } from "@/components/scenes/stadium/sections/experience-section";
@@ -82,52 +78,13 @@ export function StadiumScene() {
           </div>
         )}
 
-        {/* ========== FALLBACK CSS ENVIRONMENT (V1) ========== */}
+        {/* ========== MOLECULAR FALLBACK ENVIRONMENT ========== */}
         {!webglAvailable && (
-          <div aria-hidden className="pointer-events-none absolute inset-0">
-            {/* Night sky */}
-            <div className="absolute inset-0 bg-gradient-to-b from-background via-background to-transparent" />
-
-            {/* Distant stadium silhouette */}
-            <motion.div
-              variants={standsReveal}
-              initial="hidden"
-              animate="visible"
-              className="absolute left-0 right-0 top-0 h-1/3"
-            >
-              <div className="absolute inset-0 bg-gradient-to-b from-gold/[0.03] to-transparent blur-3xl" />
-              <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
-            </motion.div>
-
-            {/* Floodlights */}
-            <motion.div
-              variants={floodlightReveal}
-              initial="hidden"
-              animate="visible"
-              className="absolute left-[10%] top-0 h-64 w-64"
-            >
-              <div className="h-full w-full rounded-full bg-gold/10 blur-3xl" />
-            </motion.div>
-            <motion.div
-              variants={floodlightReveal}
-              initial="hidden"
-              animate="visible"
-              transition={{ delay: 0.2 }}
-              className="absolute right-[10%] top-0 h-64 w-64"
-            >
-              <div className="h-full w-full rounded-full bg-gold/10 blur-3xl" />
-            </motion.div>
-
-            {/* Pitch */}
-            <motion.div
-              variants={pitchReveal}
-              initial="hidden"
-              animate="visible"
-              className="absolute bottom-0 left-0 right-0 h-1/4"
-            >
-              <div className="absolute inset-0 bg-gradient-to-t from-gold/[0.02] via-transparent to-transparent" />
-              <div className="absolute bottom-8 left-1/2 h-32 w-32 -translate-x-1/2 rounded-full border border-gold/10" />
-            </motion.div>
+          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden bg-[radial-gradient(ellipse_at_center,rgba(87,214,197,0.12),transparent_55%)]">
+            <div className="absolute left-1/2 top-1/2 h-[22rem] w-[22rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-teal-200/15" />
+            <div className="absolute left-1/2 top-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan-200/10" />
+            <div className="absolute left-[18%] top-[22%] h-40 w-40 rounded-full bg-teal-300/10 blur-3xl" />
+            <div className="absolute bottom-[15%] right-[15%] h-56 w-56 rounded-full bg-indigo-400/10 blur-3xl" />
           </div>
         )}
 

@@ -13,8 +13,32 @@
   },
   {
     "id": "ach-3",
-    "title": "ICH-GCP Certification",
-    "description": "Completed Good Clinical Practice training based on ICH-GCP guidelines in June 2025.",
+    "title": "Good Clinical Practice (ICH-GCP)",
+    "description": "Completed ICH-GCP training in June 2025.",
     "icon": "award"
+  },
+  {
+    "id": "ach-4",
+    "title": "Clinical Data Management: Basics to Advance",
+    "description": "Completed course covering foundational and advanced clinical data management concepts — Udemy.",
+    "icon": "database"
+  },
+  {
+    "id": "ach-5",
+    "title": "SQL Fundamentals",
+    "description": "Completed foundational SQL training — Udemy.",
+    "icon": "database"
+  },
+  {
+    "id": "ach-6",
+    "title": "Experimental Biotechnology",
+    "description": "Completed NPTEL course offered by IIT Guwahati.",
+    "icon": "flask-conical"
+  },
+  {
+    "id": "ach-7",
+    "title": "Basics of Phytochemistry",
+    "description": "Completed foundational training in phytochemistry.",
+    "icon": "flask-conical"
   }
 ]

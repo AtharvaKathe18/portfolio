@@ -1,13 +1,13 @@
-# Manasi Kathe — Biotechnology Portfolio
+# Atharva Kathe — Software Engineering Portfolio
 
-An immersive biotechnology and molecular biology portfolio featuring an interactive Three.js DNA double helix, animated research sections, scientific project imagery and a responsive layout.
+An immersive software engineering portfolio featuring an interactive 3D network-infrastructure scene, backend and full-stack projects, open-source contributions, technical skills and selected certifications.
 
 ## Technology
 
 - Next.js 15 App Router and React 19
 - TypeScript
 - Tailwind CSS 4
-- Three.js, React Three Fiber and Drei for the interactive molecular scene
+- Three.js, React Three Fiber and Drei for the interactive 3D scene
 - Framer Motion for transitions and section animations
 - Lucide icons
 
@@ -18,7 +18,7 @@ pnpm install
 pnpm dev
 ```
 
-Production checks:
+Run production checks before deployment:
 
 ```bash
 pnpm typecheck
@@ -31,13 +31,13 @@ pnpm build
 Content is maintained in `src/data/`:
 
 - `about.json` — biography, education and highlights
-- `experience.json` — research placements and internships
-- `projects.json` — nanoparticle, AMD and PGPR projects
-- `skills.json` — laboratory, molecular biology and clinical research skills
-- `timeline.json` — education and research milestones
-- `certificates.json` and `achievements.json` — training and academic credentials
+- `experience.json` — open-source contributions
+- `projects.json` — Zylem and the open-source organization recommender
+- `skills.json` — programming, backend, cloud, DevOps and CS skills
+- `timeline.json` — education and learning milestones
+- `certificates.json` and `achievements.json` — selected certificates and achievements
 - `site.ts` — website title, description and social links
 
 ## Deployment
 
-The project is configured for a standard Next.js deployment (for example, Vercel). Add verified public contact and social links to `src/data/about.json` and `src/data/site.ts` before publishing them.
+The project is configured for a standard Next.js deployment (for example, Vercel). Contact and social links are sourced from the uploaded resume.

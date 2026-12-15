@@ -1,36 +1,57 @@
 [
   {
     "id": "project-1",
-    "title": "Zylem",
-    "slug": "zylem",
-    "description": "Offline-first gamified learning platform optimized for low-bandwidth environments.",
-    "longDescription": "Developed an offline-first learning platform optimized for low-bandwidth environments. Built reusable React components with efficient state management and implemented persistent client-side storage using LocalStorage. Deployed the production-ready application on Vercel using Git version control.",
-    "tech": ["React", "JavaScript", "LocalStorage", "Vercel", "HTML", "CSS"],
-    "demo": "https://zylem.vercel.app",
-    "image": "/projects/Zylem/Screenshot 2026-08-11 220840.png",
-    "screenshots": [
-      "/projects/Zylem/Screenshot 2026-08-11 220840.png",
-      "/projects/Zylem/Screenshot 2026-08-11 220855.png",
-      "/projects/Zylem/Screenshot 2026-08-11 220906.png"
+    "title": "Antifungal Evaluation of Silver and Zinc Oxide Nanoparticles",
+    "slug": "nanoparticle-antifungal-study",
+    "description": "Evaluation of AgNPs and ZnONPs against the phytopathogenic fungus Fusarium oxysporum.",
+    "longDescription": "MSc dissertation investigating the antifungal potential of chemically synthesized silver and zinc oxide nanoparticles against Fusarium oxysporum. Nanoparticles were characterized by DLS and zeta potential analysis. Antifungal activity was evaluated using MIC, well diffusion and poisoned plate assays. ZnONPs showed concentration-dependent inhibition in the poisoned plate assay, while limited diffusion was observed in agar-based assays.",
+    "tech": [
+      "Nanoparticle synthesis",
+      "DLS",
+      "Zeta potential",
+      "MIC assay",
+      "Well diffusion",
+      "Poisoned plate assay",
+      "Fungal culture"
     ],
+    "image": "https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=1200&q=85",
+    "screenshots": [],
     "featured": true,
-    "year": "2026"
+    "year": "2025"
   },
   {
     "id": "project-2",
-    "title": "Open-Source Organization Recommender",
-    "slug": "open-source-organization-recommender",
-    "description": "GSoC-inspired platform that recommends open-source organizations to contributors.",
-    "longDescription": "Designed RESTful APIs using Express.js and JWT authentication. Developed scalable backend services following a modular architecture. Optimized MongoDB aggregation queries for analytics dashboards and implemented secure authentication with role-based authorization.",
-    "tech": ["React", "Node.js", "Express.js", "MongoDB", "REST APIs", "JWT", "GitHub"],
-    "image": "/projects/Open source Org finder/Screenshot 2026-08-11 221011.png",
-    "screenshots": [
-      "/projects/Open source Org finder/Screenshot 2026-08-11 221011.png",
-      "/projects/Open source Org finder/Screenshot 2026-08-11 221046.png",
-      "/projects/Open source Org finder/Screenshot 2026-08-11 221102.png",
-      "/projects/Open source Org finder/Screenshot 2026-08-11 221130.png"
+    "title": "AMD Molecular Biology Research",
+    "slug": "amd-aflibercept-project",
+    "description": "Molecular biology project related to age-related macular degeneration and aflibercept expression.",
+    "longDescription": "Ongoing molecular biology work involving cloned constructs, plasmid isolation and transfection of HEK293 cells. Work has included maxi-preparation, restriction digestion for plasmid confirmation, transfection experiments and Western blot analysis. Current work focuses on troubleshooting expression detection and optimizing experimental conditions.",
+    "tech": [
+      "Plasmid isolation",
+      "Maxi prep",
+      "Restriction digestion",
+      "HEK293 cell culture",
+      "Cell transfection",
+      "Western blotting"
     ],
+    "image": "https://images.unsplash.com/photo-1579154204601-01588f351e67?w=1200&q=85",
+    "screenshots": [],
     "featured": true,
-    "year": "2026"
+    "year": "Ongoing"
+  },
+  {
+    "id": "project-3",
+    "title": "Glyphosate Degradation by PGPR",
+    "slug": "glyphosate-degradation-pgpr",
+    "description": "Undergraduate project exploring glyphosate degradation by plant growth-promoting rhizobacteria.",
+    "longDescription": "BSc project investigating glyphosate degradation by plant growth-promoting rhizobacteria (PGPR), with thin-layer chromatography (TLC) used to detect glycine as a degradation-related product.",
+    "tech": [
+      "PGPR",
+      "Glyphosate degradation",
+      "TLC"
+    ],
+    "image": "https://images.unsplash.com/photo-1581093458791-9d42e3c9f4f4?w=1200&q=85",
+    "screenshots": [],
+    "featured": false,
+    "year": "2023"
   }
 ]

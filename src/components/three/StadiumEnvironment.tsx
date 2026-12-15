@@ -106,12 +106,12 @@ function LabAtmosphere() {
   );
 }
 
-function MolecularField() {
+function InfrastructureField() {
   const group = useRef<Group | null>(null);
   useFrame((_, delta) => { if (group.current) group.current.rotation.y -= delta * 0.035; });
   return (
     <group ref={group}>
-      <DnaHelix />
+      <NetworkCore />
       <Molecule position={[-7, 5, -3]} scale={0.8} color="#72b7ff" />
       <Molecule position={[7, 1, -4]} scale={0.65} color="#e1b7ff" />
       <Molecule position={[-6, -1, 4]} scale={0.55} color="#77e0ba" />
@@ -144,7 +144,7 @@ export function StadiumEnvironment({ onReady, onInteractive }: StadiumEnvironmen
       <Suspense fallback={null}>
         <CinematicCamera phase={phase} onArrive={reduceMotion ? undefined : handlePhaseComplete} />
         <LabAtmosphere />
-        <MolecularField />
+        <InfrastructureField />
         {!reduceMotion && phase === "interactive" && <OrbitControls enablePan={false} enableZoom enableRotate maxPolarAngle={Math.PI / 1.7} minDistance={10} maxDistance={38} target={[0, 4, 0]} />}
       </Suspense>
     </Canvas>

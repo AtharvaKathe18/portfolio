@@ -7,17 +7,17 @@ import skills from "@/data/skills.json";
 import type { Skill } from "@/types";
 
 const categoryLabels: Record<Skill["category"], string> = {
-  frontend: "Molecular Biology & Cell Culture",
-  backend: "Biotechnology & Analytical Techniques",
-  tools: "Clinical Research & Data",
-  other: "Additional Skills",
+  frontend: "Languages & Programming",
+  backend: "Backend & API Development",
+  tools: "Cloud, DevOps & Systems",
+  other: "Databases & Core Computer Science",
 };
 
 export function SkillsSection() {
   const categories = Object.keys(categoryLabels) as Skill["category"][];
   return (
     <section id="skills" aria-labelledby="skills-heading" className="scroll-mt-24 py-20">
-      <SectionHeading eyebrow="Laboratory Toolkit" title="Technical Skills" description="Methods, instruments and workflows used across research and clinical studies." />
+      <SectionHeading eyebrow="Engineering Toolkit" title="Technical Skills" description="Languages, backend frameworks, infrastructure tools and computer science foundations." />
       <div className="grid gap-6 lg:grid-cols-2">
         {categories.map((category) => {
           const items = skills.filter((skill) => skill.category === category);

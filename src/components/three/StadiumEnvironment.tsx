@@ -107,7 +107,7 @@ function LabAtmosphere() {
 }
 
 function MolecularField() {
-  const group = useRef<THREE.Group>(null);
+  const group = useRef<Group | null>(null);
   useFrame((_, delta) => { if (group.current) group.current.rotation.y -= delta * 0.035; });
   return (
     <group ref={group}>

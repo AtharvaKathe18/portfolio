@@ -1,57 +1,44 @@
 [
   {
     "id": "project-1",
-    "title": "Antifungal Evaluation of Silver and Zinc Oxide Nanoparticles",
-    "slug": "nanoparticle-antifungal-study",
-    "description": "Evaluation of AgNPs and ZnONPs against the phytopathogenic fungus Fusarium oxysporum.",
-    "longDescription": "MSc dissertation investigating the antifungal potential of chemically synthesized silver and zinc oxide nanoparticles against Fusarium oxysporum. Nanoparticles were characterized by DLS and zeta potential analysis. Antifungal activity was evaluated using MIC, well diffusion and poisoned plate assays. ZnONPs showed concentration-dependent inhibition in the poisoned plate assay, while limited diffusion was observed in agar-based assays.",
+    "title": "Zylem — Offline-First Gamified Learning Platform",
+    "slug": "zylem-offline-learning",
+    "description": "An offline-first learning platform designed for reliable use in low-bandwidth environments.",
+    "longDescription": "Built a gamified learning platform with reusable React components and client-side persistence. Implemented LocalStorage to retain user progress and deployed the application to Vercel using Git version control.",
     "tech": [
-      "Nanoparticle synthesis",
-      "DLS",
-      "Zeta potential",
-      "MIC assay",
-      "Well diffusion",
-      "Poisoned plate assay",
-      "Fungal culture"
+      "React",
+      "JavaScript",
+      "LocalStorage",
+      "HTML",
+      "CSS",
+      "Vercel",
+      "Git"
     ],
-    "image": "https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=1200&q=85",
+    "image": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&q=85",
     "screenshots": [],
     "featured": true,
-    "year": "2025"
+    "year": "2025",
+    "demo": "https://zylem.vercel.app"
   },
   {
     "id": "project-2",
-    "title": "AMD Molecular Biology Research",
-    "slug": "amd-aflibercept-project",
-    "description": "Molecular biology project related to age-related macular degeneration and aflibercept expression.",
-    "longDescription": "Ongoing molecular biology work involving cloned constructs, plasmid isolation and transfection of HEK293 cells. Work has included maxi-preparation, restriction digestion for plasmid confirmation, transfection experiments and Western blot analysis. Current work focuses on troubleshooting expression detection and optimizing experimental conditions.",
+    "title": "Open-Source Organization Recommender",
+    "slug": "open-source-organization-recommender",
+    "description": "A GSoC-inspired platform to help users discover open-source organizations.",
+    "longDescription": "Designed RESTful APIs with Express.js and JWT authentication, developed modular backend services, optimized MongoDB aggregation queries for analytics dashboards, and implemented secure authentication with role-based authorization.",
     "tech": [
-      "Plasmid isolation",
-      "Maxi prep",
-      "Restriction digestion",
-      "HEK293 cell culture",
-      "Cell transfection",
-      "Western blotting"
+      "React",
+      "Node.js",
+      "Express",
+      "MongoDB",
+      "REST APIs",
+      "JWT",
+      "GitHub"
     ],
-    "image": "https://images.unsplash.com/photo-1579154204601-01588f351e67?w=1200&q=85",
+    "image": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&q=85",
     "screenshots": [],
     "featured": true,
-    "year": "Ongoing"
-  },
-  {
-    "id": "project-3",
-    "title": "Glyphosate Degradation by PGPR",
-    "slug": "glyphosate-degradation-pgpr",
-    "description": "Undergraduate project exploring glyphosate degradation by plant growth-promoting rhizobacteria.",
-    "longDescription": "BSc project investigating glyphosate degradation by plant growth-promoting rhizobacteria (PGPR), with thin-layer chromatography (TLC) used to detect glycine as a degradation-related product.",
-    "tech": [
-      "PGPR",
-      "Glyphosate degradation",
-      "TLC"
-    ],
-    "image": "https://images.unsplash.com/photo-1581093458791-9d42e3c9f4f4?w=1200&q=85",
-    "screenshots": [],
-    "featured": false,
-    "year": "2023"
+    "year": "2025",
+    "demo": "https://open-source-organisation-portal.vercel.app"
   }
 ]

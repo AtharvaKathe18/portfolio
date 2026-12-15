@@ -1,44 +1,26 @@
 [
   {
     "id": "ach-1",
-    "title": "MSc Biotechnology — CGPA 9.29/10",
-    "description": "Completed postgraduate studies at Bharati Vidyapeeth, Pune, in 2025.",
-    "icon": "graduation-cap"
+    "title": "Runner-up — PCU Techeon Hackathon",
+    "description": "Recognized as runner-up at the PCU Techeon Hackathon.",
+    "icon": "trophy"
   },
   {
     "id": "ach-2",
-    "title": "BSc Biotechnology — CGPA 8.88/10",
-    "description": "Completed undergraduate studies at Modern College, Pune, in 2023.",
-    "icon": "graduation-cap"
-  },
-  {
-    "id": "ach-3",
-    "title": "Good Clinical Practice (ICH-GCP)",
-    "description": "Completed ICH-GCP training in June 2025.",
+    "title": "Runner-up — Smart India Hackathon Internal Round",
+    "description": "Secured runner-up position in the internal round.",
     "icon": "award"
   },
   {
+    "id": "ach-3",
+    "title": "20+ Professional Certifications",
+    "description": "Resume lists professional certifications across Google, Meta, AWS, IBM and Coursera.",
+    "icon": "graduation-cap"
+  },
+  {
     "id": "ach-4",
-    "title": "Clinical Data Management: Basics to Advance",
-    "description": "Completed course covering foundational and advanced clinical data management concepts — Udemy.",
-    "icon": "database"
-  },
-  {
-    "id": "ach-5",
-    "title": "SQL Fundamentals",
-    "description": "Completed foundational SQL training — Udemy.",
-    "icon": "database"
-  },
-  {
-    "id": "ach-6",
-    "title": "Experimental Biotechnology",
-    "description": "Completed NPTEL course offered by IIT Guwahati.",
-    "icon": "flask-conical"
-  },
-  {
-    "id": "ach-7",
-    "title": "Basics of Phytochemistry",
-    "description": "Completed foundational training in phytochemistry.",
-    "icon": "flask-conical"
+    "title": "Open-Source Contributions",
+    "description": "Contributed to OneBusAway, Diomede and Hyperledger Cacti.",
+    "icon": "git-pull-request"
   }
 ]

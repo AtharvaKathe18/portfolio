@@ -1,56 +1,42 @@
 [
   {
     "id": "cert-1",
-    "title": "AWS Certified Solutions Architect",
-    "issuer": "Amazon Web Services",
-    "date": "2025",
-    "description": "Validated expertise in designing distributed systems on AWS, including compute, storage, networking, and security best practices.",
-    "verifyLink": "https://aws.amazon.com/verification",
-    "icon": "cloud"
+    "title": "Good Clinical Practice (ICH-GCP)",
+    "issuer": "ICH-GCP Training",
+    "date": "June 2025",
+    "description": "Completed training in Good Clinical Practice guidelines for clinical research.",
+    "icon": "award"
   },
   {
     "id": "cert-2",
-    "title": "Meta Front-End Developer",
-    "issuer": "Meta",
-    "date": "2024",
-    "description": "Professional certification covering modern front-end development with React, responsive design, and testing methodologies.",
-    "verifyLink": "https://coursera.org/verify",
-    "icon": "code"
-  },
-  {
-    "id": "cert-3",
-    "title": "Google Cloud Professional Developer",
-    "issuer": "Google Cloud",
-    "date": "2024",
-    "description": "Demonstrated proficiency in building scalable applications on Google Cloud Platform, including CI/CD and microservices.",
-    "verifyLink": "https://cloud.google.com/certification",
-    "icon": "cloud"
-  },
-  {
-    "id": "cert-4",
-    "title": "MongoDB Certified Developer",
-    "issuer": "MongoDB University",
-    "date": "2023",
-    "description": "Certified in designing and implementing data models, aggregation pipelines, and performance optimization with MongoDB.",
-    "verifyLink": "https://learn.mongodb.com",
+    "title": "Clinical Data Management: Basics to Advance",
+    "issuer": "Udemy",
+    "date": "Completed",
+    "description": "Course covering foundational and advanced concepts in clinical data management.",
     "icon": "database"
   },
   {
-    "id": "cert-5",
-    "title": "Docker Certified Associate",
-    "issuer": "Docker",
-    "date": "2023",
-    "description": "Validated skills in containerization, orchestration, and deployment of applications using Docker and Kubernetes.",
-    "verifyLink": "https://training.mirantis.com",
-    "icon": "container"
+    "id": "cert-3",
+    "title": "SQL Fundamentals",
+    "issuer": "Udemy",
+    "date": "Completed",
+    "description": "Foundational SQL concepts and querying.",
+    "icon": "database"
   },
   {
-    "id": "cert-6",
-    "title": "Professional Scrum Master I",
-    "issuer": "Scrum.org",
-    "date": "2022",
-    "description": "Certified understanding of Scrum framework, agile practices, and effective team facilitation in software delivery.",
-    "verifyLink": "https://www.scrum.org",
-    "icon": "users"
+    "id": "cert-4",
+    "title": "Experimental Biotechnology",
+    "issuer": "NPTEL – IIT Guwahati",
+    "date": "Completed",
+    "description": "Course in experimental biotechnology.",
+    "icon": "flask-conical"
+  },
+  {
+    "id": "cert-5",
+    "title": "Basics of Phytochemistry",
+    "issuer": "Course certification",
+    "date": "Completed",
+    "description": "Foundational concepts in phytochemistry.",
+    "icon": "flask-conical"
   }
 ]

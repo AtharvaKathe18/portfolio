@@ -16,10 +16,7 @@ export function AboutSection() {
           <h3 className="mt-3 font-heading text-2xl font-semibold text-foreground">{about.name}</h3>
           <p className="mt-2 text-sm leading-relaxed text-gold">{about.role}</p>
           <span className="mt-5 inline-flex items-center gap-2 text-sm text-foreground/60"><MapPin className="h-4 w-4 text-gold" aria-hidden />{about.location}</span>
-          <div className="mt-8 grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4"><p className="text-2xl font-semibold text-gold">9.29</p><p className="mt-1 text-xs text-foreground/55">MSc CGPA / 10</p></div>
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4"><p className="text-2xl font-semibold text-gold">8.88</p><p className="mt-1 text-xs text-foreground/55">BSc CGPA / 10</p></div>
-          </div>
+          <div className="mt-8 rounded-xl border border-white/10 bg-white/[0.03] p-4"><p className="text-2xl font-semibold text-gold">8.51 / 10</p><p className="mt-1 text-xs text-foreground/55">B.Tech CGPA · Expected graduation 2028</p></div>
         </motion.div>
         <motion.div variants={staggerItem} className="card-glass rounded-2xl p-8">
           <p className="text-sm leading-relaxed text-foreground/70">{about.bio}</p>

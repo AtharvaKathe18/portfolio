@@ -48,11 +48,11 @@ export function StadiumScene() {
   }, []);
 
   const sections = [
-    { id: "about" as SectionId, label: "About", icon: User },
-    { id: "skills" as SectionId, label: "Skills", icon: Code },
+    { id: "about" as SectionId, label: "Player", icon: User },
+    { id: "skills" as SectionId, label: "Attributes", icon: Code },
     { id: "projects" as SectionId, label: "Projects", icon: FolderGit2 },
-    { id: "experience" as SectionId, label: "Experience", icon: Briefcase },
-    { id: "achievements" as SectionId, label: "Credentials", icon: Award },
+    { id: "experience" as SectionId, label: "Career", icon: Briefcase },
+    { id: "achievements" as SectionId, label: "Trophies", icon: Award },
     { id: "contact" as SectionId, label: "Contact", icon: Mail },
   ];
 
@@ -100,8 +100,8 @@ export function StadiumScene() {
               <User className="h-5 w-5 text-gold" aria-hidden />
             </div>
             <div>
-              <p className="text-sm font-semibold text-foreground">{about.name}</p>
-              <p className="text-xs text-foreground/60">{about.role}</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-foreground">{about.name}</p>
+              <p className="text-[10px] uppercase tracking-[0.12em] text-emerald-200/75">{about.role}</p>
             </div>
           </div>
 
@@ -170,7 +170,7 @@ export function StadiumScene() {
             initial={{ opacity: 0 }}
             animate={{ opacity: contentOpacity }}
             transition={{ duration: 0.5, delay: uiVisible || !webglAvailable ? 0.3 : 0 }}
-            className="border-b border-white/5 bg-background/50 py-12"
+            className="border-y border-white/10 bg-[#07130f]/75 py-12 shadow-[0_18px_60px_rgba(0,0,0,0.3)] backdrop-blur-md"
           >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="text-center">
@@ -200,7 +200,7 @@ export function StadiumScene() {
                   <p className="font-heading text-2xl font-bold text-gold sm:text-3xl">
                     {String(achievements.length).padStart(2, "0")}
                   </p>
-                  <p className="text-xs text-foreground/60 sm:text-sm">Achievements</p>
+                  <p className="text-xs text-foreground/60 sm:text-sm">Trophies & awards</p>
                 </div>
               </div>
 

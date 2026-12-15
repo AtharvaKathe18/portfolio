@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ExternalLink, FolderGit2, Github } from "lucide-react";
+import { ExternalLink, Github } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,9 +21,9 @@ export function ProjectsSection() {
   return (
     <section id="projects" aria-labelledby="projects-heading" className="scroll-mt-24 py-20">
       <SectionHeading
-        eyebrow="The Portfolio"
-        title="Projects"
-        description="Selected work from my career on the pitch."
+        eyebrow="Selected Work"
+        title="Software Projects"
+        description="Applications and backend platforms built with modern web technologies."
       />
 
       <motion.div
@@ -41,11 +41,11 @@ export function ProjectsSection() {
             onClick={() => setSelected(project)}
             className="card-glass group flex flex-col gap-4 rounded-2xl p-6 text-left transition-all duration-300 hover:border-gold/40 hover:bg-gold/5"
           >
-            <div className="flex items-center justify-between">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gold/10 transition-colors duration-300 group-hover:bg-gold/20">
-                <FolderGit2 className="h-6 w-6 text-gold" aria-hidden />
-              </div>
-              {project.featured && <Badge variant="gold">Featured</Badge>}
+            <div className="relative -mx-6 -mt-6 mb-1 h-40 overflow-hidden rounded-t-2xl bg-white/5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={project.image} alt="" className="h-full w-full object-cover opacity-80 transition duration-700 group-hover:scale-105 group-hover:opacity-100" loading="lazy" />
+              <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent" />
+              {project.featured && <div className="absolute right-4 top-4"><Badge variant="gold">Featured</Badge></div>}
             </div>
             <div>
               <h3 className="font-heading text-base font-semibold text-foreground">
@@ -73,7 +73,7 @@ export function ProjectsSection() {
       >
         {selected && (
           <div className="space-y-6">
-            {/* Screenshots */}
+            {/* Project previews */}
             {selected.screenshots && selected.screenshots.length > 0 && (
               <div>
                 <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-gold">
@@ -104,7 +104,7 @@ export function ProjectsSection() {
 
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-gold">
-                Tech Stack
+                Technology
               </p>
               <div className="flex flex-wrap gap-2">
                 {selected.tech.map((tech) => (

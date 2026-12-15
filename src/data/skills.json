@@ -1,30 +1,188 @@
 [
-  { "id": "skill-1", "name": "Java", "level": 85, "category": "other" },
-  { "id": "skill-2", "name": "C++", "level": 80, "category": "other" },
-  { "id": "skill-3", "name": "JavaScript", "level": 85, "category": "frontend" },
-  { "id": "skill-4", "name": "Python", "level": 75, "category": "other" },
-  { "id": "skill-5", "name": "SQL", "level": 80, "category": "backend" },
-  { "id": "skill-6", "name": "Node.js", "level": 85, "category": "backend" },
-  { "id": "skill-7", "name": "Express.js", "level": 80, "category": "backend" },
-  { "id": "skill-8", "name": "REST APIs", "level": 85, "category": "backend" },
-  { "id": "skill-9", "name": "JWT", "level": 80, "category": "backend" },
-  { "id": "skill-10", "name": "MongoDB", "level": 80, "category": "backend" },
-  { "id": "skill-11", "name": "MySQL", "level": 75, "category": "backend" },
-  { "id": "skill-12", "name": "PostgreSQL", "level": 75, "category": "backend" },
-  { "id": "skill-13", "name": "AWS (EC2, S3, IAM)", "level": 70, "category": "tools" },
-  { "id": "skill-14", "name": "Docker", "level": 70, "category": "tools" },
-  { "id": "skill-15", "name": "Docker Compose", "level": 70, "category": "tools" },
-  { "id": "skill-16", "name": "Git", "level": 85, "category": "tools" },
-  { "id": "skill-17", "name": "GitHub", "level": 85, "category": "tools" },
-  { "id": "skill-18", "name": "GitHub Actions", "level": 75, "category": "tools" },
-  { "id": "skill-19", "name": "CI/CD", "level": 75, "category": "tools" },
-  { "id": "skill-20", "name": "Linux", "level": 80, "category": "tools" },
-  { "id": "skill-21", "name": "Nginx", "level": 70, "category": "tools" },
-  { "id": "skill-22", "name": "Bash", "level": 75, "category": "tools" },
-  { "id": "skill-23", "name": "Data Structures and Algorithms", "level": 85, "category": "other" },
-  { "id": "skill-24", "name": "OOP", "level": 85, "category": "other" },
-  { "id": "skill-25", "name": "Operating Systems", "level": 80, "category": "other" },
-  { "id": "skill-26", "name": "DBMS", "level": 80, "category": "other" },
-  { "id": "skill-27", "name": "Computer Networks", "level": 75, "category": "other" },
-  { "id": "skill-28", "name": "HTTP", "level": 80, "category": "other" }
+  {
+    "id": "skill-1",
+    "name": "Java",
+    "level": 0,
+    "category": "frontend"
+  },
+  {
+    "id": "skill-2",
+    "name": "C++",
+    "level": 0,
+    "category": "frontend"
+  },
+  {
+    "id": "skill-3",
+    "name": "JavaScript",
+    "level": 0,
+    "category": "frontend"
+  },
+  {
+    "id": "skill-4",
+    "name": "Python",
+    "level": 0,
+    "category": "frontend"
+  },
+  {
+    "id": "skill-5",
+    "name": "Node.js",
+    "level": 0,
+    "category": "backend"
+  },
+  {
+    "id": "skill-6",
+    "name": "Express.js",
+    "level": 0,
+    "category": "backend"
+  },
+  {
+    "id": "skill-7",
+    "name": "REST APIs",
+    "level": 0,
+    "category": "backend"
+  },
+  {
+    "id": "skill-8",
+    "name": "JWT",
+    "level": 0,
+    "category": "backend"
+  },
+  {
+    "id": "skill-9",
+    "name": "API Design",
+    "level": 0,
+    "category": "backend"
+  },
+  {
+    "id": "skill-10",
+    "name": "AWS (EC2, S3, IAM)",
+    "level": 0,
+    "category": "tools"
+  },
+  {
+    "id": "skill-11",
+    "name": "Docker",
+    "level": 0,
+    "category": "tools"
+  },
+  {
+    "id": "skill-12",
+    "name": "Docker Compose",
+    "level": 0,
+    "category": "tools"
+  },
+  {
+    "id": "skill-13",
+    "name": "Git",
+    "level": 0,
+    "category": "tools"
+  },
+  {
+    "id": "skill-14",
+    "name": "GitHub",
+    "level": 0,
+    "category": "tools"
+  },
+  {
+    "id": "skill-15",
+    "name": "GitHub Actions",
+    "level": 0,
+    "category": "tools"
+  },
+  {
+    "id": "skill-16",
+    "name": "CI/CD",
+    "level": 0,
+    "category": "tools"
+  },
+  {
+    "id": "skill-17",
+    "name": "Linux",
+    "level": 0,
+    "category": "tools"
+  },
+  {
+    "id": "skill-18",
+    "name": "Nginx",
+    "level": 0,
+    "category": "tools"
+  },
+  {
+    "id": "skill-19",
+    "name": "Bash",
+    "level": 0,
+    "category": "tools"
+  },
+  {
+    "id": "skill-20",
+    "name": "Terraform (learning)",
+    "level": 0,
+    "category": "tools"
+  },
+  {
+    "id": "skill-21",
+    "name": "Kubernetes (learning)",
+    "level": 0,
+    "category": "tools"
+  },
+  {
+    "id": "skill-22",
+    "name": "MongoDB",
+    "level": 0,
+    "category": "other"
+  },
+  {
+    "id": "skill-23",
+    "name": "MySQL",
+    "level": 0,
+    "category": "other"
+  },
+  {
+    "id": "skill-24",
+    "name": "PostgreSQL",
+    "level": 0,
+    "category": "other"
+  },
+  {
+    "id": "skill-25",
+    "name": "SQL",
+    "level": 0,
+    "category": "other"
+  },
+  {
+    "id": "skill-26",
+    "name": "Data Structures & Algorithms",
+    "level": 0,
+    "category": "other"
+  },
+  {
+    "id": "skill-27",
+    "name": "Object-Oriented Programming",
+    "level": 0,
+    "category": "other"
+  },
+  {
+    "id": "skill-28",
+    "name": "Operating Systems",
+    "level": 0,
+    "category": "other"
+  },
+  {
+    "id": "skill-29",
+    "name": "DBMS",
+    "level": 0,
+    "category": "other"
+  },
+  {
+    "id": "skill-30",
+    "name": "Computer Networks",
+    "level": 0,
+    "category": "other"
+  },
+  {
+    "id": "skill-31",
+    "name": "HTTP",
+    "level": 0,
+    "category": "other"
+  }
 ]

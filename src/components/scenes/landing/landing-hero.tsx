@@ -14,7 +14,7 @@ const badgeVariants: Variants = {
     opacity: 1,
     scale: 1,
     filter: "brightness(1)",
-    transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 1.5 },
+    transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.25 },
   },
 };
 
@@ -24,7 +24,7 @@ const titleVariants: Variants = {
     opacity: 1,
     y: 0,
     filter: "blur(0px)",
-    transition: { duration: 1, ease: [0.22, 1, 0.36, 1], delay: 2.0 },
+    transition: { duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.45 },
   },
 };
 
@@ -34,7 +34,7 @@ const taglineVariants: Variants = {
     opacity: 1,
     y: 0,
     filter: "blur(0px)",
-    transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 3.0 },
+    transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.75 },
   },
 };
 
@@ -43,7 +43,7 @@ const descriptionVariants: Variants = {
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 3.3 },
+    transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.95 },
   },
 };
 
@@ -52,7 +52,7 @@ const ctaVariants: Variants = {
   visible: {
     opacity: 1,
     scale: 1,
-    transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 3.5 },
+    transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 1.15 },
   },
 };
 
@@ -82,18 +82,18 @@ export function LandingHero() {
 
   return (
     <div className="relative flex flex-1 items-center justify-center overflow-hidden px-4 py-16 sm:px-6 lg:px-8">
-      {/* Background layer — distant stadium atmosphere */}
+      {/* Background layer — night-match stadium atmosphere */}
       <motion.div
         aria-hidden
         style={{ x: bgX, y: bgY }}
         className="pointer-events-none absolute inset-0"
       >
-        <div className="absolute left-1/2 top-1/2 h-[32rem] w-[32rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/[0.07] blur-3xl sm:h-[40rem] sm:w-[40rem]" />
-        <div className="absolute bottom-0 left-0 h-64 w-full bg-gradient-to-t from-gold/5 to-transparent" />
+        <div className="absolute left-1/2 top-1/2 h-[32rem] w-[32rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-400/[0.09] blur-3xl sm:h-[40rem] sm:w-[40rem]" />
+        <div className="absolute bottom-0 left-0 h-64 w-full bg-gradient-to-t from-emerald-400/10 to-transparent" />
         <div className="absolute right-0 top-0 h-64 w-full bg-gradient-to-b from-gold/5 to-transparent" />
       </motion.div>
 
-      {/* Midground — stadium light impression */}
+      {/* Midground — floodlights and pitch-side glow */}
       <motion.div
         aria-hidden
         style={{ x: midX, y: midY }}
@@ -103,9 +103,9 @@ export function LandingHero() {
           variants={lightVariants}
           initial="hidden"
           animate="visible"
-          className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/20 blur-3xl sm:h-80 sm:w-80"
+          className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-300/20 blur-3xl sm:h-80 sm:w-80"
         />
-        <div className="absolute left-1/2 top-1/3 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/10 blur-2xl" />
+        <div className="absolute left-1/2 top-1/3 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-300/10 blur-2xl" />
       </motion.div>
 
       {/* Foreground — content */}
@@ -116,7 +116,7 @@ export function LandingHero() {
         {/* Badge */}
         <motion.div variants={badgeVariants} initial="hidden" animate="visible">
           <div className="card-glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium uppercase tracking-[0.25em] text-gold">
-            Interactive Portfolio Experience
+            CAREER MODE  ·  PLAYER PROFILE
           </div>
         </motion.div>
 
@@ -172,7 +172,7 @@ export function LandingHero() {
               transition={{
                 duration: 1.2,
                 ease: "easeInOut",
-                delay: 4.0,
+                delay: 1.4,
               }}
             />
             <Button
@@ -181,7 +181,7 @@ export function LandingHero() {
               className="relative overflow-hidden shadow-lg shadow-gold/10"
             >
               <Link href="/journey">
-                Enter The Journey
+                Enter The Stadium
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             </Button>

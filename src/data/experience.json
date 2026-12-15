@@ -2,37 +2,14 @@
   {
     "id": "exp-1",
     "role": "Open-Source Contributor",
-    "company": "OneBusAway",
-    "period": "Open Source",
-    "description": "Contributed to a production-grade open-source transit platform using GitHub workflow and code reviews.",
+    "company": "OneBusAway · Diomede · Hyperledger Cacti",
+    "period": "Open-source contributions",
+    "description": "Contributed to production-grade open-source projects using GitHub workflows, code reviews and collaboration across distributed teams.",
     "highlights": [
-      "Improved backend reliability by implementing validation and robust error handling",
-      "Developed backend features and collaborated across distributed engineering teams",
-      "Enhanced documentation, onboarding workflows, and developer productivity"
-    ]
-  },
-  {
-    "id": "exp-2",
-    "role": "Open-Source Contributor",
-    "company": "Diomede",
-    "period": "Open Source",
-    "description": "Contributed backend features and improvements to the Diomede open-source project.",
-    "highlights": [
-      "Collaborated with maintainers through GitHub pull requests and code reviews",
-      "Implemented backend improvements using Java and Node.js",
-      "Followed production-grade engineering practices and workflows"
-    ]
-  },
-  {
-    "id": "exp-3",
-    "role": "Open-Source Contributor",
-    "company": "Hyperledger Cacti",
-    "period": "Open Source",
-    "description": "Contributed to Hyperledger Cacti, an open-source blockchain integration platform.",
-    "highlights": [
-      "Developed backend features within a distributed open-source engineering team",
-      "Improved code quality through validation and error handling",
-      "Strengthened documentation and contributor onboarding"
+      "Developed backend features and improved validation and error handling",
+      "Contributed to backend reliability and maintainability",
+      "Enhanced documentation, onboarding workflows and developer productivity",
+      "Worked with Java, Node.js, JavaScript, REST APIs, Linux, Git and GitHub"
     ]
   }
 ]

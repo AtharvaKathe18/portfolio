@@ -1,95 +1,43 @@
-# THE JOURNEY
+# Atharva Kathe — Software Engineering Portfolio
 
-An interactive, football-inspired software engineering portfolio. Built with Next.js 15, React, TypeScript, TailwindCSS, and Framer Motion.
+An immersive software engineering portfolio featuring an interactive 3D network-infrastructure scene, backend and full-stack projects, open-source contributions, technical skills and selected certifications.
 
-## Tech Stack
+## Technology
 
-- **Next.js 15** — App Router, Server Components, Metadata API
-- **React 19** — Client components for interactive scenes
-- **TypeScript** — Strict mode, no `any`
-- **TailwindCSS 4** — Design tokens, glassmorphism, dark mode
-- **Framer Motion** — Subtle fade/slide/scale animations (0.3–0.8s)
-- **shadcn/ui** — Reusable component patterns
-- **Lucide Icons** — Iconography
+- Next.js 15 App Router and React 19
+- TypeScript
+- Tailwind CSS 4
+- Three.js, React Three Fiber and Drei for the interactive 3D scene
+- Framer Motion for transitions and section animations
+- Lucide icons
 
 ## Getting Started
 
 ```bash
-# Install dependencies
 pnpm install
-
-# Run development server
 pnpm dev
+```
 
-# Build for production
-pnpm build
+Run production checks before deployment:
 
-# Start production server
-pnpm start
-
-# Lint
-pnpm lint
-
-# Typecheck
+```bash
 pnpm typecheck
+pnpm lint
+pnpm build
 ```
 
-## Project Structure
+## Portfolio Content
 
-```
-src/
-├── app/              # App Router pages
-│   ├── page.tsx      # Landing page
-│   ├── journey/      # Main experience (scenes)
-│   └── contact/      # Contact page
-├── components/
-│   ├── features/     # Feature-level components
-│   ├── layout/       # Layout components (navbar, containers)
-│   ├── scenes/       # Scene components (bus, tunnel, etc.)
-│   └── ui/           # Reusable UI primitives
-├── data/             # JSON data files
-├── hooks/            # Custom hooks
-├── lib/              # Utilities
-├── styles/           # Global styles
-└── types/            # TypeScript types
-```
+Content is maintained in `src/data/`:
 
-## Data
-
-All content is stored in JSON files under `src/data/`:
-
-- `projects.json` — Project portfolio
-- `certificates.json` — Certifications
-- `timeline.json` — Career timeline
-- `skills.json` — Technical skills
-- `experience.json` — Work experience
-- `achievements.json` — Achievements
-- `hackathons.json` — Hackathon results
-- `about.json` — Personal information
+- `about.json` — biography, education and highlights
+- `experience.json` — open-source contributions
+- `projects.json` — Zylem and the open-source organization recommender
+- `skills.json` — programming, backend, cloud, DevOps and CS skills
+- `timeline.json` — education and learning milestones
+- `certificates.json` and `achievements.json` — selected certificates and achievements
+- `site.ts` — website title, description and social links
 
 ## Deployment
 
-Deploy to Vercel:
-
-1. Push this repository to GitHub
-2. Import the repository in Vercel
-3. Vercel auto-detects Next.js and deploys
-
-## Customization
-
-1. Update `src/data/about.json` with your personal information
-2. Update `src/data/site.ts` with your social links
-3. Replace data in JSON files with your own content
-4. Update `src/app/icon.svg` with your own favicon
-
-## TODO (Future Versions)
-
-- **V2**: Security headers, caching strategies, CDN configuration
-- **V3**: Internationalization (i18n), recruiter dashboard
-- **Future AI**: AI-powered chat assistant
-- **Future 3D**: Three.js stadium experience
-- **Future Analytics**: Visitor analytics dashboard
-
-## License
-
-MIT
+The project is configured for a standard Next.js deployment (for example, Vercel). Contact and social links are sourced from the uploaded resume.

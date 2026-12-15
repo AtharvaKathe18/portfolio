@@ -1,36 +1,44 @@
 [
   {
     "id": "project-1",
-    "title": "Zylem",
-    "slug": "zylem",
-    "description": "Offline-first gamified learning platform optimized for low-bandwidth environments.",
-    "longDescription": "Developed an offline-first learning platform optimized for low-bandwidth environments. Built reusable React components with efficient state management and implemented persistent client-side storage using LocalStorage. Deployed the production-ready application on Vercel using Git version control.",
-    "tech": ["React", "JavaScript", "LocalStorage", "Vercel", "HTML", "CSS"],
-    "demo": "https://zylem.vercel.app",
-    "image": "/projects/Zylem/Screenshot 2026-08-11 220840.png",
-    "screenshots": [
-      "/projects/Zylem/Screenshot 2026-08-11 220840.png",
-      "/projects/Zylem/Screenshot 2026-08-11 220855.png",
-      "/projects/Zylem/Screenshot 2026-08-11 220906.png"
+    "title": "Zylem — Offline-First Gamified Learning Platform",
+    "slug": "zylem-offline-learning",
+    "description": "An offline-first learning platform designed for reliable use in low-bandwidth environments.",
+    "longDescription": "Built a gamified learning platform with reusable React components and client-side persistence. Implemented LocalStorage to retain user progress and deployed the application to Vercel using Git version control.",
+    "tech": [
+      "React",
+      "JavaScript",
+      "LocalStorage",
+      "HTML",
+      "CSS",
+      "Vercel",
+      "Git"
     ],
+    "image": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&q=85",
+    "screenshots": [],
     "featured": true,
-    "year": "2026"
+    "year": "2025",
+    "demo": "https://zylem.vercel.app"
   },
   {
     "id": "project-2",
     "title": "Open-Source Organization Recommender",
     "slug": "open-source-organization-recommender",
-    "description": "GSoC-inspired platform that recommends open-source organizations to contributors.",
-    "longDescription": "Designed RESTful APIs using Express.js and JWT authentication. Developed scalable backend services following a modular architecture. Optimized MongoDB aggregation queries for analytics dashboards and implemented secure authentication with role-based authorization.",
-    "tech": ["React", "Node.js", "Express.js", "MongoDB", "REST APIs", "JWT", "GitHub"],
-    "image": "/projects/Open source Org finder/Screenshot 2026-08-11 221011.png",
-    "screenshots": [
-      "/projects/Open source Org finder/Screenshot 2026-08-11 221011.png",
-      "/projects/Open source Org finder/Screenshot 2026-08-11 221046.png",
-      "/projects/Open source Org finder/Screenshot 2026-08-11 221102.png",
-      "/projects/Open source Org finder/Screenshot 2026-08-11 221130.png"
+    "description": "A GSoC-inspired platform to help users discover open-source organizations.",
+    "longDescription": "Designed RESTful APIs with Express.js and JWT authentication, developed modular backend services, optimized MongoDB aggregation queries for analytics dashboards, and implemented secure authentication with role-based authorization.",
+    "tech": [
+      "React",
+      "Node.js",
+      "Express",
+      "MongoDB",
+      "REST APIs",
+      "JWT",
+      "GitHub"
     ],
+    "image": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&q=85",
+    "screenshots": [],
     "featured": true,
-    "year": "2026"
+    "year": "2025",
+    "demo": "https://open-source-organisation-portal.vercel.app"
   }
 ]

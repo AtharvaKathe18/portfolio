@@ -4,9 +4,9 @@
 /* Design tokens — docs/05_DESIGN_SYSTEM.md                                    */
 /* -------------------------------------------------------------------------- */
 @theme {
-  --color-background: #050505;
-  --color-surface: #111111;
-  --color-gold: #d4af37;
+  --color-background: #07131b;
+  --color-surface: #10232b;
+  --color-gold: #57d6c5;
   --color-foreground: #f8f8f8;
 
   --font-heading: var(--font-space-grotesk);
@@ -67,9 +67,9 @@
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(212, 175, 55, 0.08),
-      rgba(212, 175, 55, 0.15),
-      rgba(212, 175, 55, 0.08),
+      rgba(87, 214, 197, 0.08),
+      rgba(87, 214, 197, 0.15),
+      rgba(87, 214, 197, 0.08),
       transparent
     );
     transform: rotate(15deg);
@@ -99,7 +99,7 @@
     position: absolute;
     width: 2px;
     height: 2px;
-    background: rgba(212, 175, 55, 0.6);
+    background: rgba(87, 214, 197, 0.6);
     border-radius: 50%;
     animation: particleFloat 12s linear infinite;
   }
@@ -174,7 +174,7 @@
     inset: 0;
     background: radial-gradient(
       circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-      rgba(212, 175, 55, 0.15) 0%,
+      rgba(87, 214, 197, 0.15) 0%,
       transparent 60%
     );
     opacity: 0;
@@ -191,7 +191,7 @@
     box-shadow:
       0 4px 6px -1px rgba(0, 0, 0, 0.3),
       0 10px 20px -5px rgba(0, 0, 0, 0.4),
-      0 0 30px -10px rgba(212, 175, 55, 0.1);
+      0 0 30px -10px rgba(87, 214, 197, 0.1);
   }
 
   /* Perspective container for 2.5D effects */

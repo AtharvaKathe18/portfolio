@@ -1,30 +1,37 @@
 [
   {
     "id": "timeline-1",
-    "year": "HSE",
-    "title": "Higher Secondary Education",
-    "description": "Completed Higher Secondary Education (HSE) at Indrayani Junior College, Pune.",
-    "icon": "graduation"
+    "year": "2023–2028",
+    "title": "B.Tech Computer Science & Engineering",
+    "description": "Pimpri Chinchwad University, Pune. CGPA: 8.51/10. Expected graduation: 2028.",
+    "icon": "graduation-cap"
   },
   {
     "id": "timeline-2",
-    "year": "2028",
-    "title": "B.Tech Computer Science & Engineering",
-    "description": "Pursuing Bachelor of Technology in Computer Science & Engineering at Pimpri Chinchwad University, Pune — CGPA 9.01/10.",
+    "year": "2025",
+    "title": "Programming with C++",
+    "description": "Completed an online course authorized by Simplilearn and offered through Coursera.",
     "icon": "code"
   },
   {
     "id": "timeline-3",
-    "year": "Open Source",
-    "title": "Open-Source Engineering Contributions",
-    "description": "Contributed to production-grade open-source projects including OneBusAway, Diomede, and Hyperledger Cacti using GitHub workflow and code reviews.",
-    "icon": "github"
+    "year": "2025",
+    "title": "Introduction to Operating Systems",
+    "description": "Completed the four-course specialization covering virtualization, memory management, concurrency and persistence.",
+    "icon": "server"
   },
   {
     "id": "timeline-4",
-    "year": "Hackathons",
-    "title": "Hackathon Achievements",
-    "description": "Runner-up at the PCU Techeon Hackathon and the Smart India Hackathon Internal Round.",
-    "icon": "trophy"
+    "year": "2025",
+    "title": "APIs in Node.js: Write a RESTful API Backend Application",
+    "description": "Completed a Coursera Project Network project focused on building a RESTful API backend.",
+    "icon": "braces"
+  },
+  {
+    "id": "timeline-5",
+    "year": "2026",
+    "title": "Google Career Certificates",
+    "description": "Completed training in Linux and SQL, Networks and Network Security, and Agile Project Management.",
+    "icon": "award"
   }
 ]

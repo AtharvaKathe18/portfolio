@@ -1,14 +1,15 @@
 {
   "name": "Atharva Kathe",
-  "role": "Backend Engineering Student",
-  "location": "Pune, Maharashtra, India",
+  "role": "Computer Science & Engineering Student | Backend Engineering | Open Source",
+  "location": "Pimpri Chinchwad, Pune, Maharashtra, India",
   "email": "atharva.kathe24@pcu.edu.in",
-  "phone": "+91-7709377830",
-  "bio": "Backend Engineering student focused on Java, Node.js, REST APIs and software engineering, with experience building projects and contributing to open-source systems.",
+  "bio": "Backend Engineering student at Pimpri Chinchwad University with experience building web applications and contributing to production-grade open-source projects. Interested in backend systems, APIs, cloud-native engineering and developer infrastructure. Currently strengthening skills in Docker, AWS, CI/CD, Terraform and Kubernetes.",
   "highlights": [
-    "B.Tech Computer Science & Engineering — CGPA 9.01/10",
-    "Open-source contributor to OneBusAway, Diomede, and Hyperledger Cacti",
-    "Experience with Node.js, Express.js, REST APIs, and JWT authentication",
-    "Active hackathon participant — Runner-up at PCU Techeon and SIH Internal Round"
+    "B.Tech Computer Science & Engineering — CGPA 8.51/10, Pimpri Chinchwad University (Expected 2028)",
+    "Open-source contributions to OneBusAway, Diomede and Hyperledger Cacti",
+    "Built Zylem, an offline-first gamified learning platform",
+    "Developed an open-source organization recommender using React, Node.js, Express and MongoDB",
+    "Runner-up — PCU Techeon Hackathon",
+    "Runner-up — Smart India Hackathon Internal Round"
   ]
 }

@@ -1,56 +1,50 @@
 [
   {
     "id": "cert-1",
-    "title": "AWS Certified Solutions Architect",
-    "issuer": "Amazon Web Services",
-    "date": "2025",
-    "description": "Validated expertise in designing distributed systems on AWS, including compute, storage, networking, and security best practices.",
-    "verifyLink": "https://aws.amazon.com/verification",
-    "icon": "cloud"
+    "title": "Introduction to Operating Systems Specialization",
+    "issuer": "Codio · Coursera",
+    "date": "August 2025",
+    "description": "Four-course specialization covering virtualization, memory management, concurrency and persistence.",
+    "icon": "server"
   },
   {
     "id": "cert-2",
-    "title": "Meta Front-End Developer",
-    "issuer": "Meta",
-    "date": "2024",
-    "description": "Professional certification covering modern front-end development with React, responsive design, and testing methodologies.",
-    "verifyLink": "https://coursera.org/verify",
+    "title": "Programming with C++",
+    "issuer": "Simplilearn · Coursera",
+    "date": "January 2025",
+    "description": "Online course in C++ programming.",
     "icon": "code"
   },
   {
     "id": "cert-3",
-    "title": "Google Cloud Professional Developer",
-    "issuer": "Google Cloud",
-    "date": "2024",
-    "description": "Demonstrated proficiency in building scalable applications on Google Cloud Platform, including CI/CD and microservices.",
-    "verifyLink": "https://cloud.google.com/certification",
-    "icon": "cloud"
+    "title": "APIs in Node.js: Write a RESTful API Backend Application",
+    "issuer": "Coursera Project Network",
+    "date": "October 2025",
+    "description": "Project-based learning focused on writing a RESTful API backend application.",
+    "icon": "braces"
   },
   {
     "id": "cert-4",
-    "title": "MongoDB Certified Developer",
-    "issuer": "MongoDB University",
-    "date": "2023",
-    "description": "Certified in designing and implementing data models, aggregation pipelines, and performance optimization with MongoDB.",
-    "verifyLink": "https://learn.mongodb.com",
-    "icon": "database"
+    "title": "Tools of the Trade: Linux and SQL",
+    "issuer": "Google · Coursera",
+    "date": "April 2026",
+    "description": "Course covering Linux and SQL tools.",
+    "icon": "terminal"
   },
   {
     "id": "cert-5",
-    "title": "Docker Certified Associate",
-    "issuer": "Docker",
-    "date": "2023",
-    "description": "Validated skills in containerization, orchestration, and deployment of applications using Docker and Kubernetes.",
-    "verifyLink": "https://training.mirantis.com",
-    "icon": "container"
+    "title": "Connect and Protect: Networks and Network Security",
+    "issuer": "Google · Coursera",
+    "date": "February 2026",
+    "description": "Course covering computer networks and network security.",
+    "icon": "shield-check"
   },
   {
     "id": "cert-6",
-    "title": "Professional Scrum Master I",
-    "issuer": "Scrum.org",
-    "date": "2022",
-    "description": "Certified understanding of Scrum framework, agile practices, and effective team facilitation in software delivery.",
-    "verifyLink": "https://www.scrum.org",
-    "icon": "users"
+    "title": "Agile Project Management",
+    "issuer": "Google · Coursera",
+    "date": "August 2026",
+    "description": "Course in Agile project management.",
+    "icon": "workflow"
   }
 ]

@@ -2,16 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Trophy, User, Briefcase, Code, FolderGit2, Award, Mail, FileText } from "lucide-react";
+import { User, Briefcase, Code, FolderGit2, Award, Mail, FileText } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SceneContainer } from "@/components/layout/scene-container";
 import { StadiumEnvironment } from "@/components/three/StadiumEnvironment";
-import {
-  floodlightReveal,
-  pitchReveal,
-  standsReveal,
-} from "@/lib/motion";
 import { AboutSection } from "@/components/scenes/stadium/sections/about-section";
 import { SkillsSection } from "@/components/scenes/stadium/sections/skills-section";
 import { ExperienceSection } from "@/components/scenes/stadium/sections/experience-section";
@@ -27,7 +22,7 @@ type SectionId = "about" | "skills" | "projects" | "experience" | "achievements"
 
 /**
  * StadiumScene — scene 7 "Main Stadium" (docs/06_SCENES.md).
- * Cinematic portfolio command center with stadium environment.
+ * Cinematic software portfolio command center with a 3D infrastructure environment.
  */
 export function StadiumScene() {
   const [activeSection, setActiveSection] = useState<SectionId>(null);
@@ -53,11 +48,11 @@ export function StadiumScene() {
   }, []);
 
   const sections = [
-    { id: "about" as SectionId, label: "About", icon: User },
-    { id: "skills" as SectionId, label: "Skills", icon: Code },
+    { id: "about" as SectionId, label: "Player", icon: User },
+    { id: "skills" as SectionId, label: "Attributes", icon: Code },
     { id: "projects" as SectionId, label: "Projects", icon: FolderGit2 },
-    { id: "experience" as SectionId, label: "Experience", icon: Briefcase },
-    { id: "achievements" as SectionId, label: "Trophies", icon: Trophy },
+    { id: "experience" as SectionId, label: "Career", icon: Briefcase },
+    { id: "achievements" as SectionId, label: "Trophies", icon: Award },
     { id: "contact" as SectionId, label: "Contact", icon: Mail },
   ];
 
@@ -73,7 +68,7 @@ export function StadiumScene() {
   const contentY = uiVisible || !webglAvailable ? 0 : 20;
 
   return (
-    <SceneContainer sectionId="stadium" label="Stadium scene" className="min-h-dvh">
+    <SceneContainer sectionId="stadium" label="Football game-inspired software engineering portfolio scene" className="min-h-dvh">
       <div className="relative flex flex-1 flex-col overflow-hidden">
         {/* ========== 3D STADIUM ENVIRONMENT ========== */}
         {webglAvailable && (
@@ -82,52 +77,18 @@ export function StadiumScene() {
           </div>
         )}
 
-        {/* ========== FALLBACK CSS ENVIRONMENT (V1) ========== */}
+        {/* ========== STADIUM FALLBACK ENVIRONMENT ========== */}
         {!webglAvailable && (
-          <div aria-hidden className="pointer-events-none absolute inset-0">
-            {/* Night sky */}
-            <div className="absolute inset-0 bg-gradient-to-b from-background via-background to-transparent" />
-
-            {/* Distant stadium silhouette */}
-            <motion.div
-              variants={standsReveal}
-              initial="hidden"
-              animate="visible"
-              className="absolute left-0 right-0 top-0 h-1/3"
-            >
-              <div className="absolute inset-0 bg-gradient-to-b from-gold/[0.03] to-transparent blur-3xl" />
-              <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
-            </motion.div>
-
-            {/* Floodlights */}
-            <motion.div
-              variants={floodlightReveal}
-              initial="hidden"
-              animate="visible"
-              className="absolute left-[10%] top-0 h-64 w-64"
-            >
-              <div className="h-full w-full rounded-full bg-gold/10 blur-3xl" />
-            </motion.div>
-            <motion.div
-              variants={floodlightReveal}
-              initial="hidden"
-              animate="visible"
-              transition={{ delay: 0.2 }}
-              className="absolute right-[10%] top-0 h-64 w-64"
-            >
-              <div className="h-full w-full rounded-full bg-gold/10 blur-3xl" />
-            </motion.div>
-
-            {/* Pitch */}
-            <motion.div
-              variants={pitchReveal}
-              initial="hidden"
-              animate="visible"
-              className="absolute bottom-0 left-0 right-0 h-1/4"
-            >
-              <div className="absolute inset-0 bg-gradient-to-t from-gold/[0.02] via-transparent to-transparent" />
-              <div className="absolute bottom-8 left-1/2 h-32 w-32 -translate-x-1/2 rounded-full border border-gold/10" />
-            </motion.div>
+          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden bg-[#07130f]">
+            <div className="absolute inset-x-[5%] top-[18%] h-[62%] rounded-[48%] border border-white/10 bg-gradient-to-b from-emerald-900/50 to-emerald-950/70 shadow-[0_0_100px_rgba(34,197,94,0.12)]">
+              <div className="absolute inset-[7%] border border-white/35" />
+              <div className="absolute left-1/2 top-[7%] h-[86%] border-l border-white/30" />
+              <div className="absolute left-1/2 top-1/2 aspect-square w-[22%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/30" />
+              <div className="absolute left-[7%] top-[28%] h-[44%] w-[15%] border border-white/30" />
+              <div className="absolute right-[7%] top-[28%] h-[44%] w-[15%] border border-white/30" />
+            </div>
+            <div className="absolute left-[12%] top-0 h-52 w-52 rounded-full bg-sky-200/15 blur-[90px]" />
+            <div className="absolute right-[12%] top-0 h-52 w-52 rounded-full bg-sky-200/15 blur-[90px]" />
           </div>
         )}
 
@@ -144,8 +105,8 @@ export function StadiumScene() {
               <User className="h-5 w-5 text-gold" aria-hidden />
             </div>
             <div>
-              <p className="text-sm font-semibold text-foreground">{about.name}</p>
-              <p className="text-xs text-foreground/60">{about.role}</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-foreground">{about.name}</p>
+              <p className="text-[10px] uppercase tracking-[0.12em] text-emerald-200/75">{about.role}</p>
             </div>
           </div>
 
@@ -214,7 +175,7 @@ export function StadiumScene() {
             initial={{ opacity: 0 }}
             animate={{ opacity: contentOpacity }}
             transition={{ duration: 0.5, delay: uiVisible || !webglAvailable ? 0.3 : 0 }}
-            className="border-b border-white/5 bg-background/50 py-12"
+            className="border-y border-white/10 bg-[#07130f]/75 py-12 shadow-[0_18px_60px_rgba(0,0,0,0.3)] backdrop-blur-md"
           >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="text-center">
@@ -236,15 +197,15 @@ export function StadiumScene() {
                 </div>
                 <div className="text-center">
                   <p className="font-heading text-2xl font-bold text-gold sm:text-3xl">
-                    20+
+                    02
                   </p>
-                  <p className="text-xs text-foreground/60 sm:text-sm">Certifications</p>
+                  <p className="text-xs text-foreground/60 sm:text-sm">Open-source projects</p>
                 </div>
                 <div className="text-center">
                   <p className="font-heading text-2xl font-bold text-gold sm:text-3xl">
                     {String(achievements.length).padStart(2, "0")}
                   </p>
-                  <p className="text-xs text-foreground/60 sm:text-sm">Hackathon Achievements</p>
+                  <p className="text-xs text-foreground/60 sm:text-sm">Trophies & awards</p>
                 </div>
               </div>
 

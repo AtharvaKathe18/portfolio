@@ -2,7 +2,7 @@
   "name": "the-journey",
   "version": "0.1.0",
   "private": true,
-  "description": "THE JOURNEY — an immersive football-inspired software engineering portfolio.",
+  "description": "Atharva Kathe — an immersive software engineering and backend development portfolio.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

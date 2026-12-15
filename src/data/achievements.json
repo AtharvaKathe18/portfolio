@@ -2,13 +2,25 @@
   {
     "id": "ach-1",
     "title": "Runner-up — PCU Techeon Hackathon",
-    "description": "Achieved Runner-up position at the PCU Techeon Hackathon.",
+    "description": "Recognized as runner-up at the PCU Techeon Hackathon.",
     "icon": "trophy"
   },
   {
     "id": "ach-2",
     "title": "Runner-up — Smart India Hackathon Internal Round",
-    "description": "Achieved Runner-up position at the Smart India Hackathon Internal Round.",
-    "icon": "trophy"
+    "description": "Secured runner-up position in the internal round.",
+    "icon": "award"
+  },
+  {
+    "id": "ach-3",
+    "title": "20+ Professional Certifications",
+    "description": "Resume lists professional certifications across Google, Meta, AWS, IBM and Coursera.",
+    "icon": "graduation-cap"
+  },
+  {
+    "id": "ach-4",
+    "title": "Open-Source Contributions",
+    "description": "Contributed to OneBusAway, Diomede and Hyperledger Cacti.",
+    "icon": "git-pull-request"
   }
 ]

@@ -1,15 +1,12 @@
 import type { SiteConfig } from "@/types";
 
-/**
- * Site-wide configuration — single source of truth.
- */
+/** Site-wide configuration for Atharva Kathe's software engineering portfolio. */
 export const siteConfig: SiteConfig = {
-  siteName: "THE JOURNEY",
-  tagline: "Backend Engineering · Open Source · Problem Solver",
-  description:
-    "An interactive, football-inspired portfolio experience exploring the software engineering journey of Atharva Kathe — scene by scene.",
+  siteName: "ATHARVA KATHE",
+  tagline: "Backend Engineering  ·  Open Source  ·  Cloud",
+  description: "A career-mode view of my journey in backend engineering, open source and cloud-native software.",
   socials: [
-    { label: "GitHub", href: "https://github.com/AtharvaKathe18", icon: "github" },
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/atharva-kathe-84a178325/", icon: "linkedin" },
+    { label: "LinkedIn", icon: "linkedin", href: "https://linkedin.com/in/atharva-kathe-84a178325/" },
+    { label: "GitHub", icon: "github", href: "https://github.com/AtharvaKathe18" },
   ],
 };

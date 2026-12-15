@@ -46,7 +46,7 @@ function CinematicCamera({ phase, onArrive }: { phase: CameraPhase; onArrive?: (
 
 /** A slowly rotating double helix built from instanced-looking 3D beads and rungs. */
 function DnaHelix() {
-  const group = useRef<Group>(null);
+  const group = useRef<Group | null>(null);
   const basePairs = Array.from({ length: 34 }, (_, i) => {
     const y = i * 0.34 - 5.6;
     const angle = i * 0.48;

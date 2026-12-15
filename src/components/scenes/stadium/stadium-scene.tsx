@@ -29,6 +29,7 @@ export function StadiumScene() {
   const [showRecruiterMode, setShowRecruiterMode] = useState(false);
   const [webglAvailable, setWebglAvailable] = useState(true);
   const [uiVisible, setUiVisible] = useState(false);
+  const [journeyStage, setJourneyStage] = useState<"locker-room" | "trophy-room" | "stadium">("locker-room");
 
   // Check WebGL support and reduced motion
   useEffect(() => {
@@ -37,9 +38,11 @@ export function StadiumScene() {
       const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
       if (!gl) {
         setWebglAvailable(false);
+        setJourneyStage("stadium");
       }
     } catch {
       setWebglAvailable(false);
+      setJourneyStage("stadium");
     }
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -73,7 +76,7 @@ export function StadiumScene() {
         {/* ========== 3D STADIUM ENVIRONMENT ========== */}
         {webglAvailable && (
           <div className="absolute inset-0 z-0">
-            <StadiumEnvironment onInteractive={() => setUiVisible(true)} />
+            <StadiumEnvironment onStageChange={setJourneyStage} onInteractive={() => setUiVisible(true)} />
           </div>
         )}
 
@@ -91,6 +94,34 @@ export function StadiumScene() {
             <div className="absolute right-[12%] top-0 h-52 w-52 rounded-full bg-sky-200/15 blur-[90px]" />
           </div>
         )}
+
+        {/* ========== CINEMATIC JOURNEY CHAPTER ========== */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7 }}
+          className="pointer-events-none absolute bottom-6 left-1/2 z-20 w-[min(92%,620px)] -translate-x-1/2"
+        >
+          <div className="rounded-2xl border border-white/15 bg-[#07130f]/75 px-4 py-3 shadow-2xl backdrop-blur-xl sm:px-6">
+            <div className="mb-2 flex items-center justify-between gap-3 text-[9px] font-semibold uppercase tracking-[0.24em] text-white/45">
+              <span>THE JOURNEY</span><span>{String(["locker-room", "trophy-room", "stadium"].indexOf(journeyStage) + 1).padStart(2, "0")} / 03</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { id: "locker-room", label: "The Locker Room" },
+                { id: "trophy-room", label: "The Trophy Cabinet" },
+                { id: "stadium", label: "The Stadium" },
+              ].map((stage, index) => {
+                const active = journeyStage === stage.id;
+                const complete = ["locker-room", "trophy-room", "stadium"].indexOf(journeyStage) > index;
+                return <div key={stage.id} className={`rounded-lg border px-2 py-2 text-center transition-colors ${active ? "border-emerald-300/60 bg-emerald-400/15 text-white" : complete ? "border-emerald-300/20 text-emerald-200/75" : "border-white/10 text-white/40"}`}>
+                  <span className="block text-[9px] tracking-[0.18em]">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="mt-1 block text-[9px] font-semibold uppercase leading-tight sm:text-[10px]">{stage.label}</span>
+                </div>;
+              })}
+            </div>
+          </div>
+        </motion.div>
 
         {/* ========== HUD ========== */}
         <motion.div

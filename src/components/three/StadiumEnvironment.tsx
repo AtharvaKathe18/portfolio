@@ -9,10 +9,10 @@ type CameraPhase = "approach" | "reveal" | "settle" | "interactive";
 interface StadiumEnvironmentProps { onReady?: () => void; onInteractive?: () => void; }
 
 const cameraKeyframes: Record<CameraPhase, { pos: Vector3; target: Vector3 }> = {
-  approach: { pos: new Vector3(0, 2, -34), target: new Vector3(0, 2, 0) },
-  reveal: { pos: new Vector3(9, 5, 18), target: new Vector3(0, 3, 0) },
-  settle: { pos: new Vector3(0, 3, 22), target: new Vector3(0, 3, 0) },
-  interactive: { pos: new Vector3(0, 3, 22), target: new Vector3(0, 3, 0) },
+  approach: { pos: new Vector3(0, 15, -38), target: new Vector3(0, 1, 0) },
+  reveal: { pos: new Vector3(18, 18, 28), target: new Vector3(0, 1, 0) },
+  settle: { pos: new Vector3(0, 17, 31), target: new Vector3(0, 1, 0) },
+  interactive: { pos: new Vector3(0, 17, 31), target: new Vector3(0, 1, 0) },
 };
 const phaseSequence: CameraPhase[] = ["approach", "reveal", "settle", "interactive"];
 
@@ -44,77 +44,115 @@ function CinematicCamera({ phase, onArrive }: { phase: CameraPhase; onArrive?: (
   return null;
 }
 
-/** A rotating cloud-infrastructure core connected to distributed service nodes. */
-function NetworkCore() {
-  const group = useRef<Group | null>(null);
-  const nodes = Array.from({ length: 18 }, (_, i) => {
-    const angle = (i / 18) * Math.PI * 2;
-    const radius = i % 3 === 0 ? 5.2 : 3.8;
-    const y = Math.sin(i * 1.7) * 2.5;
-    return [Math.cos(angle) * radius, y, Math.sin(angle) * radius] as [number, number, number];
-  });
-  useFrame((_, delta) => { if (group.current) group.current.rotation.y += delta * 0.1; });
+function Floodlight({ position }: { position: [number, number, number] }) {
   return (
-    <group ref={group} position={[0, 3.5, 0]}>
-      <mesh><icosahedronGeometry args={[1.35, 2]} /><meshStandardMaterial color="#55d6c2" emissive="#147d78" emissiveIntensity={0.8} metalness={0.65} roughness={0.2} wireframe /></mesh>
-      <mesh><dodecahedronGeometry args={[0.8, 1]} /><meshStandardMaterial color="#8b9cff" emissive="#3847a8" emissiveIntensity={0.8} metalness={0.55} roughness={0.2} /></mesh>
-      <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[2.4, 0.025, 8, 80]} /><meshStandardMaterial color="#79b9ca" emissive="#235a69" emissiveIntensity={0.8} /></mesh>
-      {nodes.map((p, i) => {
-        const length = Math.hypot(p[0], p[1], p[2]);
-        const midpoint: [number, number, number] = [p[0] / 2, p[1] / 2, p[2] / 2];
-        const yaw = Math.atan2(p[0], p[2]);
-        const pitch = Math.atan2(Math.hypot(p[0], p[2]), p[1]);
-        return <group key={i}>
-          <mesh position={p}><sphereGeometry args={[i % 3 === 0 ? 0.24 : 0.16, 16, 16]} /><meshStandardMaterial color={i % 2 ? "#8b9cff" : "#55d6c2"} emissive={i % 2 ? "#3847a8" : "#147d78"} emissiveIntensity={0.65} metalness={0.5} roughness={0.22} /></mesh>
-          <mesh position={midpoint} rotation={[pitch, yaw, 0]}><cylinderGeometry args={[0.025, 0.025, length, 6]} /><meshStandardMaterial color="#9ccbd6" emissive="#235a69" emissiveIntensity={0.45} /></mesh>
-        </group>;
-      })}
+    <group position={position}>
+      <mesh position={[0, 7, 0]}><cylinderGeometry args={[0.12, 0.2, 14, 8]} /><meshStandardMaterial color="#52616b" metalness={0.8} roughness={0.35} /></mesh>
+      <mesh position={[0, 14.1, 0]}><boxGeometry args={[3.2, 0.35, 0.6]} /><meshStandardMaterial color="#d8f5ff" emissive="#b9eaff" emissiveIntensity={3.5} /></mesh>
+      <pointLight position={[0, 13.6, 0]} intensity={95} distance={48} color="#d5f2ff" />
     </group>
   );
 }
-function ServiceCluster({ position, scale = 1, color = "#7ce5d2" }: { position: [number, number, number]; scale?: number; color?: string }) {
+
+function StadiumStand({ position, rotation = 0 }: { position: [number, number, number]; rotation?: number }) {
   return (
-    <group position={position} scale={scale}>
-      {[[0,0,0],[1.2,0.55,0.2],[-1.05,0.7,-0.25],[0.25,-1.1,0.35]].map((p, i) => (
-        <mesh key={i} position={p as [number,number,number]}>
-          <sphereGeometry args={[0.32, 16, 16]} />
-          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.5} metalness={0.5} roughness={0.22} />
+    <group position={position} rotation={[0, rotation, 0]}>
+      {[0, 1, 2, 3, 4].map((row) => (
+        <mesh key={row} position={[0, 1.1 + row * 0.72, -row * 0.65]}>
+          <boxGeometry args={[43 - row * 1.1, 0.62, 1.1]} />
+          <meshStandardMaterial color={row % 2 ? "#142d32" : "#1c3b3b"} roughness={0.92} />
         </mesh>
       ))}
-      {[[0,0,0,1.2,0.55,0.2],[0,0,0,-1.05,0.7,-0.25],[0,0,0,0.25,-1.1,0.35]].map((v,i) => (
-        <mesh key={i} position={[(v[0]+v[3])/2,(v[1]+v[4])/2,(v[2]+v[5])/2]} rotation={[0,0,Math.atan2(v[3]-v[0],v[4]-v[1])]}>
-          <cylinderGeometry args={[0.055,0.055,Math.hypot(v[3]-v[0],v[4]-v[1],v[5]-v[2]),8]} />
-          <meshStandardMaterial color="#b8d7df" metalness={0.6} roughness={0.3} />
+      {Array.from({ length: 48 }, (_, i) => (
+        <mesh key={i} position={[-20 + (i % 24) * 1.72, 2.1 + Math.floor(i / 24) * 1.15, -0.45]}>
+          <boxGeometry args={[0.48, 0.32, 0.2]} />
+          <meshStandardMaterial color={["#d9e7ed", "#e7b95c", "#5b9b87", "#b8c7d0"][i % 4]} emissive="#1d2d30" emissiveIntensity={0.25} />
         </mesh>
       ))}
     </group>
   );
 }
 
-function SystemsAtmosphere() {
+function Goal({ position, rotation = 0 }: { position: [number, number, number]; rotation?: number }) {
+  return (
+    <group position={position} rotation={[0, rotation, 0]}>
+      {[[-3, 1.25, 0], [3, 1.25, 0], [0, 2.5, 0]].map((p, i) => (
+        <mesh key={i} position={p as [number, number, number]}>
+          <boxGeometry args={i === 2 ? [6, 0.1, 0.1] : [0.1, 2.5, 0.1]} />
+          <meshStandardMaterial color="#f2f4f4" metalness={0.4} roughness={0.3} />
+        </mesh>
+      ))}
+      <mesh position={[0, 1.2, -1.4]}><boxGeometry args={[6, 2.5, 0.08]} /><meshBasicMaterial color="#d7e5e8" wireframe transparent opacity={0.35} /></mesh>
+    </group>
+  );
+}
+
+function Football() {
+  const ball = useRef<Group | null>(null);
+  useFrame((_, delta) => {
+    if (ball.current) {
+      ball.current.rotation.y += delta * 0.35;
+      ball.current.position.y = 0.65 + Math.sin(performance.now() * 0.0014) * 0.13;
+    }
+  });
+  return (
+    <group ref={ball} position={[0, 0.65, 0]}>
+      <mesh><sphereGeometry args={[0.72, 32, 32]} /><meshStandardMaterial color="#f5f6f2" roughness={0.42} /></mesh>
+      <mesh><dodecahedronGeometry args={[0.735, 0]} /><meshStandardMaterial color="#17272b" roughness={0.6} wireframe /></mesh>
+      <pointLight intensity={3} distance={5} color="#f5d88d" />
+    </group>
+  );
+}
+
+function Pitch() {
+  return (
+    <group>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}><planeGeometry args={[38, 24]} /><meshStandardMaterial color="#17613f" roughness={0.95} /></mesh>
+      {Array.from({ length: 12 }, (_, i) => (
+        <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[-17.5 + i * 3.18, 0.012, 0]}>
+          <planeGeometry args={[1.58, 23.7]} /><meshStandardMaterial color={i % 2 ? "#1c7049" : "#1a6844"} roughness={1} />
+        </mesh>
+      ))}
+      <group>
+        {[[0, 0.025, 0, 38, 0.07, 0.08], [0, 0.025, 12, 38, 0.07, 0.08], [0, 0.025, -12, 38, 0.07, 0.08], [-19, 0.025, 0, 0.08, 0.07, 24], [19, 0.025, 0, 0.08, 0.07, 24], [0, 0.025, 0, 0.08, 0.07, 24], [-13, 0.025, 0, 0.08, 0.07, 10], [13, 0.025, 0, 0.08, 0.07, 10]].map((v, i) => (
+          <mesh key={i} position={[v[0], v[1], v[2]]}><boxGeometry args={[v[3], v[4], v[5]]} /><meshBasicMaterial color="#dcefe4" /></mesh>
+        ))}
+      </group>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.035, 0]}><ringGeometry args={[4.4, 4.48, 64]} /><meshBasicMaterial color="#dcefe4" side={2} /></mesh>
+      <Goal position={[0, 0, -12]} />
+      <Goal position={[0, 0, 12]} rotation={Math.PI} />
+      <Football />
+    </group>
+  );
+}
+
+function StadiumModel() {
+  const stadium = useRef<Group | null>(null);
+  useFrame((_, delta) => { if (stadium.current) stadium.current.rotation.y = Math.sin(performance.now() * 0.00012) * 0.018; });
+  return (
+    <group ref={stadium}>
+      <Pitch />
+      <StadiumStand position={[0, 0, -15]} />
+      <StadiumStand position={[0, 0, 15]} rotation={Math.PI} />
+      <StadiumStand position={[-20, 0, 0]} rotation={Math.PI / 2} />
+      <StadiumStand position={[20, 0, 0]} rotation={-Math.PI / 2} />
+      <Floodlight position={[-22, 0, -15]} />
+      <Floodlight position={[22, 0, -15]} />
+      <Floodlight position={[-22, 0, 15]} />
+      <Floodlight position={[22, 0, 15]} />
+    </group>
+  );
+}
+
+function StadiumAtmosphere() {
   return (
     <>
-      <color attach="background" args={["#07131b"]} />
-      <fog attach="fog" args={["#07131b", 22, 72]} />
-      <ambientLight intensity={0.65} color="#b7d9e8" />
-      <pointLight position={[-10, 12, 10]} intensity={90} color="#55d6c2" distance={45} />
-      <pointLight position={[12, 2, -8]} intensity={75} color="#7c8cff" distance={40} />
-      <directionalLight position={[0, 10, 15]} intensity={1.2} color="#e4f6ff" />
+      <color attach="background" args={["#06110f"]} />
+      <fog attach="fog" args={["#06110f", 32, 85]} />
+      <ambientLight intensity={0.72} color="#c5e1d7" />
+      <directionalLight position={[-12, 18, 8]} intensity={1.8} color="#eaf8f2" />
+      <pointLight position={[0, 20, 0]} intensity={35} color="#e5f5ff" distance={65} />
     </>
-  );
-}
-
-function InfrastructureField() {
-  const group = useRef<Group | null>(null);
-  useFrame((_, delta) => { if (group.current) group.current.rotation.y -= delta * 0.035; });
-  return (
-    <group ref={group}>
-      <NetworkCore />
-      <ServiceCluster position={[-7, 5, -3]} scale={0.8} color="#72b7ff" />
-      <ServiceCluster position={[7, 1, -4]} scale={0.65} color="#e1b7ff" />
-      <ServiceCluster position={[-6, -1, 4]} scale={0.55} color="#77e0ba" />
-      <ServiceCluster position={[6, 8, 3]} scale={0.72} color="#77e0ba" />
-    </group>
   );
 }
 
@@ -138,12 +176,12 @@ export function StadiumEnvironment({ onReady, onInteractive }: StadiumEnvironmen
     }
   };
   return (
-    <Canvas shadows camera={{ position: [0, 2, -34], fov: 55 }} onCreated={onReady} className="absolute inset-0">
+    <Canvas shadows camera={{ position: [0, 15, -38], fov: 48 }} onCreated={onReady} className="absolute inset-0">
       <Suspense fallback={null}>
         <CinematicCamera phase={phase} onArrive={reduceMotion ? undefined : handlePhaseComplete} />
-        <SystemsAtmosphere />
-        <InfrastructureField />
-        {!reduceMotion && phase === "interactive" && <OrbitControls enablePan={false} enableZoom enableRotate maxPolarAngle={Math.PI / 1.7} minDistance={10} maxDistance={38} target={[0, 4, 0]} />}
+        <StadiumAtmosphere />
+        <StadiumModel />
+        {!reduceMotion && phase === "interactive" && <OrbitControls enablePan={false} enableZoom enableRotate maxPolarAngle={Math.PI / 2.05} minDistance={18} maxDistance={48} target={[0, 1, 0]} />}
       </Suspense>
     </Canvas>
   );

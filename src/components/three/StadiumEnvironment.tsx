@@ -74,7 +74,7 @@ function DnaHelix() {
   );
 }
 
-function Molecule({ position, scale = 1, color = "#7ce5d2" }: { position: [number, number, number]; scale?: number; color?: string }) {
+function ServiceCluster({ position, scale = 1, color = "#7ce5d2" }: { position: [number, number, number]; scale?: number; color?: string }) {
   return (
     <group position={position} scale={scale}>
       {[[0,0,0],[1.2,0.55,0.2],[-1.05,0.7,-0.25],[0.25,-1.1,0.35]].map((p, i) => (
@@ -93,7 +93,7 @@ function Molecule({ position, scale = 1, color = "#7ce5d2" }: { position: [numbe
   );
 }
 
-function LabAtmosphere() {
+function SystemsAtmosphere() {
   return (
     <>
       <color attach="background" args={["#07131b"]} />
@@ -112,7 +112,7 @@ function InfrastructureField() {
   return (
     <group ref={group}>
       <NetworkCore />
-      <Molecule position={[-7, 5, -3]} scale={0.8} color="#72b7ff" />
+      <ServiceCluster position={[-7, 5, -3]} scale={0.8} color="#72b7ff" />
       <Molecule position={[7, 1, -4]} scale={0.65} color="#e1b7ff" />
       <Molecule position={[-6, -1, 4]} scale={0.55} color="#77e0ba" />
       <Molecule position={[6, 8, 3]} scale={0.72} color="#77e0ba" />
@@ -143,7 +143,7 @@ export function StadiumEnvironment({ onReady, onInteractive }: StadiumEnvironmen
     <Canvas shadows camera={{ position: [0, 2, -34], fov: 55 }} onCreated={onReady} className="absolute inset-0">
       <Suspense fallback={null}>
         <CinematicCamera phase={phase} onArrive={reduceMotion ? undefined : handlePhaseComplete} />
-        <LabAtmosphere />
+        <SystemsAtmosphere />
         <InfrastructureField />
         {!reduceMotion && phase === "interactive" && <OrbitControls enablePan={false} enableZoom enableRotate maxPolarAngle={Math.PI / 1.7} minDistance={10} maxDistance={38} target={[0, 4, 0]} />}
       </Suspense>

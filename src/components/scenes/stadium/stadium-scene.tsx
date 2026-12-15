@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Trophy, User, Briefcase, Code, FolderGit2, Award, Mail, FileText } from "lucide-react";
+import { User, Briefcase, Code, FolderGit2, Award, Mail } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SceneContainer } from "@/components/layout/scene-container";
@@ -57,7 +57,7 @@ export function StadiumScene() {
     { id: "skills" as SectionId, label: "Skills", icon: Code },
     { id: "projects" as SectionId, label: "Projects", icon: FolderGit2 },
     { id: "experience" as SectionId, label: "Experience", icon: Briefcase },
-    { id: "achievements" as SectionId, label: "Trophies", icon: Trophy },
+    { id: "achievements" as SectionId, label: "Credentials", icon: Award },
     { id: "contact" as SectionId, label: "Contact", icon: Mail },
   ];
 
@@ -73,7 +73,7 @@ export function StadiumScene() {
   const contentY = uiVisible || !webglAvailable ? 0 : 20;
 
   return (
-    <SceneContainer sectionId="stadium" label="Stadium scene" className="min-h-dvh">
+    <SceneContainer sectionId="stadium" label="Research portfolio scene" className="min-h-dvh">
       <div className="relative flex flex-1 flex-col overflow-hidden">
         {/* ========== 3D STADIUM ENVIRONMENT ========== */}
         {webglAvailable && (
@@ -232,19 +232,19 @@ export function StadiumScene() {
                   <p className="font-heading text-2xl font-bold text-gold sm:text-3xl">
                     {String(projects.length).padStart(2, "0")}
                   </p>
-                  <p className="text-xs text-foreground/60 sm:text-sm">Projects</p>
+                  <p className="text-xs text-foreground/60 sm:text-sm">Research Projects</p>
                 </div>
                 <div className="text-center">
                   <p className="font-heading text-2xl font-bold text-gold sm:text-3xl">
-                    20+
+                    02
                   </p>
-                  <p className="text-xs text-foreground/60 sm:text-sm">Certifications</p>
+                  <p className="text-xs text-foreground/60 sm:text-sm">Research Placements</p>
                 </div>
                 <div className="text-center">
                   <p className="font-heading text-2xl font-bold text-gold sm:text-3xl">
                     {String(achievements.length).padStart(2, "0")}
                   </p>
-                  <p className="text-xs text-foreground/60 sm:text-sm">Hackathon Achievements</p>
+                  <p className="text-xs text-foreground/60 sm:text-sm">Academic Highlights</p>
                 </div>
               </div>
 

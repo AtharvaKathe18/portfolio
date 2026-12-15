@@ -6,7 +6,7 @@ import { OrbitControls } from "@react-three/drei";
 import { Group, Vector3 } from "three";
 
 type JourneyPhase = "locker-room" | "trophy-room" | "stadium" | "interactive";
-interface StadiumEnvironmentProps { onReady?: () => void; onInteractive?: () => void; }
+interface StadiumEnvironmentProps { onReady?: () => void; onInteractive?: () => void; onStageChange?: (stage: "locker-room" | "trophy-room" | "stadium") => void; }
 
 const cameraStops: Record<JourneyPhase, { position: Vector3; target: Vector3; duration: number }> = {
   "locker-room": { position: new Vector3(0, 3.4, 13), target: new Vector3(0, 2.1, 0), duration: 4.2 },
@@ -169,13 +169,14 @@ function Atmosphere() {
   </>;
 }
 
-export function StadiumEnvironment({ onReady, onInteractive }: StadiumEnvironmentProps) {
+export function StadiumEnvironment({ onReady, onInteractive, onStageChange }: StadiumEnvironmentProps) {
   const [phase, setPhase] = useState<JourneyPhase>("locker-room");
   const [reduceMotion, setReduceMotion] = useState(false);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setReduceMotion(true);
       setPhase("interactive");
+      onStageChange?.("stadium");
       onInteractive?.();
     }
   }, [onInteractive]);
@@ -183,6 +184,7 @@ export function StadiumEnvironment({ onReady, onInteractive }: StadiumEnvironmen
     setPhase((current) => {
       const index = phases.indexOf(current);
       const next = phases[Math.min(index + 1, phases.length - 1)];
+      if (next !== "interactive") onStageChange?.(next);
       if (next === "interactive") onInteractive?.();
       return next;
     });

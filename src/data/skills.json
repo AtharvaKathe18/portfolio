@@ -1,30 +1,194 @@
 [
-  { "id": "skill-1", "name": "Java", "level": 85, "category": "other" },
-  { "id": "skill-2", "name": "C++", "level": 80, "category": "other" },
-  { "id": "skill-3", "name": "JavaScript", "level": 85, "category": "frontend" },
-  { "id": "skill-4", "name": "Python", "level": 75, "category": "other" },
-  { "id": "skill-5", "name": "SQL", "level": 80, "category": "backend" },
-  { "id": "skill-6", "name": "Node.js", "level": 85, "category": "backend" },
-  { "id": "skill-7", "name": "Express.js", "level": 80, "category": "backend" },
-  { "id": "skill-8", "name": "REST APIs", "level": 85, "category": "backend" },
-  { "id": "skill-9", "name": "JWT", "level": 80, "category": "backend" },
-  { "id": "skill-10", "name": "MongoDB", "level": 80, "category": "backend" },
-  { "id": "skill-11", "name": "MySQL", "level": 75, "category": "backend" },
-  { "id": "skill-12", "name": "PostgreSQL", "level": 75, "category": "backend" },
-  { "id": "skill-13", "name": "AWS (EC2, S3, IAM)", "level": 70, "category": "tools" },
-  { "id": "skill-14", "name": "Docker", "level": 70, "category": "tools" },
-  { "id": "skill-15", "name": "Docker Compose", "level": 70, "category": "tools" },
-  { "id": "skill-16", "name": "Git", "level": 85, "category": "tools" },
-  { "id": "skill-17", "name": "GitHub", "level": 85, "category": "tools" },
-  { "id": "skill-18", "name": "GitHub Actions", "level": 75, "category": "tools" },
-  { "id": "skill-19", "name": "CI/CD", "level": 75, "category": "tools" },
-  { "id": "skill-20", "name": "Linux", "level": 80, "category": "tools" },
-  { "id": "skill-21", "name": "Nginx", "level": 70, "category": "tools" },
-  { "id": "skill-22", "name": "Bash", "level": 75, "category": "tools" },
-  { "id": "skill-23", "name": "Data Structures and Algorithms", "level": 85, "category": "other" },
-  { "id": "skill-24", "name": "OOP", "level": 85, "category": "other" },
-  { "id": "skill-25", "name": "Operating Systems", "level": 80, "category": "other" },
-  { "id": "skill-26", "name": "DBMS", "level": 80, "category": "other" },
-  { "id": "skill-27", "name": "Computer Networks", "level": 75, "category": "other" },
-  { "id": "skill-28", "name": "HTTP", "level": 80, "category": "other" }
+  {
+    "id": "skill-1",
+    "name": "PCR",
+    "level": 0,
+    "category": "frontend"
+  },
+  {
+    "id": "skill-2",
+    "name": "RT-PCR",
+    "level": 0,
+    "category": "frontend"
+  },
+  {
+    "id": "skill-3",
+    "name": "cDNA synthesis",
+    "level": 0,
+    "category": "frontend"
+  },
+  {
+    "id": "skill-4",
+    "name": "Agarose gel electrophoresis",
+    "level": 0,
+    "category": "frontend"
+  },
+  {
+    "id": "skill-5",
+    "name": "SDS-PAGE",
+    "level": 0,
+    "category": "frontend"
+  },
+  {
+    "id": "skill-6",
+    "name": "Western blotting",
+    "level": 0,
+    "category": "frontend"
+  },
+  {
+    "id": "skill-7",
+    "name": "HEK293 cell culture",
+    "level": 0,
+    "category": "frontend"
+  },
+  {
+    "id": "skill-8",
+    "name": "Cell transfection",
+    "level": 0,
+    "category": "frontend"
+  },
+  {
+    "id": "skill-9",
+    "name": "Plasmid isolation",
+    "level": 0,
+    "category": "frontend"
+  },
+  {
+    "id": "skill-10",
+    "name": "Restriction digestion",
+    "level": 0,
+    "category": "frontend"
+  },
+  {
+    "id": "skill-11",
+    "name": "ELISA",
+    "level": 0,
+    "category": "frontend"
+  },
+  {
+    "id": "skill-12",
+    "name": "NanoDrop",
+    "level": 0,
+    "category": "frontend"
+  },
+  {
+    "id": "skill-13",
+    "name": "DLS",
+    "level": 0,
+    "category": "frontend"
+  },
+  {
+    "id": "skill-14",
+    "name": "Zeta potential",
+    "level": 0,
+    "category": "frontend"
+  },
+  {
+    "id": "skill-15",
+    "name": "HPLC",
+    "level": 0,
+    "category": "backend"
+  },
+  {
+    "id": "skill-16",
+    "name": "GC",
+    "level": 0,
+    "category": "backend"
+  },
+  {
+    "id": "skill-17",
+    "name": "TLC",
+    "level": 0,
+    "category": "backend"
+  },
+  {
+    "id": "skill-18",
+    "name": "MIC assay",
+    "level": 0,
+    "category": "backend"
+  },
+  {
+    "id": "skill-19",
+    "name": "Well diffusion assay",
+    "level": 0,
+    "category": "backend"
+  },
+  {
+    "id": "skill-20",
+    "name": "Poisoned plate assay",
+    "level": 0,
+    "category": "backend"
+  },
+  {
+    "id": "skill-21",
+    "name": "Fungal culture handling",
+    "level": 0,
+    "category": "backend"
+  },
+  {
+    "id": "skill-22",
+    "name": "Media preparation",
+    "level": 0,
+    "category": "backend"
+  },
+  {
+    "id": "skill-23",
+    "name": "Sterile techniques",
+    "level": 0,
+    "category": "backend"
+  },
+  {
+    "id": "skill-24",
+    "name": "Spore counting",
+    "level": 0,
+    "category": "backend"
+  },
+  {
+    "id": "skill-25",
+    "name": "Nanoparticle synthesis",
+    "level": 0,
+    "category": "backend"
+  },
+  {
+    "id": "skill-26",
+    "name": "ICH-GCP",
+    "level": 0,
+    "category": "tools"
+  },
+  {
+    "id": "skill-27",
+    "name": "Clinical Trial Terminology",
+    "level": 0,
+    "category": "tools"
+  },
+  {
+    "id": "skill-28",
+    "name": "Clinical Data Management",
+    "level": 0,
+    "category": "tools"
+  },
+  {
+    "id": "skill-29",
+    "name": "RAVE EDC (theoretical knowledge)",
+    "level": 0,
+    "category": "tools"
+  },
+  {
+    "id": "skill-30",
+    "name": "Veeva EDC (theoretical knowledge)",
+    "level": 0,
+    "category": "tools"
+  },
+  {
+    "id": "skill-31",
+    "name": "SQL Fundamentals",
+    "level": 0,
+    "category": "tools"
+  },
+  {
+    "id": "skill-32",
+    "name": "MS Excel",
+    "level": 0,
+    "category": "tools"
+  }
 ]

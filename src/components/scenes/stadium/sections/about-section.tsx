@@ -9,10 +9,10 @@ import about from "@/data/about.json";
 export function AboutSection() {
   return (
     <section id="about" aria-labelledby="about-heading" className="scroll-mt-24 py-20">
-      <SectionHeading eyebrow="The Researcher" title="About Me" description="Curiosity, careful experimentation and a passion for discovery." />
+      <SectionHeading eyebrow="The Engineer" title="About Atharva" description="Building useful software, reliable services and open-source tools." />
       <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} className="grid gap-8 lg:grid-cols-2">
         <motion.div variants={staggerItem} className="card-glass rounded-2xl p-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold">Biotechnology professional</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold">Computer Science student</p>
           <h3 className="mt-3 font-heading text-2xl font-semibold text-foreground">{about.name}</h3>
           <p className="mt-2 text-sm leading-relaxed text-gold">{about.role}</p>
           <span className="mt-5 inline-flex items-center gap-2 text-sm text-foreground/60"><MapPin className="h-4 w-4 text-gold" aria-hidden />{about.location}</span>

@@ -1,30 +1,44 @@
 [
   {
     "id": "timeline-1",
-    "year": "HSE",
-    "title": "Higher Secondary Education",
-    "description": "Completed Higher Secondary Education (HSE) at Indrayani Junior College, Pune.",
-    "icon": "graduation"
+    "year": "2023",
+    "title": "BSc Biotechnology",
+    "description": "Completed BSc Biotechnology at Modern College, Pune — CGPA 8.88/10.",
+    "icon": "graduation-cap"
   },
   {
     "id": "timeline-2",
-    "year": "2028",
-    "title": "B.Tech Computer Science & Engineering",
-    "description": "Pursuing Bachelor of Technology in Computer Science & Engineering at Pimpri Chinchwad University, Pune — CGPA 9.01/10.",
-    "icon": "code"
+    "year": "2024",
+    "title": "Research Internship at IRSHA",
+    "description": "Summer internship in the Mother and Child Health Department with exposure to molecular biology and analytical techniques.",
+    "icon": "microscope"
   },
   {
     "id": "timeline-3",
-    "year": "Open Source",
-    "title": "Open-Source Engineering Contributions",
-    "description": "Contributed to production-grade open-source projects including OneBusAway, Diomede, and Hyperledger Cacti using GitHub workflow and code reviews.",
-    "icon": "github"
+    "year": "2025",
+    "title": "MSc Biotechnology",
+    "description": "Completed MSc Biotechnology at Bharati Vidyapeeth, Pune — CGPA 9.29/10.",
+    "icon": "graduation-cap"
   },
   {
     "id": "timeline-4",
-    "year": "Hackathons",
-    "title": "Hackathon Achievements",
-    "description": "Runner-up at the PCU Techeon Hackathon and the Smart India Hackathon Internal Round.",
-    "icon": "trophy"
+    "year": "2025",
+    "title": "MSc Dissertation at ARI",
+    "description": "Investigated antifungal activity of silver and zinc oxide nanoparticles against Fusarium oxysporum.",
+    "icon": "flask-conical"
+  },
+  {
+    "id": "timeline-5",
+    "year": "2025",
+    "title": "PG Diploma in Clinical Research",
+    "description": "Completed PG Diploma in Clinical Research & Management at Pacifix Research.",
+    "icon": "book-open"
+  },
+  {
+    "id": "timeline-6",
+    "year": "Ongoing",
+    "title": "AMD Molecular Biology Project",
+    "description": "Working with plasmid constructs, HEK293 cell transfection and Western blot troubleshooting in an aflibercept-related research project.",
+    "icon": "microscope"
   }
 ]

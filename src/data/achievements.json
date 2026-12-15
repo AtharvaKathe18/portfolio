@@ -1,14 +1,20 @@
 [
   {
     "id": "ach-1",
-    "title": "Runner-up — PCU Techeon Hackathon",
-    "description": "Achieved Runner-up position at the PCU Techeon Hackathon.",
-    "icon": "trophy"
+    "title": "MSc Biotechnology — CGPA 9.29/10",
+    "description": "Completed postgraduate studies at Bharati Vidyapeeth, Pune, in 2025.",
+    "icon": "graduation-cap"
   },
   {
     "id": "ach-2",
-    "title": "Runner-up — Smart India Hackathon Internal Round",
-    "description": "Achieved Runner-up position at the Smart India Hackathon Internal Round.",
-    "icon": "trophy"
+    "title": "BSc Biotechnology — CGPA 8.88/10",
+    "description": "Completed undergraduate studies at Modern College, Pune, in 2023.",
+    "icon": "graduation-cap"
+  },
+  {
+    "id": "ach-3",
+    "title": "ICH-GCP Certification",
+    "description": "Completed Good Clinical Practice training based on ICH-GCP guidelines in June 2025.",
+    "icon": "award"
   }
 ]

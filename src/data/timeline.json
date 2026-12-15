@@ -1,44 +1,37 @@
 [
   {
     "id": "timeline-1",
-    "year": "2023",
-    "title": "BSc Biotechnology",
-    "description": "Completed BSc Biotechnology at Modern College, Pune — CGPA 8.88/10.",
+    "year": "2023–2028",
+    "title": "B.Tech Computer Science & Engineering",
+    "description": "Pimpri Chinchwad University, Pune. CGPA: 8.51/10. Expected graduation: 2028.",
     "icon": "graduation-cap"
   },
   {
     "id": "timeline-2",
-    "year": "2024",
-    "title": "Research Internship at IRSHA",
-    "description": "Summer internship in the Mother and Child Health Department with exposure to molecular biology and analytical techniques.",
-    "icon": "microscope"
+    "year": "2025",
+    "title": "Programming with C++",
+    "description": "Completed an online course authorized by Simplilearn and offered through Coursera.",
+    "icon": "code"
   },
   {
     "id": "timeline-3",
     "year": "2025",
-    "title": "MSc Biotechnology",
-    "description": "Completed MSc Biotechnology at Bharati Vidyapeeth, Pune — CGPA 9.29/10.",
-    "icon": "graduation-cap"
+    "title": "Introduction to Operating Systems",
+    "description": "Completed the four-course specialization covering virtualization, memory management, concurrency and persistence.",
+    "icon": "server"
   },
   {
     "id": "timeline-4",
     "year": "2025",
-    "title": "MSc Dissertation at ARI",
-    "description": "Investigated antifungal activity of silver and zinc oxide nanoparticles against Fusarium oxysporum.",
-    "icon": "flask-conical"
+    "title": "APIs in Node.js: Write a RESTful API Backend Application",
+    "description": "Completed a Coursera Project Network project focused on building a RESTful API backend.",
+    "icon": "braces"
   },
   {
     "id": "timeline-5",
-    "year": "2025",
-    "title": "PG Diploma in Clinical Research",
-    "description": "Completed PG Diploma in Clinical Research & Management at Pacifix Research.",
-    "icon": "book-open"
-  },
-  {
-    "id": "timeline-6",
-    "year": "Ongoing",
-    "title": "AMD Molecular Biology Project",
-    "description": "Working with plasmid constructs, HEK293 cell transfection and Western blot troubleshooting in an aflibercept-related research project.",
-    "icon": "microscope"
+    "year": "2026",
+    "title": "Google Career Certificates",
+    "description": "Completed training in Linux and SQL, Networks and Network Security, and Agile Project Management.",
+    "icon": "award"
   }
 ]

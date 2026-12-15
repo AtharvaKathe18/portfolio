@@ -1,5 +1,5 @@
 import {
-  Award,
+  Award,\n  Braces,
   Briefcase,
   Cloud,
   Code,
@@ -7,12 +7,12 @@ import {
   Database,
   Flag,
   FlaskConical,
-  Github,
+  Github,\n  GitPullRequest,
   GraduationCap,
   Linkedin,
   Mic,
   Microscope,
-  Trophy,
+  Trophy,\n  Server,\n  ShieldCheck,\n  Terminal,\n  Workflow,
   Twitter,
   Users,
   type LucideIcon,
@@ -23,7 +23,7 @@ import {
  * Keeps data files serializable while enabling dynamic icon rendering.
  */
 const iconRegistry: Record<string, LucideIcon> = {
-  award: Award,
+  award: Award,\n  braces: Braces,\n  "git-pull-request": GitPullRequest,\n  server: Server,\n  "shield-check": ShieldCheck,\n  terminal: Terminal,\n  workflow: Workflow,
   briefcase: Briefcase,
   cloud: Cloud,
   code: Code,

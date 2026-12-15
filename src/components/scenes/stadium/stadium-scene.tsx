@@ -38,9 +38,11 @@ export function StadiumScene() {
       const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
       if (!gl) {
         setWebglAvailable(false);
+        setJourneyStage("stadium");
       }
     } catch {
       setWebglAvailable(false);
+      setJourneyStage("stadium");
     }
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -106,7 +108,7 @@ export function StadiumScene() {
             </div>
             <div className="grid grid-cols-3 gap-2">
               {[
-                { id: "locker-room", label: "The Dressing Room" },
+                { id: "locker-room", label: "The Locker Room" },
                 { id: "trophy-room", label: "The Trophy Cabinet" },
                 { id: "stadium", label: "The Stadium" },
               ].map((stage, index) => {

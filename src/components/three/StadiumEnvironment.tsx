@@ -179,7 +179,7 @@ export function StadiumEnvironment({ onReady, onInteractive, onStageChange }: St
       onStageChange?.("stadium");
       onInteractive?.();
     }
-  }, [onInteractive]);
+  }, [onInteractive, onStageChange]);
   const advance = () => {
     setPhase((current) => {
       const index = phases.indexOf(current);

@@ -96,13 +96,13 @@ export function StadiumScene() {
         {/* ========== CINEMATIC JOURNEY CHAPTER ========== */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: contentOpacity, y: 0 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7 }}
           className="pointer-events-none absolute bottom-6 left-1/2 z-20 w-[min(92%,620px)] -translate-x-1/2"
         >
           <div className="rounded-2xl border border-white/15 bg-[#07130f]/75 px-4 py-3 shadow-2xl backdrop-blur-xl sm:px-6">
             <div className="mb-2 flex items-center justify-between gap-3 text-[9px] font-semibold uppercase tracking-[0.24em] text-white/45">
-              <span>THE JOURNEY</span><span>01 / 03</span>
+              <span>THE JOURNEY</span><span>{String(["locker-room", "trophy-room", "stadium"].indexOf(journeyStage) + 1).padStart(2, "0")} / 03</span>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {[

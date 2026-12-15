@@ -82,7 +82,7 @@ export function LandingHero() {
 
   return (
     <div className="relative flex flex-1 items-center justify-center overflow-hidden px-4 py-16 sm:px-6 lg:px-8">
-      {/* Background layer — distant stadium atmosphere */}
+      {/* Background layer — distant digital infrastructure atmosphere */}
       <motion.div
         aria-hidden
         style={{ x: bgX, y: bgY }}
@@ -93,7 +93,7 @@ export function LandingHero() {
         <div className="absolute right-0 top-0 h-64 w-full bg-gradient-to-b from-gold/5 to-transparent" />
       </motion.div>
 
-      {/* Midground — stadium light impression */}
+      {/* Midground — network glow impression */}
       <motion.div
         aria-hidden
         style={{ x: midX, y: midY }}
@@ -116,7 +116,7 @@ export function LandingHero() {
         {/* Badge */}
         <motion.div variants={badgeVariants} initial="hidden" animate="visible">
           <div className="card-glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium uppercase tracking-[0.25em] text-gold">
-            Interactive Biotechnology Portfolio
+            Interactive Software Engineering Portfolio
           </div>
         </motion.div>
 
@@ -181,7 +181,7 @@ export function LandingHero() {
               className="relative overflow-hidden shadow-lg shadow-gold/10"
             >
               <Link href="/journey">
-                Explore Research
+                Explore Projects
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             </Button>

@@ -1,14 +1,15 @@
 {
-  "name": "Atharva Kathe",
-  "role": "Backend Engineering Student",
+  "name": "Manasi Kathe",
+  "role": "Biotechnology Researcher | Molecular Biology | Clinical Research",
   "location": "Pune, Maharashtra, India",
-  "email": "atharva.kathe24@pcu.edu.in",
-  "phone": "+91-7709377830",
-  "bio": "Backend Engineering student focused on Java, Node.js, REST APIs and software engineering, with experience building projects and contributing to open-source systems.",
+  "email": "",
+  "bio": "MSc Biotechnology postgraduate with research experience in nanoparticle synthesis and antifungal evaluation, alongside hands-on molecular biology project work involving plasmid isolation, HEK293 cell culture, transfection and Western blotting. Interested in biotechnology R&D, molecular biology, clinical research and translational science.",
   "highlights": [
-    "B.Tech Computer Science & Engineering — CGPA 9.01/10",
-    "Open-source contributor to OneBusAway, Diomede, and Hyperledger Cacti",
-    "Experience with Node.js, Express.js, REST APIs, and JWT authentication",
-    "Active hackathon participant — Runner-up at PCU Techeon and SIH Internal Round"
+    "MSc Biotechnology — CGPA 9.29/10, Bharati Vidyapeeth, Pune (2025)",
+    "BSc Biotechnology — CGPA 8.88/10, Modern College, Pune (2023)",
+    "PG Diploma in Clinical Research & Management",
+    "Dissertation trainee at Agharkar Research Institute (ARI), Pune",
+    "Research on silver and zinc oxide nanoparticles against Fusarium oxysporum",
+    "Current molecular biology project related to age-related macular degeneration (AMD) and aflibercept"
   ]
 }

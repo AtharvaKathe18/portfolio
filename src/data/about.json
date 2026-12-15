@@ -1,15 +1,15 @@
 {
-  "name": "Manasi Kathe",
-  "role": "Biotechnology Researcher | Molecular Biology | Clinical Research",
-  "location": "Pune, Maharashtra, India",
-  "email": "",
-  "bio": "MSc Biotechnology postgraduate with research experience in nanoparticle synthesis and antifungal evaluation, alongside hands-on molecular biology project work involving plasmid isolation, HEK293 cell culture, transfection and Western blotting. Interested in biotechnology R&D, molecular biology, clinical research and translational science.",
+  "name": "Atharva Kathe",
+  "role": "Computer Science & Engineering Student | Backend Engineering | Open Source",
+  "location": "Pimpri Chinchwad, Pune, Maharashtra, India",
+  "email": "atharva.kathe24@pcu.edu.in",
+  "bio": "Backend Engineering student at Pimpri Chinchwad University with experience building web applications and contributing to production-grade open-source projects. Interested in backend systems, APIs, cloud-native engineering and developer infrastructure. Currently strengthening skills in Docker, AWS, CI/CD, Terraform and Kubernetes.",
   "highlights": [
-    "MSc Biotechnology — CGPA 9.29/10, Bharati Vidyapeeth, Pune (2025)",
-    "BSc Biotechnology — CGPA 8.88/10, Modern College, Pune (2023)",
-    "PG Diploma in Clinical Research & Management",
-    "Dissertation trainee at Agharkar Research Institute (ARI), Pune",
-    "Research on silver and zinc oxide nanoparticles against Fusarium oxysporum",
-    "Current molecular biology project related to age-related macular degeneration (AMD) and aflibercept"
+    "B.Tech Computer Science & Engineering — CGPA 8.51/10, Pimpri Chinchwad University (Expected 2028)",
+    "Open-source contributions to OneBusAway, Diomede and Hyperledger Cacti",
+    "Built Zylem, an offline-first gamified learning platform",
+    "Developed an open-source organization recommender using React, Node.js, Express and MongoDB",
+    "Runner-up — PCU Techeon Hackathon",
+    "Runner-up — Smart India Hackathon Internal Round"
   ]
 }

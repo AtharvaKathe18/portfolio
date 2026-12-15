@@ -116,7 +116,7 @@ export function LandingHero() {
         {/* Badge */}
         <motion.div variants={badgeVariants} initial="hidden" animate="visible">
           <div className="card-glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium uppercase tracking-[0.25em] text-gold">
-            Interactive Portfolio Experience
+            Interactive Biotechnology Portfolio
           </div>
         </motion.div>
 
@@ -181,7 +181,7 @@ export function LandingHero() {
               className="relative overflow-hidden shadow-lg shadow-gold/10"
             >
               <Link href="/journey">
-                Enter The Journey
+                Explore Research
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             </Button>

@@ -1,42 +1,50 @@
 [
   {
     "id": "cert-1",
-    "title": "Good Clinical Practice (ICH-GCP)",
-    "issuer": "ICH-GCP Training",
-    "date": "June 2025",
-    "description": "Completed training in Good Clinical Practice guidelines for clinical research.",
-    "icon": "award"
+    "title": "Introduction to Operating Systems Specialization",
+    "issuer": "Codio · Coursera",
+    "date": "August 2025",
+    "description": "Four-course specialization covering virtualization, memory management, concurrency and persistence.",
+    "icon": "server"
   },
   {
     "id": "cert-2",
-    "title": "Clinical Data Management: Basics to Advance",
-    "issuer": "Udemy",
-    "date": "Completed",
-    "description": "Course covering foundational and advanced concepts in clinical data management.",
-    "icon": "database"
+    "title": "Programming with C++",
+    "issuer": "Simplilearn · Coursera",
+    "date": "January 2025",
+    "description": "Online course in C++ programming.",
+    "icon": "code"
   },
   {
     "id": "cert-3",
-    "title": "SQL Fundamentals",
-    "issuer": "Udemy",
-    "date": "Completed",
-    "description": "Foundational SQL concepts and querying.",
-    "icon": "database"
+    "title": "APIs in Node.js: Write a RESTful API Backend Application",
+    "issuer": "Coursera Project Network",
+    "date": "October 2025",
+    "description": "Project-based learning focused on writing a RESTful API backend application.",
+    "icon": "braces"
   },
   {
     "id": "cert-4",
-    "title": "Experimental Biotechnology",
-    "issuer": "NPTEL – IIT Guwahati",
-    "date": "Completed",
-    "description": "Course in experimental biotechnology.",
-    "icon": "flask-conical"
+    "title": "Tools of the Trade: Linux and SQL",
+    "issuer": "Google · Coursera",
+    "date": "April 2026",
+    "description": "Course covering Linux and SQL tools.",
+    "icon": "terminal"
   },
   {
     "id": "cert-5",
-    "title": "Basics of Phytochemistry",
-    "issuer": "Course certification",
-    "date": "Completed",
-    "description": "Foundational concepts in phytochemistry.",
-    "icon": "flask-conical"
+    "title": "Connect and Protect: Networks and Network Security",
+    "issuer": "Google · Coursera",
+    "date": "February 2026",
+    "description": "Course covering computer networks and network security.",
+    "icon": "shield-check"
+  },
+  {
+    "id": "cert-6",
+    "title": "Agile Project Management",
+    "issuer": "Google · Coursera",
+    "date": "August 2026",
+    "description": "Course in Agile project management.",
+    "icon": "workflow"
   }
 ]

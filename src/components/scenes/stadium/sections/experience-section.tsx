@@ -9,7 +9,7 @@ import experience from "@/data/experience.json";
 export function ExperienceSection() {
   return (
     <section id="experience" aria-labelledby="experience-heading" className="scroll-mt-24 py-20">
-      <SectionHeading eyebrow="Research & Training" title="Experience" description="Research placements and laboratory exposure." />
+      <SectionHeading eyebrow="Open Source" title="Engineering Experience" description="Collaborative contributions to production-grade open-source projects." />
       <motion.div variants={staggerContainer} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} className="space-y-6">
         {experience.map((entry) => <motion.article key={entry.id} variants={staggerItem} className="card-glass rounded-2xl p-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">

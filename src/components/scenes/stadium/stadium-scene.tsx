@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { User, Briefcase, Code, FolderGit2, Award, Mail } from "lucide-react";
+import { User, Briefcase, Code, FolderGit2, Award, Mail, FileText } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SceneContainer } from "@/components/layout/scene-container";
@@ -68,7 +68,7 @@ export function StadiumScene() {
   const contentY = uiVisible || !webglAvailable ? 0 : 20;
 
   return (
-    <SceneContainer sectionId="stadium" label="Software engineering portfolio scene" className="min-h-dvh">
+    <SceneContainer sectionId="stadium" label="Football game-inspired software engineering portfolio scene" className="min-h-dvh">
       <div className="relative flex flex-1 flex-col overflow-hidden">
         {/* ========== 3D STADIUM ENVIRONMENT ========== */}
         {webglAvailable && (
@@ -77,11 +77,11 @@ export function StadiumScene() {
           </div>
         )}
 
-        {/* ========== NETWORK FALLBACK ENVIRONMENT ========== */}
+        {/* ========== STADIUM FALLBACK ENVIRONMENT ========== */}
         {!webglAvailable && (
-          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden bg-[radial-gradient(ellipse_at_center,rgba(87,214,197,0.12),transparent_55%)]">
-            <div className="absolute left-1/2 top-1/2 h-[22rem] w-[22rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-teal-200/15" />
-            <div className="absolute left-1/2 top-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan-200/10" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden bg-[radial-gradient(ellipse_at_center,rgba(45,190,115,0.14),transparent_55%)]">
+            <div className="absolute left-1/2 top-1/2 h-[22rem] w-[22rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-emerald-200/20" />
+            <div className="absolute left-1/2 top-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-lime-200/10" />
             <div className="absolute left-[18%] top-[22%] h-40 w-40 rounded-full bg-teal-300/10 blur-3xl" />
             <div className="absolute bottom-[15%] right-[15%] h-56 w-56 rounded-full bg-indigo-400/10 blur-3xl" />
           </div>
@@ -188,19 +188,19 @@ export function StadiumScene() {
                   <p className="font-heading text-2xl font-bold text-gold sm:text-3xl">
                     {String(projects.length).padStart(2, "0")}
                   </p>
-                  <p className="text-xs text-foreground/60 sm:text-sm">Research Projects</p>
+                  <p className="text-xs text-foreground/60 sm:text-sm">Projects</p>
                 </div>
                 <div className="text-center">
                   <p className="font-heading text-2xl font-bold text-gold sm:text-3xl">
                     02
                   </p>
-                  <p className="text-xs text-foreground/60 sm:text-sm">Research Placements</p>
+                  <p className="text-xs text-foreground/60 sm:text-sm">Open-source projects</p>
                 </div>
                 <div className="text-center">
                   <p className="font-heading text-2xl font-bold text-gold sm:text-3xl">
                     {String(achievements.length).padStart(2, "0")}
                   </p>
-                  <p className="text-xs text-foreground/60 sm:text-sm">Academic Highlights</p>
+                  <p className="text-xs text-foreground/60 sm:text-sm">Achievements</p>
                 </div>
               </div>
 

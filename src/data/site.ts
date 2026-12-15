@@ -1,10 +1,12 @@
 import type { SiteConfig } from "@/types";
 
-/** Site-wide configuration for the biotechnology research portfolio. */
+/** Site-wide configuration for Atharva Kathe's software engineering portfolio. */
 export const siteConfig: SiteConfig = {
-  siteName: "MANASI KATHE",
-  tagline: "Biotechnology · Molecular Biology · Research",
-  description:
-    "Exploring the science of living systems through biotechnology research, molecular biology and translational science.",
-  socials: [],
+  siteName: "ATHARVA KATHE",
+  tagline: "Backend Engineering · Open Source · Cloud",
+  description: "Building reliable backend systems, useful APIs and cloud-native software.",
+  socials: [
+    { label: "LinkedIn", href: "https://linkedin.com/in/atharva-kathe-84a178325/" },
+    { label: "GitHub", href: "https://github.com/AtharvaKathe18" },
+  ],
 };

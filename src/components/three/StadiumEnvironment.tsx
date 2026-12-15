@@ -44,7 +44,7 @@ function CinematicCamera({ phase, onArrive }: { phase: CameraPhase; onArrive?: (
   return null;
 }
 
-/** A slowly rotating double helix built from instanced-looking 3D beads and rungs. */
+/** A rotating cloud-infrastructure core connected to distributed service nodes. */
 function NetworkCore() {
   const group = useRef<Group | null>(null);
   const nodes = Array.from({ length: 18 }, (_, i) => {

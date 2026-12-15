@@ -7,7 +7,6 @@ import { User, Briefcase, Code, FolderGit2, Award, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SceneContainer } from "@/components/layout/scene-container";
 import { StadiumEnvironment } from "@/components/three/StadiumEnvironment";
-import { staggerContainer } from "@/lib/motion";
 import { AboutSection } from "@/components/scenes/stadium/sections/about-section";
 import { SkillsSection } from "@/components/scenes/stadium/sections/skills-section";
 import { ExperienceSection } from "@/components/scenes/stadium/sections/experience-section";

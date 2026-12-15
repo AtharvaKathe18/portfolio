@@ -1,5 +1,6 @@
 import {
-  Award,\n  Braces,
+  Award,
+  Braces,
   Briefcase,
   Cloud,
   Code,
@@ -7,39 +8,46 @@ import {
   Database,
   Flag,
   FlaskConical,
-  Github,\n  GitPullRequest,
+  Github,
+  GitPullRequest,
   GraduationCap,
   Linkedin,
   Mic,
   Microscope,
-  Trophy,\n  Server,\n  ShieldCheck,\n  Terminal,\n  Workflow,
+  Server,
+  ShieldCheck,
+  Terminal,
+  Trophy,
   Twitter,
   Users,
+  Workflow,
   type LucideIcon,
 } from "lucide-react";
 
-/**
- * Icon registry — maps string keys from JSON data to Lucide components.
- * Keeps data files serializable while enabling dynamic icon rendering.
- */
 const iconRegistry: Record<string, LucideIcon> = {
-  award: Award,\n  braces: Braces,\n  "git-pull-request": GitPullRequest,\n  server: Server,\n  "shield-check": ShieldCheck,\n  terminal: Terminal,\n  workflow: Workflow,
+  award: Award,
+  braces: Braces,
   briefcase: Briefcase,
   cloud: Cloud,
   code: Code,
   container: Container,
   database: Database,
   github: Github,
+  "git-pull-request": GitPullRequest,
   graduation: GraduationCap,
   "graduation-cap": GraduationCap,
   "flask-conical": FlaskConical,
   microscope: Microscope,
   linkedin: Linkedin,
   mic: Mic,
+  server: Server,
+  "shield-check": ShieldCheck,
   stadium: Flag,
+  terminal: Terminal,
   trophy: Trophy,
   twitter: Twitter,
   users: Users,
+  workflow: Workflow,
 };
 
 export function getIcon(name: string): LucideIcon {

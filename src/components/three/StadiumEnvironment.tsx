@@ -3,7 +3,7 @@
 import { useRef, Suspense, useEffect, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { Vector3 } from "three";
+import { Group, Vector3 } from "three";
 
 type CameraPhase = "approach" | "reveal" | "settle" | "interactive";
 interface StadiumEnvironmentProps { onReady?: () => void; onInteractive?: () => void; }
@@ -46,7 +46,7 @@ function CinematicCamera({ phase, onArrive }: { phase: CameraPhase; onArrive?: (
 
 /** A slowly rotating double helix built from instanced-looking 3D beads and rungs. */
 function DnaHelix() {
-  const group = useRef<THREE.Group>(null);
+  const group = useRef<Group>(null);
   const basePairs = Array.from({ length: 34 }, (_, i) => {
     const y = i * 0.34 - 5.6;
     const angle = i * 0.48;

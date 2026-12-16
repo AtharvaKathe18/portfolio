@@ -1,0 +1,335 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { Environment, Float, Sparkles } from "@react-three/drei";
+import { Color, InstancedMesh, MathUtils, Object3D, SRGBColorSpace, Vector3 } from "three";
+import { motion, AnimatePresence } from "framer-motion";
+import { Award, Crosshair, RotateCcw, Trophy, Volume2, VolumeX, LockKeyhole, Goal as GoalIcon } from "lucide-react";
+import about from "@/data/about.json";
+import projects from "@/data/projects.json";
+import skills from "@/data/skills.json";
+import experience from "@/data/experience.json";
+
+type Aim = { x: number; y: number };
+type ShotResult = "GOAL" | "SAVED" | "WIDE";
+type Unlock = { id: string; title: string; subtitle: string; detail: string };
+const unlocks: Unlock[] = [
+  { id: "about", title: "PLAYER PROFILE", subtitle: "First goal — profile unlocked", detail: "Meet the player behind the game." },
+  { id: "skills", title: "PLAYER ATTRIBUTES", subtitle: "Two goals — attributes unlocked", detail: "Technical skills, tools and strengths." },
+  { id: "projects", title: "CAREER HIGHLIGHTS", subtitle: "Hat-trick — projects unlocked", detail: "Explore the projects built so far." },
+  { id: "experience", title: "CLUB HISTORY", subtitle: "Four goals — experience unlocked", detail: "Education, experience and milestones." },
+  { id: "contact", title: "SCOUT CONTACT", subtitle: "Five goals — contact unlocked", detail: "Open a conversation or collaboration." },
+];
+
+function makeGrassTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512; canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  ctx.fillStyle = "#245b32"; ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 70000; i++) {
+    const x = Math.random() * 512, y = Math.random() * 512;
+    const light = Math.random() > 0.5;
+    ctx.fillStyle = light ? "rgba(150,190,105,0.12)" : "rgba(5,35,14,0.16)";
+    ctx.fillRect(x, y, 1 + Math.random() * 2, 1);
+  }
+  for (let i = 0; i < 8; i++) {
+    ctx.fillStyle = i % 2 ? "rgba(150,195,115,0.055)" : "rgba(0,25,8,0.055)";
+    ctx.fillRect(i * 64, 0, 64, 512);
+  }
+  const texture = new (requireThreeCanvasTexture())(canvas);
+  texture.wrapS = texture.wrapT = 1000;
+  texture.repeat.set(4, 4);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+function requireThreeCanvasTexture() {
+  // CanvasTexture is returned through this local helper to keep texture setup client-only.
+  return class extends (Object as unknown as { new(): never }) {} as never;
+}
+
+function Grass({ onAim }: { onAim: (aim: Aim) => void }) {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas"); canvas.width = 512; canvas.height = 512;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.fillStyle = "#28633b"; ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 60000; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? "rgba(180,220,145,.10)" : "rgba(0,25,8,.13)";
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 1.4, 1);
+      }
+      for (let i = 0; i < 8; i++) { ctx.fillStyle = i % 2 ? "rgba(180,220,145,.045)" : "rgba(0,25,8,.045)"; ctx.fillRect(i * 64, 0, 64, 512); }
+    }
+    return canvas;
+  }, []);
+  return <group>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, -4]} receiveShadow>
+      <planeGeometry args={[34, 48]} />
+      <meshStandardMaterial color="#ffffff" roughness={0.96} />
+    </mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -4]} receiveShadow>
+      <planeGeometry args={[34, 48]} />
+      <meshStandardMaterial color="#28633b" roughness={0.92} />
+    </mesh>
+    {Array.from({ length: 12 }, (_, i) => <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[-15.5 + i * 2.82, 0.008, -4]}>
+      <planeGeometry args={[1.4, 47.8]} />
+      <meshBasicMaterial color={i % 2 ? "#367648" : "#245b35"} />
+    </mesh>)}
+    <PitchLines />
+    <mesh position={[0, 0.035, 8]} onPointerMove={(e) => {
+      const p = e.point;
+      onAim({ x: MathUtils.clamp(p.x / 5.5, -1, 1), y: MathUtils.clamp((p.y - 1.4) / 2.5, -0.9, 1) });
+    }} visible={false}>
+      <planeGeometry args={[34, 48]} />
+      <meshBasicMaterial transparent opacity={0} />
+    </mesh>
+  </group>;
+}
+
+function PitchLines() {
+  const line = "#e7eee7";
+  return <group>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, -4]}><ringGeometry args={[4.8, 4.88, 72]} /><meshBasicMaterial color={line} /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.024, -4]}><planeGeometry args={[0.055, 48]} /><meshBasicMaterial color={line} /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, -16.4]}><planeGeometry args={[15, 8]} /><meshBasicMaterial color={line} wireframe /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.026, -14.1]}><planeGeometry args={[7.5, 3.5]} /><meshBasicMaterial color={line} wireframe /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.027, 8]}><ringGeometry args={[0.22, 0.27, 24]} /><meshBasicMaterial color={line} /></mesh>
+  </group>;
+}
+
+function GoalFrame() {
+  return <group position={[0, 0, -19]}>
+    <mesh position={[-3.8, 1.35, 0]}><cylinderGeometry args={[0.09, 0.09, 2.7, 12]} /><meshStandardMaterial color="#f5f5ee" metalness={0.65} roughness={0.24} /></mesh>
+    <mesh position={[3.8, 1.35, 0]}><cylinderGeometry args={[0.09, 0.09, 2.7, 12]} /><meshStandardMaterial color="#f5f5ee" metalness={0.65} roughness={0.24} /></mesh>
+    <mesh position={[0, 2.7, 0]}><cylinderGeometry args={[0.09, 0.09, 7.7, 12]} rotation={[0, 0, Math.PI / 2]} /><meshStandardMaterial color="#f5f5ee" metalness={0.65} roughness={0.24} /></mesh>
+    {Array.from({ length: 18 }, (_, i) => <mesh key={i} position={[-3.65 + i * 0.43, 1.3, -1.65]}><cylinderGeometry args={[0.012, 0.012, 2.6, 5]} /><meshBasicMaterial color="#dbe5df" transparent opacity={0.28} /></mesh>)}
+    {Array.from({ length: 7 }, (_, i) => <mesh key={i} position={[0, 0.12 + i * 0.42, -1.65]}><boxGeometry args={[7.5, 0.012, 0.012]} /><meshBasicMaterial color="#dbe5df" transparent opacity={0.28} /></mesh>)}
+    <mesh position={[0, 1.35, -1.7]}><boxGeometry args={[7.5, 2.65, 0.04]} /><meshBasicMaterial color="#dce9e3" wireframe transparent opacity={0.18} /></mesh>
+  </group>;
+}
+
+function Goalkeeper({ clock }: { clock: number }) {
+  const x = Math.sin(clock * 0.72) * 2.15;
+  return <group position={[x, 0, -18.1]}>
+    <mesh position={[0, 1.25, 0]} castShadow><capsuleGeometry args={[0.34, 0.72, 6, 12]} /><meshStandardMaterial color="#f1b52d" roughness={0.72} /></mesh>
+    <mesh position={[0, 1.95, 0]}><sphereGeometry args={[0.25, 18, 16]} /><meshStandardMaterial color="#b77b52" roughness={0.82} /></mesh>
+    <mesh position={[-0.55, 1.42, 0]} rotation={[0, 0, -0.55 + Math.sin(clock * 3) * 0.08]}><capsuleGeometry args={[0.12, 0.65, 5, 8]} /><meshStandardMaterial color="#f1b52d" /></mesh>
+    <mesh position={[0.55, 1.42, 0]} rotation={[0, 0, 0.55 - Math.sin(clock * 3) * 0.08]}><capsuleGeometry args={[0.12, 0.65, 5, 8]} /><meshStandardMaterial color="#f1b52d" /></mesh>
+    <mesh position={[-0.2, 0.42, 0]}><capsuleGeometry args={[0.14, 0.55, 5, 8]} /><meshStandardMaterial color="#152c43" /></mesh>
+    <mesh position={[0.2, 0.42, 0]}><capsuleGeometry args={[0.14, 0.55, 5, 8]} /><meshStandardMaterial color="#152c43" /></mesh>
+    <mesh position={[-0.7, 1.55, 0]}><sphereGeometry args={[0.18, 12, 10]} /><meshStandardMaterial color="#20252b" /></mesh>
+    <mesh position={[0.7, 1.55, 0]}><sphereGeometry args={[0.18, 12, 10]} /><meshStandardMaterial color="#20252b" /></mesh>
+  </group>;
+}
+
+function Crowd({ side }: { side: -1 | 1 }) {
+  const ref = useRef<InstancedMesh>(null);
+  const matrices = useMemo(() => {
+    const dummy = new Object3D();
+    const items: { matrix: number[]; color: Color }[] = [];
+    const palette = ["#e9e6d9", "#d8ad4b", "#3478a8", "#b84a4a", "#233b55", "#6c9c79"];
+    for (let row = 0; row < 9; row++) for (let col = 0; col < 52; col++) {
+      dummy.position.set(side * (18 + row * 0.78), 2.1 + row * 0.68, -23 + col * 0.88);
+      dummy.rotation.set(0, (Math.random() - 0.5) * 0.12, (Math.random() - 0.5) * 0.16);
+      dummy.scale.set(0.28, 0.34 + Math.random() * 0.16, 0.22);
+      dummy.updateMatrix();
+      items.push({ matrix: dummy.matrix.toArray(), color: new Color(palette[Math.floor(Math.random() * palette.length)]) });
+    }
+    return items;
+  }, [side]);
+  useEffect(() => {
+    if (!ref.current) return;
+    matrices.forEach((item, i) => { ref.current!.setMatrixAt(i, new (Object3D)().matrix); ref.current!.instanceMatrix.needsUpdate = true; });
+    const dummy = new Object3D();
+    matrices.forEach((item, i) => {
+      dummy.matrix.fromArray(item.matrix); ref.current!.setMatrixAt(i, dummy.matrix); ref.current!.setColorAt(i, item.color);
+    });
+    ref.current.instanceMatrix.needsUpdate = true;
+    if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true;
+  }, [matrices]);
+  return <instancedMesh ref={ref} args={[undefined, undefined, matrices.length]}><boxGeometry args={[1, 1, 1]} /><meshStandardMaterial roughness={0.9} /></instancedMesh>;
+}
+
+function StadiumArchitecture() {
+  return <group>
+    <mesh position={[0, -0.55, -3]}><boxGeometry args={[70, 1, 62]} /><meshStandardMaterial color="#182126" roughness={0.95} /></mesh>
+    {([-1, 1] as const).map((side) => <group key={side}>
+      {Array.from({ length: 12 }, (_, row) => <mesh key={row} position={[side * (18.2 + row * 0.72), 1.7 + row * 0.7, -3]}><boxGeometry args={[1.15, 0.65, 49]} /><meshStandardMaterial color={row % 2 ? "#24323b" : "#33434a"} roughness={0.82} /></mesh>)}
+      <Crowd side={side} />
+      <mesh position={[side * 22, 10.5, -3]} rotation={[0, 0, side * -0.25]}><boxGeometry args={[0.45, 0.4, 55]} /><meshStandardMaterial color="#87949a" metalness={0.8} /></mesh>
+    </group>)}
+    {[-1, 1].map((side) => [-1, 1].map((end) => <group key={side + ":" + end} position={[side * 23, 0, end * 25]}>
+      <mesh position={[0, 9, 0]}><cylinderGeometry args={[0.12, 0.2, 18, 10]} /><meshStandardMaterial color="#7b858a" metalness={0.85} /></mesh>
+      <mesh position={[0, 18, 0]}><boxGeometry args={[6, 0.7, 1.2]} /><meshStandardMaterial color="#f3f6ff" emissive="#c7ddff" emissiveIntensity={5} /></mesh>
+      <pointLight position={[0, 17, 0]} intensity={180} distance={48} color="#d7e8ff" />
+    </group>))}
+    <mesh position={[0, 17, -2]}><torusGeometry args={[28, 0.55, 8, 80, Math.PI]} rotation={[0, 0, Math.PI]} /><meshStandardMaterial color="#3a454a" metalness={0.8} roughness={0.3} /></mesh>
+    <mesh position={[0, 12, -28]}><boxGeometry args={[55, 0.4, 2]} /><meshStandardMaterial color="#11191e" metalness={0.4} /></mesh>
+    <mesh position={[0, 12.4, -27]}><boxGeometry args={[48, 0.16, 0.1]} /><meshStandardMaterial color="#d4a83d" emissive="#d4a83d" emissiveIntensity={1.2} /></mesh>
+  </group>;
+}
+
+function Football({ position, rotation = 0 }: { position: [number, number, number]; rotation?: number }) {
+  return <group position={position} rotation={[rotation, 0, 0]}>
+    <mesh castShadow><icosahedronGeometry args={[0.36, 2]} /><meshStandardMaterial color="#f5f4ed" roughness={0.46} /></mesh>
+    {Array.from({ length: 5 }, (_, i) => <mesh key={i} position={[Math.sin(i * 1.256) * 0.25, Math.cos(i * 1.256) * 0.22, 0.2]} rotation={[0, 0, i * 1.256]}><circleGeometry args={[0.095, 5]} /><meshStandardMaterial color="#171a1b" roughness={0.6} /></mesh>)}
+  </group>;
+}
+
+function Ball({ shotToken, aim, onResolved }: { shotToken: number; aim: Aim; onResolved: (result: ShotResult) => void }) {
+  const ref = useRef<any>(null);
+  const velocity = useRef(new Vector3());
+  const active = useRef(false);
+  const resolved = useRef(false);
+  const [spin, setSpin] = useState(0);
+  useEffect(() => {
+    if (shotToken === 0 || !ref.current) return;
+    ref.current.position.set(0, 0.38, 7.5);
+    velocity.current.set(aim.x * 7.8, 5.6 + aim.y * 4.1, -23.5);
+    active.current = true; resolved.current = false;
+  }, [shotToken, aim]);
+  useFrame((_, delta) => {
+    if (!ref.current || !active.current) return;
+    const dt = Math.min(delta, 0.035);
+    velocity.current.y -= 9.8 * dt;
+    ref.current.position.addScaledVector(velocity.current, dt);
+    ref.current.rotation.x += dt * 9;
+    ref.current.rotation.z += dt * 5;
+    if (ref.current.position.z <= -19 && !resolved.current) {
+      resolved.current = true; active.current = false;
+      const x = ref.current.position.x, y = ref.current.position.y;
+      const keeperX = Math.sin(performance.now() / 1000 * 0.72) * 2.15;
+      const onTarget = Math.abs(x) < 3.65 && y > 0.25 && y < 2.65;
+      const saved = onTarget && Math.abs(x - keeperX) < 1.1 && y < 2.25;
+      onResolved(saved ? "SAVED" : onTarget ? "GOAL" : "WIDE");
+      ref.current.position.set(0, 0.38, 7.5);
+    }
+    if (ref.current.position.y < 0.38 && ref.current.position.z > -19) {
+      ref.current.position.y = 0.38; velocity.current.y *= -0.38; velocity.current.x *= 0.8; velocity.current.z *= 0.82;
+    }
+  });
+  return <group ref={ref} position={[0, 0.38, 7.5]}><Football position={[0, 0, 0]} /></group>;
+}
+
+function Player() {
+  return <group position={[0, 0, 10.2]}>
+    <mesh position={[0, 1.3, 0]}><capsuleGeometry args={[0.34, 0.72, 6, 12]} /><meshStandardMaterial color="#e9edf1" roughness={0.7} /></mesh>
+    <mesh position={[0, 2.05, 0]}><sphereGeometry args={[0.25, 18, 16]} /><meshStandardMaterial color="#b77b52" roughness={0.82} /></mesh>
+    <mesh position={[-0.2, 0.42, 0]}><capsuleGeometry args={[0.14, 0.62, 5, 8]} /><meshStandardMaterial color="#162d43" /></mesh>
+    <mesh position={[0.2, 0.42, 0]}><capsuleGeometry args={[0.14, 0.62, 5, 8]} /><meshStandardMaterial color="#162d43" /></mesh>
+    <mesh position={[-0.2, 0.08, -0.1]}><boxGeometry args={[0.3, 0.14, 0.48]} /><meshStandardMaterial color="#e8e8e3" /></mesh>
+    <mesh position={[0.2, 0.08, -0.1]}><boxGeometry args={[0.3, 0.14, 0.48]} /><meshStandardMaterial color="#e8e8e3" /></mesh>
+  </group>;
+}
+
+function GameWorld({ aim, shotToken, onResolved, clock }: { aim: Aim; shotToken: number; onResolved: (result: ShotResult) => void; clock: number }) {
+  return <>
+    <color attach="background" args={["#07111a"]} />
+    <fog attach="fog" args={["#07111a", 45, 100]} />
+    <ambientLight intensity={0.6} color="#d4e1ea" />
+    <hemisphereLight args={["#d6e8ff", "#17291c", 0.8]} />
+    <directionalLight position={[-12, 22, 12]} intensity={2.2} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} />
+    <StadiumArchitecture />
+    <Grass onAim={() => undefined} />
+    <GoalFrame />
+    <Goalkeeper clock={clock} />
+    <Player />
+    <Ball shotToken={shotToken} aim={aim} onResolved={onResolved} />
+    <Sparkles count={90} scale={[34, 18, 50]} size={1.4} speed={0.18} opacity={0.18} />
+    <Environment preset="night" />
+  </>;
+}
+
+function UnlockCard({ unlock, onClose }: { unlock: Unlock; onClose: () => void }) {
+  const [expanded, setExpanded] = useState(false);
+  const content = unlock.id === "about" ? about : unlock.id === "projects" ? projects : unlock.id === "skills" ? skills : unlock.id === "experience" ? experience : null;
+  return <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[80] grid place-items-center bg-black/80 p-4 backdrop-blur-md">
+    <motion.div initial={{ y: 32, scale: 0.94 }} animate={{ y: 0, scale: 1 }} className="w-full max-w-xl rounded-2xl border border-amber-300/35 bg-[#101a20] p-6 text-white shadow-[0_25px_100px_rgba(0,0,0,.65)]">
+      <div className="flex items-center gap-3 text-amber-300"><Trophy size={24} /><span className="text-xs font-black tracking-[.28em]">NEW REWARD UNLOCKED</span></div>
+      <h2 className="mt-4 text-2xl font-black tracking-wide">{unlock.title}</h2>
+      <p className="mt-1 text-sm text-emerald-200">{unlock.subtitle}</p>
+      <p className="mt-4 text-sm text-white/70">{unlock.detail}</p>
+      <button onClick={() => setExpanded(!expanded)} className="mt-5 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-left text-sm font-semibold hover:bg-white/10">{expanded ? "Hide details" : "View unlocked information"} <span className="float-right">⌄</span></button>
+      {expanded && <div className="mt-3 max-h-52 overflow-auto rounded-xl bg-black/25 p-4 text-sm text-white/80">
+        {unlock.id === "about" && <><p className="text-lg font-bold">{about.name}</p><p className="mt-1">{about.role}</p><p className="mt-3">{about.bio}</p></>}
+        {unlock.id === "projects" && Array.isArray(content) && content.map((item: any) => <div key={item.id} className="mb-3 border-b border-white/10 pb-3"><b>{item.title}</b><p className="mt-1 text-white/60">{item.description}</p></div>)}
+        {unlock.id === "skills" && <pre className="whitespace-pre-wrap">{JSON.stringify(content, null, 2)}</pre>}
+        {unlock.id === "experience" && <pre className="whitespace-pre-wrap">{JSON.stringify(content, null, 2)}</pre>}
+        {unlock.id === "contact" && <p>Use the Contact section on the portfolio page to connect with Atharva.</p>}
+      </div>}
+      <button onClick={onClose} className="mt-5 w-full rounded-xl bg-emerald-400 px-4 py-3 text-sm font-black uppercase tracking-wider text-black hover:bg-emerald-300">Back to the pitch</button>
+    </motion.div>
+  </motion.div>;
+}
+
+export function FootballCareerGame() {
+  const [aim, setAim] = useState<Aim>({ x: 0, y: 0.2 });
+  const [shotToken, setShotToken] = useState(0);
+  const [goals, setGoals] = useState(0);
+  const [shots, setShots] = useState(0);
+  const [clock, setClock] = useState(0);
+  const [result, setResult] = useState<ShotResult | null>(null);
+  const [activeUnlock, setActiveUnlock] = useState<Unlock | null>(null);
+  const [unlocked, setUnlocked] = useState<string[]>([]);
+  const [sound, setSound] = useState(true);
+  const [gameStarted, setGameStarted] = useState(false);
+  const [pointer, setPointer] = useState({ x: 50, y: 43 });
+  const resolved = useCallback((value: ShotResult) => {
+    setResult(value); setShots((n) => n + 1);
+    if (value === "GOAL") {
+      setGoals((n) => {
+        const next = n + 1;
+        const reward = unlocks[next - 1];
+        if (reward && !unlocked.includes(reward.id)) {
+          setUnlocked((old) => [...old, reward.id]);
+          window.setTimeout(() => setActiveUnlock(reward), 350);
+        }
+        return next;
+      });
+    }
+  }, [unlocked]);
+  const shoot = () => {
+    if (!gameStarted) setGameStarted(true);
+    if (shots >= 5 || result === null && shotToken > shots) return;
+    setResult(null); setShotToken((n) => n + 1);
+  };
+  const reset = () => { setGoals(0); setShots(0); setShotToken(0); setResult(null); setUnlocked([]); setActiveUnlock(null); setGameStarted(false); };
+  const handlePointer = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = MathUtils.clamp((e.clientX - rect.left) / rect.width, 0, 1);
+    const y = MathUtils.clamp((e.clientY - rect.top) / rect.height, 0, 1);
+    setPointer({ x: x * 100, y: y * 100 });
+    setAim({ x: (x - 0.5) * 1.65, y: (0.52 - y) * 1.45 });
+  };
+  return <div className="relative h-dvh min-h-[620px] w-full overflow-hidden bg-[#07111a] text-white">
+    <Canvas shadows dpr={[1, 1.7]} camera={{ position: [0, 5.6, 20], fov: 49 }} gl={{ antialias: true, powerPreference: "high-performance" }}>
+      <GameWorld aim={aim} shotToken={shotToken} onResolved={resolved} clock={clock} />
+      <ClockUpdater onTick={setClock} />
+    </Canvas>
+    <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/55" />
+    <header className="absolute left-0 right-0 top-0 z-20 flex items-center justify-between border-b border-white/10 bg-black/35 px-4 py-3 backdrop-blur-md sm:px-7">
+      <div><p className="text-[9px] font-black tracking-[.35em] text-emerald-300">CAREER MODE · PENALTY CHALLENGE</p><h1 className="mt-1 text-sm font-black tracking-wider sm:text-lg">ATHARVA FC <span className="text-white/35">/</span> THE ROAD TO GLORY</h1></div>
+      <div className="flex items-center gap-3"><div className="text-right"><p className="text-[9px] tracking-[.2em] text-white/45">GOALS</p><p className="font-mono text-2xl font-black text-amber-300">{String(goals).padStart(2, "0")}<span className="text-sm text-white/40"> / 05</span></p></div><button onClick={() => setSound(!sound)} aria-label="Toggle sound" className="rounded-lg border border-white/15 bg-white/5 p-2">{sound ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button></div>
+    </header>
+    <div className="absolute left-4 top-24 z-20 rounded-xl border border-white/10 bg-black/35 px-4 py-3 backdrop-blur-md sm:left-7"><p className="text-[9px] tracking-[.22em] text-white/45">MATCHDAY 01</p><p className="mt-1 text-xs font-bold">ATHARVA FC <span className="px-2 text-white/35">VS</span> THE KEEPER</p><p className="mt-2 text-[10px] text-emerald-200">SHOTS {shots}/5 · {5 - shots} REMAINING</p></div>
+    <div className="absolute right-4 top-24 z-20 hidden rounded-xl border border-white/10 bg-black/35 px-4 py-3 text-right backdrop-blur-md sm:block"><p className="text-[9px] tracking-[.22em] text-white/45">CAREER REWARDS</p><p className="mt-1 text-xs font-bold">{unlocked.length} / 5 UNLOCKED</p><div className="mt-2 flex gap-1">{unlocks.map((item) => <span key={item.id} title={item.title} className={`h-2 w-6 rounded-full ${unlocked.includes(item.id) ? "bg-amber-300" : "bg-white/15"}`} />)}</div></div>
+    {!gameStarted && <div className="absolute inset-0 z-30 grid place-items-center bg-black/40 p-6 backdrop-blur-[2px]"><motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-lg text-center"><p className="text-[10px] font-black tracking-[.4em] text-emerald-300">WELCOME TO THE BIG GAME</p><h2 className="mt-4 text-4xl font-black uppercase leading-[.98] sm:text-6xl">One shot.<br/><span className="text-amber-300">One legacy.</span></h2><p className="mx-auto mt-5 max-w-sm text-sm leading-6 text-white/70">Take five penalties. Score goals to unlock the player profile, skills, projects, career history and contact details. Aim with your mouse or touch, then shoot.</p><button onClick={() => setGameStarted(true)} className="mt-7 rounded-xl bg-emerald-400 px-8 py-4 text-sm font-black tracking-[.16em] text-black shadow-[0_0_45px_rgba(52,211,153,.25)] hover:bg-emerald-300">KICK OFF <span className="ml-2">→</span></button></motion.div></div>}
+    {gameStarted && <div className="absolute inset-0 z-10" onPointerMove={handlePointer} onPointerDown={handlePointer} style={{ touchAction: "pan-y" }}>
+      <div className="pointer-events-none absolute left-1/2 top-[43%] -translate-x-1/2 -translate-y-1/2" style={{ left: `${pointer.x}%`, top: `${pointer.y}%` }}><Crosshair size={32} className="text-amber-300 drop-shadow-[0_0_12px_rgba(251,191,36,.9)]" /></div>
+      <div className="pointer-events-auto absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3">
+        <p className="rounded-full border border-white/15 bg-black/45 px-4 py-2 text-[10px] font-bold tracking-[.2em] text-white/75 backdrop-blur-md">AIM AT THE GOAL · TAP / CLICK TO POSITION</p>
+        <button onClick={shoot} disabled={shots >= 5 || (shotToken > shots && result === null)} className="rounded-full border-4 border-white/30 bg-gradient-to-b from-amber-300 to-amber-500 px-12 py-4 text-lg font-black tracking-[.18em] text-black shadow-[0_8px_35px_rgba(245,158,11,.4)] transition hover:scale-105 disabled:opacity-40">SHOOT</button>
+      </div>
+    </div>}
+    <AnimatePresence>{result && <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute bottom-28 left-1/2 z-30 -translate-x-1/2 rounded-2xl border border-white/20 bg-black/65 px-8 py-4 text-center backdrop-blur-xl"><p className={`text-3xl font-black tracking-[.2em] ${result === "GOAL" ? "text-emerald-300" : result === "SAVED" ? "text-amber-300" : "text-white"}`}>{result === "GOAL" ? "GOOOOOAL!" : result === "SAVED" ? "WHAT A SAVE!" : "OFF TARGET!"}</p><p className="mt-1 text-xs text-white/60">{result === "GOAL" ? "A new chapter of the portfolio has been unlocked." : "Reset your aim and take the next shot."}</p>{shots >= 5 && <button onClick={reset} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-white/10 px-4 py-2 text-xs font-bold"><RotateCcw size={14}/> PLAY AGAIN</button>}</motion.div>}</AnimatePresence>
+    {shots >= 5 && !result && <div className="absolute bottom-8 left-1/2 z-30 -translate-x-1/2"><button onClick={reset} className="rounded-xl bg-white px-6 py-3 text-sm font-black text-black">PLAY AGAIN</button></div>}
+    <footer className="absolute bottom-4 left-4 z-20 hidden items-center gap-2 text-[9px] tracking-[.2em] text-white/35 sm:flex"><GoalIcon size={13}/> PENALTY SHOOTOUT <span>·</span> SCORE TO UNLOCK THE PORTFOLIO</footer>
+    <AnimatePresence>{activeUnlock && <UnlockCard unlock={activeUnlock} onClose={() => setActiveUnlock(null)} />}</AnimatePresence>
+  </div>;
+}
+
+function ClockUpdater({ onTick }: { onTick: (time: number) => void }) {
+  useFrame((state) => onTick(state.clock.elapsedTime));
+  return null;
+}

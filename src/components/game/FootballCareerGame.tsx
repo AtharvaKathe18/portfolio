@@ -315,6 +315,18 @@ export function FootballCareerGame() {
     if (shots >= 5 || result === null && shotToken > shots) return;
     setResult(null); setShotToken((n) => n + 1);
   };
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!gameStarted || stage !== "stadium") return;
+      if (event.key === "ArrowLeft") setAim((a) => ({ ...a, x: Math.max(-1, a.x - 0.08) }));
+      if (event.key === "ArrowRight") setAim((a) => ({ ...a, x: Math.min(1, a.x + 0.08) }));
+      if (event.key === "ArrowUp") setAim((a) => ({ ...a, y: Math.min(1, a.y + 0.08) }));
+      if (event.key === "ArrowDown") setAim((a) => ({ ...a, y: Math.max(-0.9, a.y - 0.08) }));
+      if (event.code === "Space") { event.preventDefault(); shoot(); }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [gameStarted, stage, shoot]);
   const reset = () => { setGoals(0); setShots(0); setShotToken(0); setResult(null); setUnlocked([]); setActiveUnlock(null); setGameStarted(false); };
   const handlePointer = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.clientY > window.innerHeight * 0.78) return;
@@ -343,7 +355,7 @@ export function FootballCareerGame() {
         <button onClick={() => { if (stage === "locker-room") setStage("trophy-room"); else if (stage === "trophy-room") setStage("stadium"); else setGameStarted(true); }} className="mt-7 rounded-xl bg-emerald-400 px-8 py-4 text-sm font-black tracking-[.16em] text-black shadow-[0_0_45px_rgba(52,211,153,.25)] hover:bg-emerald-300">{stage === "locker-room" ? "ENTER THE TROPHY TUNNEL" : stage === "trophy-room" ? "WALK OUT TO THE PITCH" : "KICK OFF"} <span className="ml-2">→</span></button>
       </motion.div>
     </div>}
-    {gameStarted && stage === "stadium" && <div className="absolute inset-0 z-10" onPointerMove={handlePointer} onPointerDown={handlePointer} style={{ touchAction: "pan-y" }}>
+    {gameStarted && stage === "stadium" && <div className="absolute inset-0 z-10" onPointerMove={handlePointer} onPointerDown={handlePointer} style={{ touchAction: "none" }}>
       <div className="pointer-events-none absolute left-1/2 top-[43%] -translate-x-1/2 -translate-y-1/2" style={{ left: `${pointer.x}%`, top: `${pointer.y}%` }}><Crosshair size={32} className="text-amber-300 drop-shadow-[0_0_12px_rgba(251,191,36,.9)]" /></div>
       <div className="pointer-events-auto absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3">
         <p className="rounded-full border border-white/15 bg-black/45 px-4 py-2 text-[10px] font-bold tracking-[.2em] text-white/75 backdrop-blur-md">AIM AT THE GOAL · TAP / CLICK TO POSITION</p>

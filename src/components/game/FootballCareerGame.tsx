@@ -288,6 +288,7 @@ function UnlockCard({ unlock, onClose }: { unlock: Unlock; onClose: () => void }
 }
 
 export function FootballCareerGame() {
+  const [stage, setStage] = useState<"locker-room" | "trophy-room" | "stadium">("locker-room");
   const [aim, setAim] = useState<Aim>({ x: 0, y: 0.2 });
   const [shotToken, setShotToken] = useState(0);
   const [goals, setGoals] = useState(0);

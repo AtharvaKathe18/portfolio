@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, Suspense, type PointerEvent as ReactPointerEvent } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Sparkles } from "@react-three/drei";
+import { Environment, Sparkles, useGLTF } from "@react-three/drei";
 import { CanvasTexture, Color, InstancedMesh, MathUtils, Object3D, SRGBColorSpace, RepeatWrapping, Vector3 } from "three";
 import { motion, AnimatePresence } from "framer-motion";
 import { Crosshair, RotateCcw, Trophy, Target as GoalIcon } from "lucide-react";
@@ -181,14 +181,19 @@ function Ball({ shotToken, aim, onResolved }: { shotToken: number; aim: Aim; onR
   return <group ref={ref} position={[0, 0.38, 7.5]}><Football position={[0, 0, 0]} /></group>;
 }
 
+const PLAYER_MODEL_URL = "https://cdn.mint.gg/owned-artifacts/f8e3a85c67d0aeec016a7f5951b5f1f8b0e2f8665fe1ca0ecccb8a28505b272c";
+
+function PlayerModel() {
+  const { scene } = useGLTF(PLAYER_MODEL_URL);
+  const model = useMemo(() => scene.clone(true), [scene]);
+  return <primitive object={model} scale={1} rotation={[0, Math.PI, 0]} />;
+}
+
 function Player() {
   return <group position={[0, 0, 10.2]}>
-    <mesh position={[0, 1.3, 0]}><capsuleGeometry args={[0.34, 0.72, 6, 12]} /><meshStandardMaterial color="#e9edf1" roughness={0.7} /></mesh>
-    <mesh position={[0, 2.05, 0]}><sphereGeometry args={[0.25, 18, 16]} /><meshStandardMaterial color="#b77b52" roughness={0.82} /></mesh>
-    <mesh position={[-0.2, 0.42, 0]}><capsuleGeometry args={[0.14, 0.62, 5, 8]} /><meshStandardMaterial color="#162d43" /></mesh>
-    <mesh position={[0.2, 0.42, 0]}><capsuleGeometry args={[0.14, 0.62, 5, 8]} /><meshStandardMaterial color="#162d43" /></mesh>
-    <mesh position={[-0.2, 0.08, -0.1]}><boxGeometry args={[0.3, 0.14, 0.48]} /><meshStandardMaterial color="#e8e8e3" /></mesh>
-    <mesh position={[0.2, 0.08, -0.1]}><boxGeometry args={[0.3, 0.14, 0.48]} /><meshStandardMaterial color="#e8e8e3" /></mesh>
+    <Suspense fallback={<group><mesh position={[0, 1.3, 0]}><capsuleGeometry args={[0.34, 0.72, 6, 12]} /><meshStandardMaterial color="#e9edf1" /></mesh><mesh position={[0, 2.05, 0]}><sphereGeometry args={[0.25, 18, 16]} /><meshStandardMaterial color="#b77b52" /></mesh></group>}>
+      <PlayerModel />
+    </Suspense>
   </group>;
 }
 
@@ -261,7 +266,7 @@ function GameWorld({ aim, shotToken, onResolved, stage }: { aim: Aim; shotToken:
     <Player />
     <Ball shotToken={shotToken} aim={aim} onResolved={onResolved} />
     <Sparkles count={90} scale={[34, 18, 50]} size={1.4} speed={0.18} opacity={0.18} />
-    <Environment preset="night" />
+    <Environment preset="night" background={false} />
   </>;
 }
 
@@ -343,6 +348,7 @@ export function FootballCareerGame() {
       <GameWorld aim={aim} shotToken={shotToken} onResolved={resolved} stage={stage} />
     </Canvas>
     <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/55" />
+    <div className="pointer-events-none absolute bottom-2 right-4 z-10 text-[9px] tracking-wide text-white/35">3D footballer model: Mint CC0 library</div>
     <header className="absolute left-0 right-0 top-0 z-20 flex items-center justify-between border-b border-white/10 bg-black/35 px-4 py-3 backdrop-blur-md sm:px-7">
       <div><p className="text-[9px] font-black tracking-[.35em] text-emerald-300">CAREER MODE · PENALTY CHALLENGE</p><h1 className="mt-1 text-sm font-black tracking-wider sm:text-lg">ATHARVA FC <span className="text-white/35">/</span> THE ROAD TO GLORY</h1></div>
       <div className="flex items-center gap-3"><div className="text-right"><p className="text-[9px] tracking-[.2em] text-white/45">GOALS</p><p className="font-mono text-2xl font-black text-amber-300">{String(goals).padStart(2, "0")}<span className="text-sm text-white/40"> / 05</span></p></div></div>

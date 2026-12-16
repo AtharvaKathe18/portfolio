@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Sparkles } from "@react-three/drei";
-import { CanvasTexture, Color, InstancedMesh, Object3D, SRGBColorSpace, RepeatWrapping, Vector3 } from "three";
+import { CanvasTexture, Color, InstancedMesh, MathUtils, Object3D, SRGBColorSpace, RepeatWrapping, Vector3 } from "three";
 import { motion, AnimatePresence } from "framer-motion";
 import { Crosshair, RotateCcw, Trophy, Target as GoalIcon } from "lucide-react";
 import about from "@/data/about.json";

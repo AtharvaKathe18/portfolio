@@ -141,6 +141,17 @@ function StadiumArchitecture() {
     <mesh position={[0, 17, -2]}><torusGeometry args={[28, 0.55, 8, 80, Math.PI]} rotation={[0, 0, Math.PI]} /><meshStandardMaterial color="#3a454a" metalness={0.8} roughness={0.3} /></mesh>
     <mesh position={[0, 12, -28]}><boxGeometry args={[55, 0.4, 2]} /><meshStandardMaterial color="#11191e" metalness={0.4} /></mesh>
     <mesh position={[0, 12.4, -27]}><boxGeometry args={[48, 0.16, 0.1]} /><meshStandardMaterial color="#d4a83d" emissive="#d4a83d" emissiveIntensity={1.2} /></mesh>
+    <mesh position={[0, 14.2, -3]}><boxGeometry args={[58, 0.35, 54]} /><meshStandardMaterial color="#202a30" metalness={0.78} roughness={0.34} /></mesh>
+    <mesh position={[0, 14.02, -3]}><boxGeometry args={[54, 0.08, 50]} /><meshStandardMaterial color="#0a1218" metalness={0.5} /></mesh>
+    {[-1, 1].map((side) => <group key={side}>
+      <mesh position={[side * 18.2, 8.1, -3]}><boxGeometry args={[0.22, 0.18, 50]} /><meshStandardMaterial color="#e6b84f" emissive="#c38b2b" emissiveIntensity={1.5} /></mesh>
+      <mesh position={[side * 18.2, 8.45, -3]}><boxGeometry args={[0.18, 0.12, 50]} /><meshStandardMaterial color="#dce6ea" metalness={0.85} /></mesh>
+      <mesh position={[side * 22.8, 12.8, -3]} rotation={[0, 0, side * -0.22]}><boxGeometry args={[0.45, 0.45, 54]} /><meshStandardMaterial color="#56636a" metalness={0.85} /></mesh>
+    </group>)}
+    {Array.from({ length: 8 }, (_, i) => <group key={i} position={[-24.5 + i * 7, 13.95, -3]}>
+      <mesh><boxGeometry args={[0.12, 0.12, 0.12]} /><meshStandardMaterial color="#dce7ed" metalness={0.9} /></mesh>
+      <pointLight position={[0, -1, 0]} intensity={18} distance={16} color="#d7e8ff" />
+    </group>)}
   </group>;
 }
 

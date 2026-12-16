@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Sparkles } from "@react-three/drei";
 import { CanvasTexture, Color, InstancedMesh, MathUtils, Object3D, SRGBColorSpace, RepeatWrapping, Vector3 } from "three";
@@ -329,7 +329,7 @@ export function FootballCareerGame() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [gameStarted, stage, shoot]);
   const reset = () => { setGoals(0); setShots(0); setShotToken(0); setResult(null); setUnlocked([]); setActiveUnlock(null); setGameStarted(false); };
-  const handlePointer = (e: React.PointerEvent<HTMLDivElement>) => {
+  const handlePointer = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.clientY > window.innerHeight * 0.78) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = MathUtils.clamp((e.clientX - rect.left) / rect.width, 0, 1);

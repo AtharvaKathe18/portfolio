@@ -195,6 +195,10 @@ function Player() {
 function LockerRoomSet() {
   return <group position={[0, 0, 50]}>
     <mesh position={[0, -0.2, 0]}><boxGeometry args={[22, 0.4, 17]} /><meshStandardMaterial color="#202a30" roughness={0.9} /></mesh>
+    <mesh position={[0, 3.1, -8.4]}><boxGeometry args={[22, 6.2, 0.35]} /><meshStandardMaterial color="#27343a" roughness={0.88} /></mesh>
+    <mesh position={[-10.8, 3.1, 0]}><boxGeometry args={[0.35, 6.2, 17]} /><meshStandardMaterial color="#1d282e" /></mesh>
+    <mesh position={[10.8, 3.1, 0]}><boxGeometry args={[0.35, 6.2, 17]} /><meshStandardMaterial color="#1d282e" /></mesh>
+    <mesh position={[0, 6.2, 0]}><boxGeometry args={[22, 0.25, 17]} /><meshStandardMaterial color="#1b252b" /></mesh>
     <mesh position={[0, 5.8, -8.3]}><boxGeometry args={[22, 0.3, 0.3]} /><meshStandardMaterial color="#46545b" metalness={0.55} /></mesh>
     {Array.from({ length: 9 }, (_, i) => <group key={i} position={[-8 + i * 2, 0, -7.7]}>
       <mesh position={[0, 1.65, 0]}><boxGeometry args={[1.65, 3.3, 0.32]} /><meshStandardMaterial color="#26333b" metalness={0.6} roughness={0.34} /></mesh>
@@ -294,19 +298,18 @@ export function FootballCareerGame() {
   const [gameStarted, setGameStarted] = useState(false);
   const [pointer, setPointer] = useState({ x: 50, y: 43 });
   const resolved = useCallback((value: ShotResult) => {
-    setResult(value); setShots((n) => n + 1);
+    setResult(value);
+    setShots((n) => n + 1);
     if (value === "GOAL") {
-      setGoals((n) => {
-        const next = n + 1;
-        const reward = unlocks[next - 1];
-        if (reward && !unlocked.includes(reward.id)) {
-          setUnlocked((old) => [...old, reward.id]);
-          window.setTimeout(() => setActiveUnlock(reward), 350);
-        }
-        return next;
-      });
+      const next = goals + 1;
+      setGoals(next);
+      const reward = unlocks[next - 1];
+      if (reward && !unlocked.includes(reward.id)) {
+        setUnlocked([...unlocked, reward.id]);
+        setActiveUnlock(reward);
+      }
     }
-  }, [unlocked]);
+  }, [goals, unlocked]);
   const shoot = () => {
     if (!gameStarted) setGameStarted(true);
     if (shots >= 5 || result === null && shotToken > shots) return;

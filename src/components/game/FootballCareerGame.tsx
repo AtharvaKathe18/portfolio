@@ -192,10 +192,58 @@ function Player() {
   </group>;
 }
 
-function GameCamera() {\n  const { camera } = useThree();\n  useEffect(() => { camera.position.set(0, 8, 28); camera.lookAt(0, 2, -15); }, [camera]);\n  return null;\n}\n\nfunction GameWorld({ aim, shotToken, onResolved }: { aim: Aim; shotToken: number; onResolved: (result: ShotResult) => void }) {
+function LockerRoomSet() {
+  return <group position={[0, 0, 50]}>
+    <mesh position={[0, -0.2, 0]}><boxGeometry args={[22, 0.4, 17]} /><meshStandardMaterial color="#202a30" roughness={0.9} /></mesh>
+    <mesh position={[0, 5.8, -8.3]}><boxGeometry args={[22, 0.3, 0.3]} /><meshStandardMaterial color="#46545b" metalness={0.55} /></mesh>
+    {Array.from({ length: 9 }, (_, i) => <group key={i} position={[-8 + i * 2, 0, -7.7]}>
+      <mesh position={[0, 1.65, 0]}><boxGeometry args={[1.65, 3.3, 0.32]} /><meshStandardMaterial color="#26333b" metalness={0.6} roughness={0.34} /></mesh>
+      <mesh position={[0, 1.65, 0.19]}><boxGeometry args={[1.46, 3.08, 0.04]} /><meshStandardMaterial color="#101a20" /></mesh>
+      <mesh position={[0, 2.05, 0.23]}><boxGeometry args={[0.62, 0.9, 0.06]} /><meshStandardMaterial color={["#f4f0e6", "#24558a", "#b52f3c"][i % 3]} roughness={0.82} /></mesh>
+      <mesh position={[0, 2.55, 0.24]}><boxGeometry args={[0.24, 0.18, 0.07]} /><meshStandardMaterial color={["#f4f0e6", "#24558a", "#b52f3c"][i % 3]} /></mesh>
+      <mesh position={[0.62, 1.5, 0.24]}><sphereGeometry args={[0.045, 10, 8]} /><meshStandardMaterial color="#d5b76c" metalness={0.85} /></mesh>
+      <mesh position={[0, 3.1, 0.23]}><boxGeometry args={[0.45, 0.08, 0.05]} /><meshStandardMaterial color="#a9b3b6" metalness={0.8} /></mesh>
+    </group>)}
+    <mesh position={[0, 0.65, -2.5]}><boxGeometry args={[14, 0.45, 1.3]} /><meshStandardMaterial color="#795033" roughness={0.7} /></mesh>
+    <mesh position={[0, 0.3, -2.5]}><boxGeometry args={[13.5, 0.3, 1]} /><meshStandardMaterial color="#303b40" metalness={0.65} /></mesh>
+    <mesh position={[0, 4.5, -8.05]}><boxGeometry args={[7, 1.1, 0.08]} /><meshStandardMaterial color="#10191e" /></mesh>
+    <mesh position={[0, 4.5, -7.98]}><boxGeometry args={[6.7, 0.8, 0.04]} /><meshStandardMaterial color="#d6b45e" emissive="#a27b2e" emissiveIntensity={0.4} /></mesh>
+    <pointLight position={[-6, 4.5, 1]} intensity={42} distance={18} color="#d7eaff" />
+    <pointLight position={[6, 4.5, 1]} intensity={34} distance={18} color="#ffdfb3" />
+  </group>;
+}
+
+function TrophyRoomSet() {
+  return <group position={[0, 0, 10]}>
+    <mesh position={[0, -0.2, 0]}><boxGeometry args={[24, 0.4, 18]} /><meshStandardMaterial color="#252a2d" roughness={0.3} /></mesh>
+    <mesh position={[0, 6, -8.7]}><boxGeometry args={[24, 6, 0.3]} /><meshStandardMaterial color="#171e24" /></mesh>
+    {[-8, -4, 0, 4, 8].map((x, i) => <group key={x} position={[x, 0, -7.7]}>
+      <mesh position={[0, 2.5, 0]}><boxGeometry args={[3.1, 4.6, 0.14]} /><meshStandardMaterial color="#a9c0c5" metalness={0.85} roughness={0.15} transparent opacity={0.2} /></mesh>
+      <mesh position={[0, 0.7, 0.25]}><boxGeometry args={[2.8, 0.18, 0.8]} /><meshStandardMaterial color="#75502f" roughness={0.45} /></mesh>
+      <mesh position={[0, 1.05, 0.25]}><cylinderGeometry args={[0.1, 0.2, 0.9, 20]} /><meshStandardMaterial color={i % 2 ? "#d8e1e6" : "#d7ad4e"} metalness={0.9} roughness={0.16} /></mesh>
+      <mesh position={[0, 1.65, 0.25]}><sphereGeometry args={[0.42, 24, 20]} /><meshStandardMaterial color={i % 2 ? "#d8e1e6" : "#d7ad4e"} metalness={0.92} roughness={0.14} /></mesh>
+      <mesh position={[0, 2.05, 0.25]}><torusGeometry args={[0.35, 0.07, 12, 24]} /><meshStandardMaterial color={i % 2 ? "#d8e1e6" : "#d7ad4e"} metalness={0.92} /></mesh>
+      <pointLight position={[0, 4.5, 1]} intensity={12} distance={6} color="#ffe2a2" />
+    </group>)}
+    <pointLight position={[0, 5.5, 0]} intensity={48} distance={25} color="#ffe2a2" />
+  </group>;
+}
+
+function GameCamera({ stage }: { stage: "locker-room" | "trophy-room" | "stadium" }) {
+  const { camera } = useThree();
+  useFrame((_, delta) => {
+    const destination = stage === "locker-room" ? new Vector3(0, 5.2, 72) : stage === "trophy-room" ? new Vector3(0, 5.2, 34) : new Vector3(0, 8, 28);
+    const target = stage === "locker-room" ? new Vector3(0, 2, 49) : stage === "trophy-room" ? new Vector3(0, 2, 9) : new Vector3(0, 2, -15);
+    camera.position.lerp(destination, 1 - Math.exp(-delta * 1.8));
+    camera.lookAt(target);
+  });
+  return null;
+}
+
+function GameWorld({ aim, shotToken, onResolved, stage }: { aim: Aim; shotToken: number; onResolved: (result: ShotResult) => void; stage: "locker-room" | "trophy-room" | "stadium" }) {
   return <>
     <color attach="background" args={["#07111a"]} />
-    <fog attach="fog" args={["#07111a", 65, 130]} />\n    <GameCamera />
+    <fog attach="fog" args={["#07111a", 65, 130]} />\n    <GameCamera stage={stage} />\n    <LockerRoomSet />\n    <TrophyRoomSet />
     <ambientLight intensity={0.6} color="#d4e1ea" />
     <hemisphereLight args={["#d6e8ff", "#17291c", 0.8]} />
     <directionalLight position={[-12, 22, 12]} intensity={2.2} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} />
@@ -272,7 +320,7 @@ export function FootballCareerGame() {
   };
   return <div className="relative h-dvh min-h-[620px] w-full overflow-hidden bg-[#07111a] text-white">
     <Canvas shadows dpr={[1, 1.7]} camera={{ position: [0, 5.6, 20], fov: 49 }} gl={{ antialias: true, powerPreference: "high-performance" }}>
-      <GameWorld aim={aim} shotToken={shotToken} onResolved={resolved} />
+      <GameWorld aim={aim} shotToken={shotToken} onResolved={resolved} stage={stage} />
     </Canvas>
     <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/55" />
     <header className="absolute left-0 right-0 top-0 z-20 flex items-center justify-between border-b border-white/10 bg-black/35 px-4 py-3 backdrop-blur-md sm:px-7">
@@ -281,8 +329,15 @@ export function FootballCareerGame() {
     </header>
     <div className="absolute left-4 top-24 z-20 rounded-xl border border-white/10 bg-black/35 px-4 py-3 backdrop-blur-md sm:left-7"><p className="text-[9px] tracking-[.22em] text-white/45">MATCHDAY 01</p><p className="mt-1 text-xs font-bold">ATHARVA FC <span className="px-2 text-white/35">VS</span> THE KEEPER</p><p className="mt-2 text-[10px] text-emerald-200">SHOTS {shots}/5 · {5 - shots} REMAINING</p></div>
     <div className="absolute right-4 top-24 z-20 hidden rounded-xl border border-white/10 bg-black/35 px-4 py-3 text-right backdrop-blur-md sm:block"><p className="text-[9px] tracking-[.22em] text-white/45">CAREER REWARDS</p><p className="mt-1 text-xs font-bold">{unlocked.length} / 5 UNLOCKED</p><div className="mt-2 flex gap-1">{unlocks.map((item) => <span key={item.id} title={item.title} className={`h-2 w-6 rounded-full ${unlocked.includes(item.id) ? "bg-amber-300" : "bg-white/15"}`} />)}</div></div>
-    {!gameStarted && <div className="absolute inset-0 z-30 grid place-items-center bg-black/40 p-6 backdrop-blur-[2px]"><motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-lg text-center"><p className="text-[10px] font-black tracking-[.4em] text-emerald-300">WELCOME TO THE BIG GAME</p><h2 className="mt-4 text-4xl font-black uppercase leading-[.98] sm:text-6xl">One shot.<br/><span className="text-amber-300">One legacy.</span></h2><p className="mx-auto mt-5 max-w-sm text-sm leading-6 text-white/70">Take five penalties. Score goals to unlock the player profile, skills, projects, career history and contact details. Aim with your mouse or touch, then shoot.</p><button onClick={() => setGameStarted(true)} className="mt-7 rounded-xl bg-emerald-400 px-8 py-4 text-sm font-black tracking-[.16em] text-black shadow-[0_0_45px_rgba(52,211,153,.25)] hover:bg-emerald-300">KICK OFF <span className="ml-2">→</span></button></motion.div></div>}
-    {gameStarted && <div className="absolute inset-0 z-10" onPointerMove={handlePointer} onPointerDown={handlePointer} style={{ touchAction: "pan-y" }}>
+    {!gameStarted && <div className="absolute inset-0 z-30 grid place-items-center bg-black/25 p-6">
+      <motion.div key={stage} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} className="max-w-lg text-center">
+        <p className="text-[10px] font-black tracking-[.4em] text-emerald-300">{stage === "locker-room" ? "CHAPTER 01 · THE HOME DRESSING ROOM" : stage === "trophy-room" ? "CHAPTER 02 · THE HALL OF HONOUR" : "CHAPTER 03 · MATCHDAY UNDER THE LIGHTS"}</p>
+        <h2 className="mt-4 text-4xl font-black uppercase leading-[.98] sm:text-6xl">{stage === "locker-room" ? <>The work<br/><span className="text-amber-300">starts here.</span></> : stage === "trophy-room" ? <>Every win<br/><span className="text-amber-300">leaves a mark.</span></> : <>One shot.<br/><span className="text-amber-300">One legacy.</span></>}</h2>
+        <p className="mx-auto mt-5 max-w-sm text-sm leading-6 text-white/75">{stage === "locker-room" ? "Step into the changing room. This is where preparation becomes performance." : stage === "trophy-room" ? "Walk past the silverware and memories. Your own career story is waiting on the pitch." : "Take five penalties. Score goals to unlock the player profile, skills, projects, career history and contact details. Aim with your mouse or touch, then shoot."}</p>
+        <button onClick={() => { if (stage === "locker-room") setStage("trophy-room"); else if (stage === "trophy-room") setStage("stadium"); else setGameStarted(true); }} className="mt-7 rounded-xl bg-emerald-400 px-8 py-4 text-sm font-black tracking-[.16em] text-black shadow-[0_0_45px_rgba(52,211,153,.25)] hover:bg-emerald-300">{stage === "locker-room" ? "ENTER THE TROPHY TUNNEL" : stage === "trophy-room" ? "WALK OUT TO THE PITCH" : "KICK OFF"} <span className="ml-2">→</span></button>
+      </motion.div>
+    </div>}
+    {gameStarted && stage === "stadium" && <div className="absolute inset-0 z-10" onPointerMove={handlePointer} onPointerDown={handlePointer} style={{ touchAction: "pan-y" }}>
       <div className="pointer-events-none absolute left-1/2 top-[43%] -translate-x-1/2 -translate-y-1/2" style={{ left: `${pointer.x}%`, top: `${pointer.y}%` }}><Crosshair size={32} className="text-amber-300 drop-shadow-[0_0_12px_rgba(251,191,36,.9)]" /></div>
       <div className="pointer-events-auto absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3">
         <p className="rounded-full border border-white/15 bg-black/45 px-4 py-2 text-[10px] font-bold tracking-[.2em] text-white/75 backdrop-blur-md">AIM AT THE GOAL · TAP / CLICK TO POSITION</p>

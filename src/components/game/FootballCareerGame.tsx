@@ -243,7 +243,10 @@ function GameCamera({ stage }: { stage: "locker-room" | "trophy-room" | "stadium
 function GameWorld({ aim, shotToken, onResolved, stage }: { aim: Aim; shotToken: number; onResolved: (result: ShotResult) => void; stage: "locker-room" | "trophy-room" | "stadium" }) {
   return <>
     <color attach="background" args={["#07111a"]} />
-    <fog attach="fog" args={["#07111a", 65, 130]} />\n    <GameCamera stage={stage} />\n    <LockerRoomSet />\n    <TrophyRoomSet />
+    <fog attach="fog" args={["#07111a", 65, 130]} />
+    <GameCamera stage={stage} />
+    <LockerRoomSet />
+    <TrophyRoomSet />
     <ambientLight intensity={0.6} color="#d4e1ea" />
     <hemisphereLight args={["#d6e8ff", "#17291c", 0.8]} />
     <directionalLight position={[-12, 22, 12]} intensity={2.2} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} />
@@ -253,7 +256,7 @@ function GameWorld({ aim, shotToken, onResolved, stage }: { aim: Aim; shotToken:
     <Goalkeeper />
     <Player />
     <Ball shotToken={shotToken} aim={aim} onResolved={onResolved} />
-    <Sparkles count={90} scale={[34, 18, 50]} size={1.4} speed={0.18} opacity={0.18} />\n    <Environment preset="night" />
+    <Sparkles count={90} scale={[34, 18, 50]} size={1.4} speed={0.18} opacity={0.18} />
     <Environment preset="night" />
   </>;
 }

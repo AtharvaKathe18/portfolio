@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Sparkles } from "@react-three/drei";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Environment, Sparkles } from "@react-three/drei";
 import { CanvasTexture, Color, InstancedMesh, Object3D, SRGBColorSpace, RepeatWrapping, Vector3 } from "three";
 import { motion, AnimatePresence } from "framer-motion";
 import { Crosshair, RotateCcw, Trophy, Target as GoalIcon } from "lucide-react";
@@ -192,10 +192,10 @@ function Player() {
   </group>;
 }
 
-function GameWorld({ aim, shotToken, onResolved }: { aim: Aim; shotToken: number; onResolved: (result: ShotResult) => void }) {
+function GameCamera() {\n  const { camera } = useThree();\n  useEffect(() => { camera.position.set(0, 8, 28); camera.lookAt(0, 2, -15); }, [camera]);\n  return null;\n}\n\nfunction GameWorld({ aim, shotToken, onResolved }: { aim: Aim; shotToken: number; onResolved: (result: ShotResult) => void }) {
   return <>
     <color attach="background" args={["#07111a"]} />
-    <fog attach="fog" args={["#07111a", 45, 100]} />
+    <fog attach="fog" args={["#07111a", 65, 130]} />\n    <GameCamera />
     <ambientLight intensity={0.6} color="#d4e1ea" />
     <hemisphereLight args={["#d6e8ff", "#17291c", 0.8]} />
     <directionalLight position={[-12, 22, 12]} intensity={2.2} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} />
@@ -205,7 +205,7 @@ function GameWorld({ aim, shotToken, onResolved }: { aim: Aim; shotToken: number
     <Goalkeeper />
     <Player />
     <Ball shotToken={shotToken} aim={aim} onResolved={onResolved} />
-    <Sparkles count={90} scale={[34, 18, 50]} size={1.4} speed={0.18} opacity={0.18} />
+    <Sparkles count={90} scale={[34, 18, 50]} size={1.4} speed={0.18} opacity={0.18} />\n    <Environment preset="night" />
     <Environment preset="night" />
   </>;
 }

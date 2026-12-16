@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Float, Sparkles } from "@react-three/drei";
-import { Color, InstancedMesh, MathUtils, Object3D, SRGBColorSpace, Vector3 } from "three";
+import { CanvasTexture, Color, InstancedMesh, Object3D, SRGBColorSpace, RepeatWrapping, Vector3 } from "three";
 import { motion, AnimatePresence } from "framer-motion";
-import { Award, Crosshair, RotateCcw, Trophy, Volume2, VolumeX, LockKeyhole, Goal as GoalIcon } from "lucide-react";
+import { Crosshair, RotateCcw, Trophy, Target as GoalIcon } from "lucide-react";
 import about from "@/data/about.json";
 import projects from "@/data/projects.json";
 import skills from "@/data/skills.json";
@@ -22,34 +22,7 @@ const unlocks: Unlock[] = [
   { id: "contact", title: "SCOUT CONTACT", subtitle: "Five goals — contact unlocked", detail: "Open a conversation or collaboration." },
 ];
 
-function makeGrassTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512; canvas.height = 512;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-  ctx.fillStyle = "#245b32"; ctx.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 70000; i++) {
-    const x = Math.random() * 512, y = Math.random() * 512;
-    const light = Math.random() > 0.5;
-    ctx.fillStyle = light ? "rgba(150,190,105,0.12)" : "rgba(5,35,14,0.16)";
-    ctx.fillRect(x, y, 1 + Math.random() * 2, 1);
-  }
-  for (let i = 0; i < 8; i++) {
-    ctx.fillStyle = i % 2 ? "rgba(150,195,115,0.055)" : "rgba(0,25,8,0.055)";
-    ctx.fillRect(i * 64, 0, 64, 512);
-  }
-  const texture = new (requireThreeCanvasTexture())(canvas);
-  texture.wrapS = texture.wrapT = 1000;
-  texture.repeat.set(4, 4);
-  texture.colorSpace = SRGBColorSpace;
-  return texture;
-}
-function requireThreeCanvasTexture() {
-  // CanvasTexture is returned through this local helper to keep texture setup client-only.
-  return class extends (Object as unknown as { new(): never }) {} as never;
-}
-
-function Grass({ onAim }: { onAim: (aim: Aim) => void }) {
+function Grass() {
   const texture = useMemo(() => {
     const canvas = document.createElement("canvas"); canvas.width = 512; canvas.height = 512;
     const ctx = canvas.getContext("2d");
@@ -61,7 +34,9 @@ function Grass({ onAim }: { onAim: (aim: Aim) => void }) {
       }
       for (let i = 0; i < 8; i++) { ctx.fillStyle = i % 2 ? "rgba(180,220,145,.045)" : "rgba(0,25,8,.045)"; ctx.fillRect(i * 64, 0, 64, 512); }
     }
-    return canvas;
+    const map = new CanvasTexture(canvas);
+    map.wrapS = RepeatWrapping; map.wrapT = RepeatWrapping; map.repeat.set(4, 4); map.colorSpace = SRGBColorSpace;
+    return map;
   }, []);
   return <group>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, -4]} receiveShadow>
@@ -70,20 +45,13 @@ function Grass({ onAim }: { onAim: (aim: Aim) => void }) {
     </mesh>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -4]} receiveShadow>
       <planeGeometry args={[34, 48]} />
-      <meshStandardMaterial color="#28633b" roughness={0.92} />
+      <meshStandardMaterial map={texture} color="#ffffff" roughness={0.92} />
     </mesh>
     {Array.from({ length: 12 }, (_, i) => <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[-15.5 + i * 2.82, 0.008, -4]}>
       <planeGeometry args={[1.4, 47.8]} />
       <meshBasicMaterial color={i % 2 ? "#367648" : "#245b35"} />
     </mesh>)}
     <PitchLines />
-    <mesh position={[0, 0.035, 8]} onPointerMove={(e) => {
-      const p = e.point;
-      onAim({ x: MathUtils.clamp(p.x / 5.5, -1, 1), y: MathUtils.clamp((p.y - 1.4) / 2.5, -0.9, 1) });
-    }} visible={false}>
-      <planeGeometry args={[34, 48]} />
-      <meshBasicMaterial transparent opacity={0} />
-    </mesh>
   </group>;
 }
 
@@ -109,9 +77,10 @@ function GoalFrame() {
   </group>;
 }
 
-function Goalkeeper({ clock }: { clock: number }) {
-  const x = Math.sin(clock * 0.72) * 2.15;
-  return <group position={[x, 0, -18.1]}>
+function Goalkeeper() {
+  const group = useRef<any>(null);
+  useFrame((state) => { if (group.current) group.current.position.x = Math.sin(state.clock.elapsedTime * 0.72) * 2.15; });
+  return <group ref={group} position={[0, 0, -18.1]}>
     <mesh position={[0, 1.25, 0]} castShadow><capsuleGeometry args={[0.34, 0.72, 6, 12]} /><meshStandardMaterial color="#f1b52d" roughness={0.72} /></mesh>
     <mesh position={[0, 1.95, 0]}><sphereGeometry args={[0.25, 18, 16]} /><meshStandardMaterial color="#b77b52" roughness={0.82} /></mesh>
     <mesh position={[-0.55, 1.42, 0]} rotation={[0, 0, -0.55 + Math.sin(clock * 3) * 0.08]}><capsuleGeometry args={[0.12, 0.65, 5, 8]} /><meshStandardMaterial color="#f1b52d" /></mesh>
@@ -140,7 +109,6 @@ function Crowd({ side }: { side: -1 | 1 }) {
   }, [side]);
   useEffect(() => {
     if (!ref.current) return;
-    matrices.forEach((item, i) => { ref.current!.setMatrixAt(i, new (Object3D)().matrix); ref.current!.instanceMatrix.needsUpdate = true; });
     const dummy = new Object3D();
     matrices.forEach((item, i) => {
       dummy.matrix.fromArray(item.matrix); ref.current!.setMatrixAt(i, dummy.matrix); ref.current!.setColorAt(i, item.color);
@@ -223,7 +191,7 @@ function Player() {
   </group>;
 }
 
-function GameWorld({ aim, shotToken, onResolved, clock }: { aim: Aim; shotToken: number; onResolved: (result: ShotResult) => void; clock: number }) {
+function GameWorld({ aim, shotToken, onResolved }: { aim: Aim; shotToken: number; onResolved: (result: ShotResult) => void }) {
   return <>
     <color attach="background" args={["#07111a"]} />
     <fog attach="fog" args={["#07111a", 45, 100]} />
@@ -231,9 +199,9 @@ function GameWorld({ aim, shotToken, onResolved, clock }: { aim: Aim; shotToken:
     <hemisphereLight args={["#d6e8ff", "#17291c", 0.8]} />
     <directionalLight position={[-12, 22, 12]} intensity={2.2} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} />
     <StadiumArchitecture />
-    <Grass onAim={() => undefined} />
+    <Grass />
     <GoalFrame />
-    <Goalkeeper clock={clock} />
+    <Goalkeeper />
     <Player />
     <Ball shotToken={shotToken} aim={aim} onResolved={onResolved} />
     <Sparkles count={90} scale={[34, 18, 50]} size={1.4} speed={0.18} opacity={0.18} />
@@ -268,11 +236,9 @@ export function FootballCareerGame() {
   const [shotToken, setShotToken] = useState(0);
   const [goals, setGoals] = useState(0);
   const [shots, setShots] = useState(0);
-  const [clock, setClock] = useState(0);
   const [result, setResult] = useState<ShotResult | null>(null);
   const [activeUnlock, setActiveUnlock] = useState<Unlock | null>(null);
   const [unlocked, setUnlocked] = useState<string[]>([]);
-  const [sound, setSound] = useState(true);
   const [gameStarted, setGameStarted] = useState(false);
   const [pointer, setPointer] = useState({ x: 50, y: 43 });
   const resolved = useCallback((value: ShotResult) => {
@@ -304,13 +270,12 @@ export function FootballCareerGame() {
   };
   return <div className="relative h-dvh min-h-[620px] w-full overflow-hidden bg-[#07111a] text-white">
     <Canvas shadows dpr={[1, 1.7]} camera={{ position: [0, 5.6, 20], fov: 49 }} gl={{ antialias: true, powerPreference: "high-performance" }}>
-      <GameWorld aim={aim} shotToken={shotToken} onResolved={resolved} clock={clock} />
-      <ClockUpdater onTick={setClock} />
+      <GameWorld aim={aim} shotToken={shotToken} onResolved={resolved} />
     </Canvas>
     <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/55" />
     <header className="absolute left-0 right-0 top-0 z-20 flex items-center justify-between border-b border-white/10 bg-black/35 px-4 py-3 backdrop-blur-md sm:px-7">
       <div><p className="text-[9px] font-black tracking-[.35em] text-emerald-300">CAREER MODE · PENALTY CHALLENGE</p><h1 className="mt-1 text-sm font-black tracking-wider sm:text-lg">ATHARVA FC <span className="text-white/35">/</span> THE ROAD TO GLORY</h1></div>
-      <div className="flex items-center gap-3"><div className="text-right"><p className="text-[9px] tracking-[.2em] text-white/45">GOALS</p><p className="font-mono text-2xl font-black text-amber-300">{String(goals).padStart(2, "0")}<span className="text-sm text-white/40"> / 05</span></p></div><button onClick={() => setSound(!sound)} aria-label="Toggle sound" className="rounded-lg border border-white/15 bg-white/5 p-2">{sound ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button></div>
+      <div className="flex items-center gap-3"><div className="text-right"><p className="text-[9px] tracking-[.2em] text-white/45">GOALS</p><p className="font-mono text-2xl font-black text-amber-300">{String(goals).padStart(2, "0")}<span className="text-sm text-white/40"> / 05</span></p></div></div>
     </header>
     <div className="absolute left-4 top-24 z-20 rounded-xl border border-white/10 bg-black/35 px-4 py-3 backdrop-blur-md sm:left-7"><p className="text-[9px] tracking-[.22em] text-white/45">MATCHDAY 01</p><p className="mt-1 text-xs font-bold">ATHARVA FC <span className="px-2 text-white/35">VS</span> THE KEEPER</p><p className="mt-2 text-[10px] text-emerald-200">SHOTS {shots}/5 · {5 - shots} REMAINING</p></div>
     <div className="absolute right-4 top-24 z-20 hidden rounded-xl border border-white/10 bg-black/35 px-4 py-3 text-right backdrop-blur-md sm:block"><p className="text-[9px] tracking-[.22em] text-white/45">CAREER REWARDS</p><p className="mt-1 text-xs font-bold">{unlocked.length} / 5 UNLOCKED</p><div className="mt-2 flex gap-1">{unlocks.map((item) => <span key={item.id} title={item.title} className={`h-2 w-6 rounded-full ${unlocked.includes(item.id) ? "bg-amber-300" : "bg-white/15"}`} />)}</div></div>
@@ -329,7 +294,3 @@ export function FootballCareerGame() {
   </div>;
 }
 
-function ClockUpdater({ onTick }: { onTick: (time: number) => void }) {
-  useFrame((state) => onTick(state.clock.elapsedTime));
-  return null;
-}

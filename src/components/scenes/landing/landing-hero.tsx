@@ -181,7 +181,7 @@ export function LandingHero() {
               className="relative overflow-hidden shadow-lg shadow-gold/10"
             >
               <Link href="/journey">
-                Begin The Journey
+                Kick Off Career Mode
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             </Button>

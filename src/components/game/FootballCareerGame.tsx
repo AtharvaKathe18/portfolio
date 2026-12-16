@@ -77,21 +77,27 @@ function GoalFrame() {
   </group>;
 }
 
-function Goalkeeper() {
-  const group = useRef<any>(null);
-  useFrame((state) => { if (group.current) group.current.position.x = Math.sin(state.clock.elapsedTime * 0.72) * 2.15; });
-  return <group ref={group} position={[0, 0, -18.1]}>
-    <mesh position={[0, 1.25, 0]} castShadow><capsuleGeometry args={[0.34, 0.72, 6, 12]} /><meshStandardMaterial color="#f1b52d" roughness={0.72} /></mesh>
-    <mesh position={[0, 1.95, 0]}><sphereGeometry args={[0.25, 18, 16]} /><meshStandardMaterial color="#b77b52" roughness={0.82} /></mesh>
-    <mesh position={[-0.55, 1.42, 0]} rotation={[0, 0, -0.55 + 0]}><capsuleGeometry args={[0.12, 0.65, 5, 8]} /><meshStandardMaterial color="#f1b52d" /></mesh>
-    <mesh position={[0.55, 1.42, 0]} rotation={[0, 0, 0.55 - 0]}><capsuleGeometry args={[0.12, 0.65, 5, 8]} /><meshStandardMaterial color="#f1b52d" /></mesh>
-    <mesh position={[-0.2, 0.42, 0]}><capsuleGeometry args={[0.14, 0.55, 5, 8]} /><meshStandardMaterial color="#152c43" /></mesh>
-    <mesh position={[0.2, 0.42, 0]}><capsuleGeometry args={[0.14, 0.55, 5, 8]} /><meshStandardMaterial color="#152c43" /></mesh>
-    <mesh position={[-0.7, 1.55, 0]}><sphereGeometry args={[0.18, 12, 10]} /><meshStandardMaterial color="#20252b" /></mesh>
-    <mesh position={[0.7, 1.55, 0]}><sphereGeometry args={[0.18, 12, 10]} /><meshStandardMaterial color="#20252b" /></mesh>
-  </group>;
+const KEEPER_MODEL_URL = "https://cdn.mint.gg/owned-artifacts/1b4060c6a0587efb5194fdaf474c7af850d5d1bf084124af9474a0790cc0f8ca";
+
+function GoalkeeperModel() {
+  const { scene } = useGLTF(KEEPER_MODEL_URL);
+  const model = useMemo(() => scene.clone(true), [scene]);
+  return <primitive object={model} scale={1} />;
 }
 
+function Goalkeeper() {
+  const group = useRef<any>(null);
+  useFrame((state) => {
+    if (!group.current) return;
+    group.current.position.x = Math.sin(state.clock.elapsedTime * 0.72) * 2.15;
+    group.current.rotation.z = Math.sin(state.clock.elapsedTime * 0.72 + 0.8) * 0.035;
+  });
+  return <group ref={group} position={[0, 0, -18.1]}>
+    <Suspense fallback={<mesh position={[0, 1.2, 0]}><capsuleGeometry args={[0.34, 0.8, 6, 12]} /><meshStandardMaterial color="#16865c" /></mesh>}>
+      <GoalkeeperModel />
+    </Suspense>
+  </group>;
+}
 function Crowd({ side }: { side: -1 | 1 }) {
   const ref = useRef<InstancedMesh>(null);
   const matrices = useMemo(() => {

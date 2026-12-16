@@ -310,11 +310,12 @@ export function FootballCareerGame() {
       }
     }
   }, [goals, unlocked]);
-  const shoot = () => {
+  const shoot = useCallback(() => {
     if (!gameStarted) setGameStarted(true);
-    if (shots >= 5 || result === null && shotToken > shots) return;
-    setResult(null); setShotToken((n) => n + 1);
-  };
+    if (shots >= 5 || (result === null && shotToken > shots)) return;
+    setResult(null);
+    setShotToken((n) => n + 1);
+  }, [gameStarted, shots, result, shotToken]);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!gameStarted || stage !== "stadium") return;

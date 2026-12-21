@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, Suspense, type PointerEvent as ReactPointerEvent } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Sparkles, useGLTF } from "@react-three/drei";
-import { CanvasTexture, Color, InstancedMesh, MathUtils, Object3D, SRGBColorSpace, RepeatWrapping, Vector3 } from "three";
+import { CanvasTexture, Color, Group, InstancedMesh, MathUtils, Object3D, SRGBColorSpace, RepeatWrapping, Vector3 } from "three";
 import { motion, AnimatePresence } from "framer-motion";
 import { Crosshair, RotateCcw, Trophy, Target as GoalIcon } from "lucide-react";
 import about from "@/data/about.json";
@@ -70,7 +70,7 @@ function GoalFrame() {
   return <group position={[0, 0, -19]}>
     <mesh position={[-3.8, 1.35, 0]}><cylinderGeometry args={[0.09, 0.09, 2.7, 12]} /><meshStandardMaterial color="#f5f5ee" metalness={0.65} roughness={0.24} /></mesh>
     <mesh position={[3.8, 1.35, 0]}><cylinderGeometry args={[0.09, 0.09, 2.7, 12]} /><meshStandardMaterial color="#f5f5ee" metalness={0.65} roughness={0.24} /></mesh>
-    <mesh position={[0, 2.7, 0]}><cylinderGeometry args={[0.09, 0.09, 7.7, 12]} rotation={[0, 0, Math.PI / 2]} /><meshStandardMaterial color="#f5f5ee" metalness={0.65} roughness={0.24} /></mesh>
+    <mesh position={[0, 2.7, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.09, 0.09, 7.7, 12]} /><meshStandardMaterial color="#f5f5ee" metalness={0.65} roughness={0.24} /></mesh>
     {Array.from({ length: 18 }, (_, i) => <mesh key={i} position={[-3.65 + i * 0.43, 1.3, -1.65]}><cylinderGeometry args={[0.012, 0.012, 2.6, 5]} /><meshBasicMaterial color="#dbe5df" transparent opacity={0.28} /></mesh>)}
     {Array.from({ length: 7 }, (_, i) => <mesh key={i} position={[0, 0.12 + i * 0.42, -1.65]}><boxGeometry args={[7.5, 0.012, 0.012]} /><meshBasicMaterial color="#dbe5df" transparent opacity={0.28} /></mesh>)}
     <mesh position={[0, 1.35, -1.7]}><boxGeometry args={[7.5, 2.65, 0.04]} /><meshBasicMaterial color="#dce9e3" wireframe transparent opacity={0.18} /></mesh>
@@ -86,7 +86,7 @@ function GoalkeeperModel() {
 }
 
 function Goalkeeper() {
-  const group = useRef<any>(null);
+  const group = useRef<Group | null>(null);
   useFrame((state) => {
     if (!group.current) return;
     group.current.position.x = Math.sin(state.clock.elapsedTime * 0.72) * 2.15;
@@ -138,7 +138,7 @@ function StadiumArchitecture() {
       <mesh position={[0, 18, 0]}><boxGeometry args={[6, 0.7, 1.2]} /><meshStandardMaterial color="#f3f6ff" emissive="#c7ddff" emissiveIntensity={5} /></mesh>
       <pointLight position={[0, 17, 0]} intensity={180} distance={48} color="#d7e8ff" />
     </group>))}
-    <mesh position={[0, 17, -2]}><torusGeometry args={[28, 0.55, 8, 80, Math.PI]} rotation={[0, 0, Math.PI]} /><meshStandardMaterial color="#3a454a" metalness={0.8} roughness={0.3} /></mesh>
+    <mesh position={[0, 17, -2]} rotation={[0, 0, Math.PI]}><torusGeometry args={[28, 0.55, 8, 80, Math.PI]} /><meshStandardMaterial color="#3a454a" metalness={0.8} roughness={0.3} /></mesh>
     <mesh position={[0, 12, -28]}><boxGeometry args={[55, 0.4, 2]} /><meshStandardMaterial color="#11191e" metalness={0.4} /></mesh>
     <mesh position={[0, 12.4, -27]}><boxGeometry args={[48, 0.16, 0.1]} /><meshStandardMaterial color="#d4a83d" emissive="#d4a83d" emissiveIntensity={1.2} /></mesh>
     <mesh position={[0, 14.2, -3]}><boxGeometry args={[58, 0.35, 54]} /><meshStandardMaterial color="#202a30" metalness={0.78} roughness={0.34} /></mesh>
@@ -163,7 +163,7 @@ function Football({ position, rotation = 0 }: { position: [number, number, numbe
 }
 
 function Ball({ shotToken, aim, onResolved }: { shotToken: number; aim: Aim; onResolved: (result: ShotResult) => void }) {
-  const ref = useRef<any>(null);
+  const ref = useRef<Group | null>(null);
   const velocity = useRef(new Vector3());
   const active = useRef(false);
   const resolved = useRef(false);
@@ -299,8 +299,8 @@ function UnlockCard({ unlock, onClose }: { unlock: Unlock; onClose: () => void }
       <button onClick={() => setExpanded(!expanded)} className="mt-5 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-left text-sm font-semibold hover:bg-white/10">{expanded ? "Hide details" : "View unlocked information"} <span className="float-right">⌄</span></button>
       {expanded && <div className="mt-3 max-h-52 overflow-auto rounded-xl bg-black/25 p-4 text-sm text-white/80">
         {unlock.id === "about" && <><p className="text-lg font-bold">{about.name}</p><p className="mt-1">{about.role}</p><p className="mt-3">{about.bio}</p></>}
-        {unlock.id === "projects" && Array.isArray(content) && content.map((item: any) => <div key={item.id} className="mb-3 border-b border-white/10 pb-3"><b>{item.title}</b><p className="mt-1 text-white/60">{item.description}</p></div>)}
-        {unlock.id === "skills" && Array.isArray(content) && <div className="flex flex-wrap gap-2">{content.map((item: any) => <span key={item.id} className="rounded-lg border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-xs">{item.name}</span>)}</div>}
+        {unlock.id === "projects" && Array.isArray(content) && projects.map((item: (typeof projects)[number]) => <div key={item.id} className="mb-3 border-b border-white/10 pb-3"><b>{item.title}</b><p className="mt-1 text-white/60">{item.description}</p></div>)}
+        {unlock.id === "skills" && Array.isArray(content) && <div className="flex flex-wrap gap-2">{skills.map((item: (typeof skills)[number]) => <span key={item.id} className="rounded-lg border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-xs">{item.name}</span>)}</div>}
         {unlock.id === "experience" && <pre className="whitespace-pre-wrap">{JSON.stringify(content, null, 2)}</pre>}
         {unlock.id === "contact" && <p>Connect with Atharva: <a className="text-emerald-300 underline" href={`mailto:${about.email}`}>{about.email}</a></p>}
       </div>}

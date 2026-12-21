@@ -126,9 +126,7 @@ export function PlayerTunnelScene({ onContinue }: PlayerTunnelSceneProps) {
             <div className="space-y-8 sm:space-y-12">
               {timeline.map((item: TimelineItem, index: number) => {
                 const isActive = index === activeIndex;
-                const isPast = index < activeIndex;
-
-                return (
+return (
                   <motion.div
                     key={index}
                     variants={milestoneReveal}

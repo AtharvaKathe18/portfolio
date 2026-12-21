@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { Group, Vector3 } from "three";
+import { Vector3 } from "three";
 
 type JourneyPhase = "locker-room" | "trophy-room" | "stadium" | "interactive";
 interface StadiumEnvironmentProps { onReady?: () => void; onInteractive?: () => void; onStageChange?: (stage: "locker-room" | "trophy-room" | "stadium") => void; }

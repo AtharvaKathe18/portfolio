@@ -1,29 +1,30 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from "react";
+import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import {
   Bone, BufferGeometry, CanvasTexture, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial,
-  MathUtils, Quaternion, RepeatWrapping, SRGBColorSpace, Vector3,
+  MathUtils, Quaternion, RepeatWrapping, SphereGeometry, SRGBColorSpace, Vector3,
 } from "three";
 import { useGLTF, useTexture } from "@react-three/drei";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
+import kick from "./penalty-motion.json";
+import goalkeeper from "./keeper-motion.json";
 
-export type Challenge = "penalty" | "free-kick";
 export type Target = { x: number; y: number };
-export type Outcome = "GOAL" | "SAVED" | "WIDE" | "BLOCKED" | "POST";
-export type Shot = { id: number; target: Target; power: number; curl: number; mode: Challenge };
+export type Outcome = "GOAL" | "SAVED" | "WIDE" | "POST";
+export type Shot = { id: number; target: Target; power: number };
 type Phase = "ready" | "runup" | "flight" | "result";
 interface MatchState {
-  phase: Phase; time: number; shot: Shot | null; outcome: Outcome | null;
-  keeperX: number; dive: number; diveX: number; diveY: number;
-  ball: Vector3; impact: Vector3; dispatched: boolean;
+  phase: Phase; time: number; kickTime: number; shot: Shot | null; outcome: Outcome | null;
+  side: -1 | 0 | 1; reaction: number; keeperHeight: number; reach: number;
+  ball: Vector3; previous: Vector3; impact: Vector3; velocity: Vector3; rebound: Vector3;
+  gloves: Vector3[]; chest: Vector3; dispatched: boolean;
 }
-
 const WIDTH = 7.32;
 const HEIGHT = 2.44;
-const RADIUS = 0.11;
-const distance = (mode: Challenge) => mode === "penalty" ? 11 : 20;
+const RADIUS = .11;
+const DISTANCE = 11;
 const clamp = MathUtils.clamp;
 const seed = (n: number) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453123; return v - Math.floor(v); };
 
@@ -36,18 +37,12 @@ function texture(draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => 
 }
 
 function Turf() {
+  const source = useTexture("/matchday/grass-diffuse.webp");
   const grass = useMemo(() => {
-    const t = texture((ctx, w, h) => {
-      ctx.fillStyle = "#3b7631"; ctx.fillRect(0, 0, w, h);
-      for (let i = 0; i < 65000; i++) {
-        const x = seed(i * 3) * w, y = seed(i * 3 + 1) * h;
-        ctx.strokeStyle = ["#477c2c", "#608c42", "#2b5525", "#356327", "#81a34d"][i % 5] + "99";
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + seed(i + 921) * 2 - 1, y + 1 + seed(i + 309) * 5); ctx.stroke();
-      }
-    }, 1024, 1024);
-    t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(14, 3);
+    const t=source.clone(); t.colorSpace=SRGBColorSpace;
+    t.wrapS=t.wrapT=RepeatWrapping; t.repeat.set(68/1.65,6.3/1.65);t.anisotropy=12;
     return t;
-  }, []);
+  },[source]);
   useEffect(() => () => grass.dispose(), [grass]);
   const lines: [number, number, number, number][] = [
     [0, 0, 68, .09], [-34, 50, .09, 100], [34, 50, .09, 100],
@@ -59,7 +54,7 @@ function Turf() {
       <planeGeometry args={[78, 114]} /><meshStandardMaterial color="#244c28" roughness={1} />
     </mesh>
     {Array.from({ length: 17 }, (_, i) => <mesh key={i} position={[0, 0, -2 + i * 6.3]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <planeGeometry args={[68, 6.3]} /><meshStandardMaterial map={grass} color={i % 2 ? "#b9dba9" : "#f1f8dd"} roughness={.96} bumpMap={grass} bumpScale={.01}/>
+      <planeGeometry args={[68, 6.3]} /><meshStandardMaterial map={grass} color={i % 2 ? "#a7b6a2" : "#c6d0b9"} roughness={.96} bumpMap={grass} bumpScale={.018}/>
     </mesh>)}
     {lines.map(([x,z,w,l], i) => <mesh key={i} position={[x,.016,z]} rotation={[-Math.PI/2,0,0]}>
       <planeGeometry args={[w,l]}/><meshStandardMaterial color="#e9eee2" roughness={.9}/>
@@ -72,10 +67,12 @@ function Turf() {
 }
 
 function Goal({ state }: { state: MutableRefObject<MatchState> }) {
-  const net = useRef<Group>(null);
   const geo = useMemo(() => {
     const vertices: number[] = [];
-    const line = (a: number[], b: number[]) => vertices.push(...a, ...b);
+    const line = (a: number[], b: number[]) => {
+      const steps=Math.max(1,Math.ceil(Math.hypot(...a.map((v,i)=>v-b[i]))/.14));
+      for(let i=0;i<steps;i++)for(const f of [i/steps,(i+1)/steps])vertices.push(...a.map((v,j)=>v+(b[j]-v)*f));
+    };
     const zAt = (y: number) => -2.15 + y / HEIGHT * .68;
     const w = WIDTH / 2;
     for (let i=0; i<=52; i++) {
@@ -95,14 +92,24 @@ function Goal({ state }: { state: MutableRefObject<MatchState> }) {
     const g=new BufferGeometry(); g.setAttribute("position",new Float32BufferAttribute(vertices,3)); return g;
   },[]);
   useEffect(()=>()=>geo.dispose(),[geo]);
+  const rest=useMemo(()=>Float32Array.from(geo.attributes.position.array),[geo]);
   useFrame(()=>{
-    if(!net.current) return;
-    const s=state.current;
-    net.current.scale.z = s.outcome==="GOAL" && s.phase==="result" ? 1+Math.sin(s.time*19)*Math.exp(-s.time*3)*.16 : 1;
+    const s=state.current, pos=geo.attributes.position;
+    if(s.outcome==="GOAL"&&s.time>.065){
+      const t=s.time-.065;
+      for(let i=0;i<pos.count;i++){
+        const j=i*3,x=rest[j],y=rest[j+1],z=rest[j+2];
+        const weight=Math.exp(-((x-s.impact.x)**2+(y-s.impact.y)**2)*1.15)*Math.min(1,Math.abs(z)/1.5);
+        const ripple=Math.sin(t*16-Math.hypot(x-s.impact.x,y-s.impact.y)*2.2)*Math.exp(-t*4)*.45;
+        pos.setXYZ(i,x,y,z-weight*ripple);
+      }pos.needsUpdate=true;
+    }else if(s.phase==="ready"){
+      (pos.array as Float32Array).set(rest);pos.needsUpdate=true;
+    }
   });
   return <group>
-    <group ref={net}>
-      <lineSegments geometry={geo}><lineBasicMaterial color="#eef5ef" transparent opacity={.78}/></lineSegments>
+    <group>
+      <lineSegments geometry={geo}><lineBasicMaterial color="#eef5ef" transparent opacity={.55}/></lineSegments>
     </group>
     {[-1,1].map(side=><group key={side}>
       <mesh position={[side*WIDTH/2,HEIGHT/2,0]} castShadow>
@@ -123,22 +130,22 @@ function Board({ text, position, width=12 }: { text: string; position: [number,n
     ctx.fillStyle="#101a38";ctx.fillRect(0,0,w,h);
     const gradient=ctx.createLinearGradient(0,0,w,h);gradient.addColorStop(0,"#1c2a55");gradient.addColorStop(.5,"#080f21");gradient.addColorStop(1,"#293963");ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h);
     ctx.fillStyle="#bca46a";ctx.fillRect(0,0,w,5);ctx.fillRect(0,h-5,w,5);
-    ctx.fillStyle="#f7f2e5";ctx.font="bold 55px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(text,w/2,h/2,w-50);
+    ctx.fillStyle="#d3d7de";ctx.font="bold 40px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(text,w/2,h/2,w-50);
     for(let y=0;y<h;y+=3){ctx.fillStyle="rgba(0,0,0,.10)";ctx.fillRect(0,y,w,1);}
   },1024,128),[text]);
   useEffect(()=>()=>map.dispose(),[map]);
-  return <mesh position={position}><planeGeometry args={[width,1.05]}/><meshStandardMaterial map={map} emissiveMap={map} emissive="#ffffff" emissiveIntensity={.72} roughness={.8}/></mesh>;
+  return <mesh position={position}><planeGeometry args={[width,1.05]}/><meshStandardMaterial map={map} emissiveMap={map} emissive="#ffffff" emissiveIntensity={.34} roughness={.8}/></mesh>;
 }
 
 function CrowdBackdrop() {
-  const map=useTexture("/matchday/stadium-crowd.webp");
+  const map=useTexture("/matchday/night-arena.webp");
   map.colorSpace=SRGBColorSpace;map.anisotropy=8;
   return <group>
-    <mesh position={[0,18.2,-13.9]} rotation={[-.32,0,0]}>
-      <planeGeometry args={[63,35.4]}/><meshBasicMaterial map={map}/>
+    <mesh position={[0,10.8,-17.5]}>
+      <planeGeometry args={[80,21.6]}/><meshBasicMaterial map={map} toneMapped={false}/>
     </mesh>
-    {[-1,1].map(side=><mesh key={side} position={[side*38,17.9,24]} rotation={[-.28,-side*Math.PI/2,0]}>
-      <planeGeometry args={[80,35.4]}/><meshBasicMaterial map={map}/>
+    {[-1,1].map(side=><mesh key={side} position={[side*38,10.8,24]} rotation={[0,-side*Math.PI/2,0]}>
+      <planeGeometry args={[72,21.6]}/><meshBasicMaterial map={map} toneMapped={false}/>
     </mesh>)}
   </group>;
 }
@@ -146,150 +153,88 @@ function CrowdBackdrop() {
 function Arena() {
   return <group>
     <mesh position={[0,-.65,32]}><boxGeometry args={[114,1,132]}/><meshStandardMaterial color="#313941" roughness={.93}/></mesh>
-    <mesh position={[0,16,-25]}><boxGeometry args={[88,32,2]}/><meshStandardMaterial color="#202d43" roughness={.9}/></mesh>
-    <Suspense fallback={null}><CrowdBackdrop/></Suspense>
-    {[-30,-18,-6,6,18,30].map((x,i)=><Board key={x} position={[x,.65,-5.2]} text={i%2 ? "KATHE  ·  ENGINEERING" : "ROAD TO THE TOP  /  NO. 7"}/>)}
+    <mesh position={[0,16,-28]}><boxGeometry args={[88,32,2]}/><meshStandardMaterial color="#202d43" roughness={.9}/></mesh>
+    <CrowdBackdrop/>
+    {[-30,-18,-6,6,18,30].map((x,i)=><Board key={x} position={[x,.64,-7.2]} text={i%2 ? "KATHE  ·  ENGINEERING" : "ROAD TO THE TOP  /  NO. 7"}/>)}
     {[-1,1].map(side=><mesh key={side} position={[side*35.8,.6,29]}><boxGeometry args={[.24,1.2,85]}/><meshStandardMaterial color="#192b4b" roughness={.6}/></mesh>)}
-    <mesh position={[0,.52,-6.1]}><boxGeometry args={[74,1.04,.55]}/><meshStandardMaterial color="#273f59" roughness={.7}/></mesh>
+    <mesh position={[0,.52,-7.65]}><boxGeometry args={[74,1.04,.55]}/><meshStandardMaterial color="#273f59" roughness={.7}/></mesh>
   </group>;
 }
 
-function KitLabel({ name, number }: { name:string; number:string }) {
-  const map=useMemo(()=>texture((ctx,w,h)=>{
-    ctx.clearRect(0,0,w,h);ctx.fillStyle="#172647";ctx.font="bold 30px Arial";ctx.textAlign="center";ctx.fillText(name,w/2,42,w-14);
-    ctx.font="bold 155px Arial";ctx.fillText(number,w/2,194);ctx.fillStyle="#b39455";ctx.fillRect(w*.24,206,w*.52,4);
-  },256,232),[name,number]);
-  useEffect(()=>()=>map.dispose(),[map]);
-  return <mesh position={[0,.36,.166]}><planeGeometry args={[.32,.29]}/><meshBasicMaterial map={map} transparent depthWrite={false}/></mesh>;
-}
-
-type ActorKind="striker"|"keeper"|"wall";
-
-function Athlete({ kind, state, mode, index=0 }: { kind:ActorKind; state:MutableRefObject<MatchState>; mode:Challenge; index?:number }) {
-  const root=useRef<Group>(null), torso=useRef<Group>(null), left=useRef<Group>(null),right=useRef<Group>(null), shinL=useRef<Group>(null),shinR=useRef<Group>(null),armL=useRef<Group>(null),armR=useRef<Group>(null);
-  const isKeeper=kind==="keeper", isStriker=kind==="striker";
-  const jersey=isStriker?"#f4f2e9":isKeeper?"#eab637":"#304875";
-  const shorts=isStriker?"#f4f2e9":isKeeper?"#202c42":"#25324d";
-  const skin=isStriker?"#b7845e":"#b98768";
-  const trim=isStriker?"#b8995b":"#d5dbea";
-  const d=distance(mode);
-  useFrame((frame)=>{
-    const s=state.current, t=s.time;
-    if(!root.current||!torso.current||!left.current||!right.current||!shinL.current||!shinR.current||!armL.current||!armR.current)return;
-    const r=root.current; const idle=Math.sin(frame.clock.elapsedTime*2.9)*.025;
-    r.rotation.set(0,isStriker?0:Math.PI,0);
-    torso.current.rotation.set(0,0,0);left.current.rotation.x=right.current.rotation.x=0;shinL.current.rotation.x=shinR.current.rotation.x=.12;
-    armL.current.rotation.set(-.12,0,-.20);armR.current.rotation.set(-.12,0,.20);
-    if(isStriker){
-      r.position.set(-1.48,0,d+2.45);torso.current.rotation.x=.07+idle;
-      if(s.phase==="runup"){
-        const p=clamp(t/.82,0,1);r.position.set(-1.48+1.30*p,0,d+2.45-2.33*p);
-        const gait=Math.sin(p*3.5*Math.PI);left.current.rotation.x=gait*.73;right.current.rotation.x=-gait*.73;shinL.current.rotation.x=Math.max(0,-gait)*.78;shinR.current.rotation.x=Math.max(0,gait)*.78;
-        armL.current.rotation.x=-gait*.53;armR.current.rotation.x=gait*.53;torso.current.rotation.x=.19;
-      }else if(s.phase==="flight"||s.phase==="result"){
-        const kick=s.phase==="flight"?clamp(t/.38,0,1):1;
-        r.position.set(-.15,0,d+.12-.33*kick);right.current.rotation.x=-1.12*Math.sin(Math.PI*(.22+.78*kick));shinR.current.rotation.x=.38*(1-kick);left.current.rotation.x=.18;torso.current.rotation.x=.18;
-        armL.current.rotation.z=-.75;armR.current.rotation.z=.68;
-        if(s.phase==="result"&&s.outcome==="GOAL"){
-          armL.current.rotation.z=-1.4;armR.current.rotation.z=1.4;r.position.y=Math.max(0,Math.sin(t*6)*.08);
-        }
-      }
-    }else if(isKeeper){
-      r.position.set(s.keeperX,0,.32);left.current.rotation.z=.19;right.current.rotation.z=-.19;
-      torso.current.rotation.x=-.2;armL.current.rotation.z=-.68;armR.current.rotation.z=.68;
-      if(s.phase==="flight"||s.phase==="result"){
-        const p=s.dive; r.position.x=s.keeperX+s.diveX*p;r.position.y=s.diveY*p*.48;r.rotation.z=-s.diveX*p*.41;armL.current.rotation.z=-1.15;armR.current.rotation.z=1.15;
-      }
-    }else{
-      r.position.set(-.84+index*.58,0,d-9.15);torso.current.rotation.x=-.035;
-      if(s.phase==="flight"&&s.shot?.mode==="free-kick")r.position.y=Math.max(0,Math.sin(Math.min(1,t/.55)*Math.PI)*.25);
-    }
-  });
-  const leg=(side:-1|1, thigh:React.RefObject<Group|null>, shin:React.RefObject<Group|null>)=><group ref={thigh} position={[side*.108,.88,0]}>
-    <mesh position={[0,-.125,0]} castShadow><cylinderGeometry args={[.105,.083,.26,16]}/><meshStandardMaterial color={shorts} roughness={.85}/></mesh>
-    <mesh position={[0,-.31,0]}><cylinderGeometry args={[.078,.069,.18,16]}/><meshStandardMaterial color={skin} roughness={.66}/></mesh>
-    <group ref={shin} position={[0,-.40,0]}>
-      <mesh position={[0,-.205,0]} castShadow><cylinderGeometry args={[.071,.047,.39,16]}/><meshStandardMaterial color={jersey} roughness={.83}/></mesh>
-      <mesh position={[0,-.05,0]}><cylinderGeometry args={[.073,.073,.035,16]}/><meshStandardMaterial color={trim}/></mesh>
-      <mesh position={[0,-.40,-.055]} scale={[.067,.055,.135]} castShadow><sphereGeometry args={[1,16,12]}/><meshStandardMaterial color={isStriker?"#f3cf67":"#152331"} roughness={.42}/></mesh>
-      <mesh position={[0,-.441,-.055]}><boxGeometry args={[.112,.026,.218]}/><meshStandardMaterial color="#161a20" roughness={.87}/></mesh>
-    </group>
-  </group>;
-  const arm=(side:-1|1,ref:React.RefObject<Group|null>)=><group ref={ref} position={[side*.213,.46,0]}>
-    <mesh position={[0,-.09,0]}><cylinderGeometry args={[.077,.066,.19,16]}/><meshStandardMaterial color={jersey} roughness={.84}/></mesh>
-    <mesh position={[0,-.27,-.015]} castShadow><cylinderGeometry args={[.051,.043,.24,14]}/><meshStandardMaterial color={skin} roughness={.67}/></mesh>
-    <mesh position={[0,-.42,-.02]} scale={[.059,.087,.045]}><sphereGeometry args={[1,12,12]}/><meshStandardMaterial color={isKeeper?"#e8ecdf":skin} roughness={.7}/></mesh>
-  </group>;
-  return <group ref={root}>
-    {leg(-1,left,shinL)}{leg(1,right,shinR)}
-    <mesh position={[0,.93,0]} scale={[.226,.17,.143]} castShadow><sphereGeometry args={[1,22,16]}/><meshStandardMaterial color={shorts} roughness={.85}/></mesh>
-    <group ref={torso} position={[0,.99,0]}>
-      <mesh position={[0,.27,0]} scale={[.22,.285,.14]} castShadow><sphereGeometry args={[1,32,24]}/><meshStandardMaterial color={jersey} roughness={.88}/></mesh>
-      <mesh position={[0,.11,0]} scale={[.19,.155,.135]}><sphereGeometry args={[1,24,16]}/><meshStandardMaterial color={jersey} roughness={.87}/></mesh>
-      {[-1,1].map(side=><mesh key={side} position={[side*.174,.475,0]} rotation={[0,0,side*.45]}><boxGeometry args={[.035,.105,.19]}/><meshStandardMaterial color={trim}/></mesh>)}
-      {isStriker&&<KitLabel name="RONALDO" number="7"/>}
-      {arm(-1,armL)}{arm(1,armR)}
-      <mesh position={[0,.565,0]}><cylinderGeometry args={[.05,.064,.13,16]}/><meshStandardMaterial color={skin}/></mesh>
-      <mesh position={[0,.717,-.006]} scale={[.093,.126,.098]} castShadow><sphereGeometry args={[1,28,20]}/><meshStandardMaterial color={skin} roughness={.67}/></mesh>
-      <mesh position={[0,.767,.023]} scale={[.098,.087,.102]}><sphereGeometry args={[1,26,16]}/><meshStandardMaterial color="#241b18" roughness={.85}/></mesh>
-      {[-1,1].map(side=><mesh key={side} position={[side*.093,.712,-.004]} scale={[.016,.031,.021]}><sphereGeometry args={[1,12,8]}/><meshStandardMaterial color={skin}/></mesh>)}
-    </group>
-  </group>;
-}
-
-function TexturedStriker({state,mode}:{state:MutableRefObject<MatchState>;mode:Challenge}) {
+type Frame={p:number[];q:number[]};
+function Actors({state}:{state:MutableRefObject<MatchState>}) {
   const {scene}=useGLTF("/matchday/footballer.glb");
-  const root=useRef<Group>(null);
-  const actor=useMemo(()=>{
-    const model=clone(scene);
-    model.updateMatrixWorld(true);
-    const joints:Record<string,{bone:Bone;rest:Quaternion;axis:Vector3}>={};
-    model.traverse(object=>{
-      if(object instanceof Bone){
-        const world=object.getWorldQuaternion(new Quaternion()).invert();
-        joints[object.name]={bone:object,rest:object.quaternion.clone(),axis:new Vector3(1,0,0).applyQuaternion(world).normalize()};
-      }
-      if(object instanceof Mesh){
-        object.castShadow=true;object.receiveShadow=true;object.frustumCulled=false;
-        if(object.material instanceof MeshStandardMaterial){
-          const mat=object.material.clone();mat.roughness=.84;mat.metalness=0;
-          // Change the source asset's red football kit to the original ivory club palette.
-          mat.onBeforeCompile=shader=>{
-            shader.fragmentShader=shader.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
-            float kitRed=smoothstep(0.19,0.36,diffuseColor.r-max(diffuseColor.g,diffuseColor.b))*(1.0-smoothstep(0.28,0.50,diffuseColor.g/max(0.001,diffuseColor.r)));
-            vec3 ivory=vec3(0.88,0.86,0.80)*(0.55+0.45*clamp(diffuseColor.r,0.0,1.0));
-            diffuseColor.rgb=mix(diffuseColor.rgb,ivory,kitRed);`);
-          };
-          mat.customProgramCacheKey=()=>"atharva-ivory-kit-v1";
-          object.material=mat;
+  const shirtMark=useMemo(()=>texture((ctx,w,h)=>{
+    ctx.clearRect(0,0,w,h);ctx.fillStyle="#182d51";ctx.font="bold 31px Arial";ctx.textAlign="center";
+    ctx.fillText("RONALDO",w/2,48,w-18);ctx.font="bold 164px Arial";ctx.fillText("7",w/2,207);
+  },256,256),[]);
+  useEffect(()=>()=>shirtMark.dispose(),[shirtMark]);
+  const actors=useMemo(()=>{
+    const make=(keeper:boolean)=>{
+      const model=clone(scene); const bones:Record<string,Bone>={};
+      model.traverse(object=>{
+        if(object instanceof Bone)bones[object.name]=object;
+        if(object instanceof Mesh){
+          object.castShadow=true;object.receiveShadow=true;object.frustumCulled=false;
+          if(object.material instanceof MeshStandardMaterial){
+            const mat=object.material.clone();mat.roughness=.82;mat.metalness=0;
+            mat.onBeforeCompile=shader=>{
+              if(!keeper){
+                shader.uniforms.shirtMark={value:shirtMark};
+                shader.vertexShader=shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 bindP; varying vec3 bindN;").replace("#include <begin_vertex>", "#include <begin_vertex>\nbindP=position; bindN=normal;");
+                shader.fragmentShader=shader.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D shirtMark; varying vec3 bindP; varying vec3 bindN;");
+              }
+              shader.fragmentShader=shader.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
+              float kitRed=smoothstep(0.19,0.36,diffuseColor.r-max(diffuseColor.g,diffuseColor.b))*(1.0-smoothstep(0.28,0.50,diffuseColor.g/max(0.001,diffuseColor.r)));
+              vec3 kit=vec3(${keeper?"0.055,0.42,0.34":"0.88,0.86,0.80"})*(0.55+0.45*clamp(diffuseColor.r,0.0,1.0));
+              diffuseColor.rgb=mix(diffuseColor.rgb,kit,kitRed);
+              ${keeper?"":`vec2 labelUV=vec2(-bindP.x/.34+.5,(bindP.y-1.15)/.35);
+              if(all(greaterThanEqual(labelUV,vec2(0.0)))&&all(lessThanEqual(labelUV,vec2(1.0)))){
+                float marking=texture2D(shirtMark,labelUV).a*smoothstep(.2,.65,-bindN.z)*kitRed;
+                diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.025,.055,.13),marking);
+              }`}`);
+            };
+            mat.customProgramCacheKey=()=>keeper?"keeper-kit-teal":"striker-kit-ivory";
+            object.material=mat;
+          }
         }
-      }
+      });
+      return {model,bones};
+    };
+    return {striker:make(false),keeper:make(true)};
+  },[scene,shirtMark]);
+  const scratch=useMemo(()=>({a:new Quaternion(),b:new Quaternion(),p:new Vector3()}),[]);
+  function sample(actor:typeof actors.striker,names:string[],frames:Frame[],time:number,fps:number,height=0,reach=1){
+    const f=clamp(time*fps,0,frames.length-1),i=Math.floor(f),j=Math.min(i+1,frames.length-1),u=f-i;
+    const a=frames[i],b=frames[j];const p=actor.bones.pelvis.position;
+    p.fromArray(a.p).lerp(scratch.p.fromArray(b.p),u);p.x*=reach;p.y+=height;
+    names.forEach((name,index)=>{
+      const joint=actor.bones[name];if(joint)joint.quaternion.copy(scratch.a.fromArray(a.q,index*4).normalize()).slerp(scratch.b.fromArray(b.q,index*4).normalize(),u);
     });
-    return {model,joints};
-  },[scene]);
-  const turn=useMemo(()=>new Quaternion(),[]);
-  useFrame((frame)=>{
-    if(!root.current)return;
-    const s=state.current,t=s.time,d=distance(mode);
-    const r=root.current;
-    // Local FK rotations against the source model's textured running-pose bind skeleton.
-    const pose:Record<string,number>={thighR:.72,shinR:-.42,footR:-.13,thighL:-.72,shinL:-.27,footL:.20,upperR:-.66,foreR:.65,upperL:.70,foreL:.80};
-    r.position.set(-1.48,0,d+2.45);r.rotation.set(0,Math.PI,0);
-    if(s.phase==="runup"){
-      const p=clamp(t/.82,0,1),gait=Math.sin(p*Math.PI*3.1);
-      r.position.set(-1.48+1.30*p,Math.abs(gait)*.06,d+2.45-2.29*p);
-      pose.thighR-=gait*.71;pose.thighL+=gait*.71;pose.shinR+=Math.max(0,-gait)*.65;pose.shinL+=Math.max(0,gait)*.65;
-      pose.upperR+=gait*.43;pose.upperL-=gait*.43;pose.foreL+=Math.abs(gait)*.32;
-    }else if(s.phase==="flight"||s.phase==="result"){
-      const kick=s.phase==="flight"?clamp(t/.46,0,1):1;
-      r.position.set(-.18,0,d+.16-.36*kick);
-      pose.thighR-=Math.sin(Math.PI*clamp(kick+.14,0,1))*1.02;pose.shinR-=Math.sin(kick*Math.PI)*.28;
-      pose.upperR+=.36*(1-kick);pose.upperL-=.48*(1-kick);
-      if(s.phase==="result"&&s.outcome==="GOAL"){pose.upperR=-.65;pose.upperL=-1.15;r.position.y=Math.max(0,Math.sin(t*5)*.10);}
-    }else{r.position.y=Math.sin(frame.clock.elapsedTime*2.2)*.008;}
-    for(const [name,j] of Object.entries(actor.joints)){turn.setFromAxisAngle(j.axis,pose[name]??0);j.bone.quaternion.copy(j.rest).multiply(turn);}
-  });
-  return <group ref={root}><primitive object={actor.model}/><group rotation={[0,Math.PI,0]} position={[0,.96,-.036]}><KitLabel name="RONALDO" number="7"/></group></group>;
+  }
+  useFrame(()=>{
+    const s=state.current;
+    sample(actors.striker,kick.names,kick.frames,s.phase==="ready"?0:s.kickTime,kick.fps);
+    const t=s.phase==="ready"||s.phase==="runup"?0:Math.max(0,s.kickTime-kick.contact-s.reaction);
+    const frames=goalkeeper.motions[String(s.side) as keyof typeof goalkeeper.motions];
+    // Adjust apex for the keeper's reading of the shot, then return naturally to the turf.
+    const elevation=s.side===0?0:Math.sin(Math.PI*clamp(t/.74,0,1))*s.keeperHeight;
+    sample(actors.keeper,goalkeeper.names,frames,t,goalkeeper.fps,elevation,s.reach);
+    actors.keeper.model.updateWorldMatrix(true,true);
+    s.gloves[0].set(0,.085,0).applyMatrix4(actors.keeper.bones.handL.matrixWorld);
+    s.gloves[1].set(0,.085,0).applyMatrix4(actors.keeper.bones.handR.matrixWorld);
+    s.chest.set(0,.16,0).applyMatrix4(actors.keeper.bones.spine.matrixWorld);
+  },-2);
+  useEffect(()=>{
+    // Padded keeper gloves are attached to both animated hands, not to an independently moving hitbox.
+    const gloves:Mesh[]=[];
+    for(const hand of ["handL","handR"]){
+      const palm=new Mesh(new SphereGeometry(1,20,16),new MeshStandardMaterial({color:"#e9e8d7",roughness:.73}));
+      palm.position.y=.067;palm.scale.set(.073,.12,.047);palm.castShadow=true;actors.keeper.bones[hand].add(palm);gloves.push(palm);
+    }
+    return ()=>{gloves.forEach(g=>{g.removeFromParent();g.geometry.dispose();(g.material as MeshStandardMaterial).dispose();});};
+  },[actors]);
+  return <><group position={[0,0,DISTANCE]} rotation={[0,Math.PI,0]}><primitive object={actors.striker.model}/></group><group position={[0,0,.38]}><primitive object={actors.keeper.model}/></group></>;
 }
 
 function BallMesh({ state }: { state: MutableRefObject<MatchState> }) {
@@ -304,102 +249,114 @@ function BallMesh({ state }: { state: MutableRefObject<MatchState> }) {
     }
   },512,256),[]);
   useEffect(()=>()=>map.dispose(),[map]);
-  useFrame((_,dt)=>{if(!ref.current)return;ref.current.position.copy(state.current.ball);if(state.current.phase==="flight"){ref.current.rotation.x-=dt*20;ref.current.rotation.y+=dt*9;}});
+  useFrame((_,dt)=>{if(!ref.current)return;ref.current.position.copy(state.current.ball);if(state.current.phase==="flight"||state.current.phase==="result"){ref.current.rotation.x-=dt*20;ref.current.rotation.y+=dt*9;}});
   return <group ref={ref}><mesh castShadow><sphereGeometry args={[RADIUS,36,24]}/><meshStandardMaterial map={map} roughness={.36}/></mesh></group>;
 }
 
-function MatchDirector({ state, shot, mode, onResult }: { state:MutableRefObject<MatchState>; shot:Shot|null; mode:Challenge; onResult:(outcome:Outcome)=>void }) {
-  const { camera,size }=useThree();
-  const last=useRef<number|null>(null);
-  const target=useRef(new Vector3()), cam=useRef(new Vector3());
+function MatchDirector({state,shot,onResult}:{state:MutableRefObject<MatchState>;shot:Shot|null;onResult:(o:Outcome)=>void}){
+  const {camera,size}=useThree();
   const reduced=useRef(false);
+  const look=useMemo(()=>new Vector3(),[]),cam=useMemo(()=>new Vector3(),[]);
   useEffect(()=>{reduced.current=window.matchMedia("(prefers-reduced-motion: reduce)").matches;},[]);
-  useEffect(()=>{
-    if(shot && shot.id!==last.current){
-      last.current=shot.id;const s=state.current;
-      s.phase="runup";s.time=0;s.shot=shot;s.outcome=null;s.dive=0;s.dispatched=false;s.ball.set(0,RADIUS,distance(shot.mode));
-      // Keeper commits early to a side, using the same position as the collision check.
-      s.diveX=(seed(shot.id*91+4)>.5?1:-1)*(1.95+seed(shot.id*31)*.65);s.diveY=.8;
-    }else if(!shot){
-      last.current=null;const s=state.current;s.phase="ready";s.time=0;s.outcome=null;s.dive=0;s.ball.set(0,RADIUS,distance(mode));s.shot=null;
+  useFrame((_,dt)=>{
+    const s=state.current;dt=Math.min(dt,.12);if(!reduced.current&&(s.phase==="flight"||s.phase==="result"&&s.time<.55))dt*=.78;
+    if(!shot){
+      if(s.phase!=="ready"){s.phase="ready";s.time=0;s.kickTime=0;s.shot=null;s.outcome=null;s.ball.set(0,RADIUS,DISTANCE);s.side=0;s.dispatched=false;}
+    }else if(s.shot?.id!==shot.id){
+      s.shot=shot;s.phase="runup";s.time=0;s.kickTime=0;s.outcome=null;s.dispatched=false;s.ball.set(0,RADIUS,DISTANCE);
+      // Keeper commits to a read, with a small late-reaction variation.
+      const guess=seed(shot.id*13);
+      const aimSide=shot.target.x < -.65 ? -1 : shot.target.x > .65 ? 1 : 0;
+      s.side=guess<.66?aimSide:guess<.83?-1:1;
+      s.reaction=.035+seed(shot.id*17)*.065;
+      s.keeperHeight=clamp((shot.target.y-1.1)*.35,-.26,.42);
+      s.reach=.96+seed(shot.id*41)*.18;
+      const err=Math.max(0,shot.power-86)*.026;
+      const x=shot.target.x+err*(seed(shot.id*47)>.5?1:-1),y=shot.target.y+err*.8;
+      const flight=.48+(100-shot.power)*.0045;
+      s.velocity.set(x/flight,(y-RADIUS)/flight+4.905*flight,-DISTANCE/flight);
     }
-  },[shot,mode,state]);
-  useFrame((frame,rawDelta)=>{
-    const dt=Math.min(rawDelta,.25),s=state.current,d=distance(mode);
-    s.time+=dt;
-    const q=s.shot;
-    if(s.phase==="ready"||s.phase==="runup")s.keeperX=Math.sin(frame.clock.elapsedTime*1.1)*.27;
-    if(s.phase==="runup"&&s.time>=.82){s.phase="flight";s.time=0;}
-    if(s.phase==="flight"&&q){
-      const flight=mode==="penalty"?.72:1.04;
-      const v=flight*(1.22-q.power/180), p=clamp(s.time/v,0,1);
-      const error=Math.max(0,q.power-88)*.022 + Math.max(0,35-q.power)*.018;
-      const xEnd=q.target.x+error*(seed(q.id*47)>.5?1:-1);
-      const yEnd=q.target.y+Math.max(0,q.power-88)*.04-Math.max(0,35-q.power)*.023;
-      const bend=(mode==="free-kick"?q.curl:0)*2.5;
-      const lift=(mode==="free-kick"?1.57:.67)+q.power*.007;
-      s.ball.set(xEnd*p+bend*4*p*(1-p),RADIUS+(yEnd-RADIUS)*p+lift*4*p*(1-p),d*(1-p));
-      s.dive=clamp((p-.30)/.65,0,1);
-      const wallP=9.15/d;
-      const previousP=clamp((s.time-dt)/v,0,1);
-      const wallX=xEnd*wallP+bend*4*wallP*(1-wallP);
-      const wallY=RADIUS+(yEnd-RADIUS)*wallP+lift*4*wallP*(1-wallP);
-      if(mode==="free-kick"&&p>=wallP&&previousP<wallP&&wallY<1.98&&Math.abs(wallX-.03)<1.25){
-        s.outcome="BLOCKED";
-      }
-      if(p>=1&&!s.outcome){
-        const x=s.ball.x,y=s.ball.y;
-        const post=(Math.abs(Math.abs(x)-WIDTH/2)<RADIUS+.05&&y<HEIGHT+.11)||(Math.abs(y-HEIGHT)<RADIUS+.05&&Math.abs(x)<WIDTH/2+.11);
-        const inside=Math.abs(x)<WIDTH/2-RADIUS&&y>0&&y<HEIGHT-RADIUS;
-        const keeper=s.keeperX+s.diveX*s.dive;
-        const saved=inside&&Math.abs(x-keeper)<.90&&y<1.87+s.diveY*.23;
-        s.outcome=post?"POST":!inside?"WIDE":saved?"SAVED":"GOAL";
-      }
-      if(s.outcome){s.phase="result";s.time=0;s.impact.copy(s.ball);}
+    if(s.phase==="runup"){
+      s.kickTime+=dt;
+      if(s.kickTime>=kick.contact){s.phase="flight";s.time=s.kickTime-kick.contact;}
+    }else if(s.phase==="flight"||s.phase==="result"){s.time+=dt;s.kickTime+=dt;}
+    if(s.phase==="flight"){
+      s.previous.copy(s.ball);const t=s.time;
+      s.ball.set(s.velocity.x*t,Math.max(RADIUS,RADIUS+s.velocity.y*t-4.905*t*t),DISTANCE+s.velocity.z*t);
     }
     if(s.phase==="result"&&s.outcome){
-      if(s.outcome==="GOAL"){s.ball.z=-Math.min(2, s.time*7);s.ball.y=Math.max(RADIUS,s.impact.y-s.time*s.time*4.8);}
-      else if(s.outcome==="SAVED"||s.outcome==="POST"||s.outcome==="BLOCKED"){s.ball.z=s.impact.z+Math.min(5,s.time*4.8);s.ball.y=Math.max(RADIUS,s.impact.y-s.time*s.time*5);}
-      else {s.ball.z=-Math.min(4,s.time*8);s.ball.y=Math.max(RADIUS,s.impact.y-s.time*s.time*4);}
-      if(s.time>.66&&!s.dispatched){s.dispatched=true;onResult(s.outcome);}
+      const t=s.time;
+      const travel=s.outcome==="GOAL"?Math.min(.12,t):t;
+      s.ball.copy(s.impact).addScaledVector(s.rebound,travel);
+      s.ball.y=Math.max(RADIUS,s.impact.y+s.rebound.y*travel-4.905*t*t);
+      if(s.outcome==="GOAL"){s.ball.z=Math.max(-1.25,s.ball.z);s.ball.x=clamp(s.ball.x,-3.55,3.55);}
+      if(t>1.05&&!s.dispatched){s.dispatched=true;onResult(s.outcome);}
     }
-    const mobile=size.width/size.height<1;
-    const aimCam=mode==="penalty" ? [1.18,3.05,d+9.6] : [1.28,3.25,d+9.8];
-    const offset=mobile?6:0;
-    const action=s.phase==="flight"&&!reduced.current?clamp(s.time*.5,0,.5):0;
-    cam.current.set(mobile?0.35:aimCam[0],aimCam[1]+(mobile?.33:0),aimCam[2]+offset-action*1.25);
-    target.current.set(0,.53,d*.48);
-    if(s.phase==="result"&&!reduced.current){cam.current.x+=Math.sin(Math.min(1,s.time)*Math.PI)*.35;}
-    camera.position.lerp(cam.current,reduced.current?1:1-Math.exp(-dt*7));
-    camera.lookAt(target.current);
-  });
+    const portrait=size.width/size.height<.92;
+    const distance=portrait?MathUtils.lerp(5.9,11.6,s.phase==="result"?1:s.phase==="flight"?clamp(s.time/.66,0,1):0):0;
+    // Behind-the-player view transitions into a closer goalmouth camera after contact.
+    const action=reduced.current?0:s.phase==="flight"?clamp(s.time/.66,0,.82):s.phase==="result"?1:0;
+    const run=s.phase==="runup"?clamp(s.kickTime/kick.contact,0,1):0;
+    cam.set(MathUtils.lerp(portrait?.5:1.7,portrait?.25:.9,action),MathUtils.lerp(2.55,2.05,action),MathUtils.lerp(17.6-run*.5,8.8,action)+distance);
+    look.set(MathUtils.lerp(0,clamp(s.ball.x,-2.5,2.5)*.35,action),MathUtils.lerp(.98,1.20,action),MathUtils.lerp(5.1,0,action));
+    camera.position.lerp(cam,reduced.current?1:1-Math.exp(-dt*8));
+    camera.lookAt(look);
+  },-3);
+  const segment=useMemo(()=>new Vector3(),[]),nearest=useMemo(()=>new Vector3(),[]);
+  useFrame(()=>{
+    const s=state.current;if(s.phase!=="flight")return;
+    function finish(outcome:Outcome,p:Vector3){
+      s.outcome=outcome;s.phase="result";s.time=0;s.impact.copy(p);s.ball.copy(p);
+      s.rebound.set(s.velocity.x*.25,Math.max(.8,s.velocity.y*.22),outcome==="GOAL"?-11:outcome==="WIDE"?-8:5.4);
+      if(outcome==="SAVED")s.rebound.x=(p.x-s.chest.x)*2.8;
+      if(outcome==="GOAL")s.rebound.y=0;
+    }
+    // Swept collision against the actual animated gloves/chest, even on a slower device.
+    segment.subVectors(s.ball,s.previous);
+    if(s.ball.z<1.9&&s.previous.z>-.1){
+      const targets=[...s.gloves,s.chest];
+      for(let i=0;i<targets.length;i++){
+        const p=targets[i];
+        const u=clamp(nearest.subVectors(p,s.previous).dot(segment)/Math.max(.00001,segment.lengthSq()),0,1);
+        nearest.copy(s.previous).addScaledVector(segment,u);
+        if(nearest.distanceTo(p)<RADIUS+(i===2?.31:.18)){finish("SAVED",nearest);return;}
+      }
+    }
+    if(s.ball.z<=0){
+      const u=clamp(s.previous.z/Math.max(.0001,s.previous.z-s.ball.z),0,1);nearest.copy(s.previous).lerp(s.ball,u);nearest.z=0;
+      const x=nearest.x,y=nearest.y;
+      const hit=(Math.abs(Math.abs(x)-WIDTH/2)<RADIUS+.055&&y<HEIGHT+.11)||(Math.abs(y-HEIGHT)<RADIUS+.055&&Math.abs(x)<WIDTH/2+.11);
+      finish(hit?"POST":Math.abs(x)<WIDTH/2-RADIUS&&y<HEIGHT-RADIUS?"GOAL":"WIDE",nearest);
+    }
+  },-1);
   return null;
 }
 
 function AimPlane({ target,onAim,disabled }: {target:Target; onAim:(t:Target)=>void; disabled:boolean}) {
   const aim=(e:ThreeEvent<PointerEvent>)=>{if(disabled)return;e.stopPropagation();onAim({x:clamp(e.point.x,-4.05,4.05),y:clamp(e.point.y,.18,2.85)});};
   return <>
-    <mesh position={[0,1.5,.06]} onPointerDown={aim} onPointerMove={aim}>
+    <mesh position={[0,1.5,.06]} onPointerDown={aim}>
       <planeGeometry args={[9,3.7]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/>
     </mesh>
     {!disabled&&<group position={[target.x,target.y,.13]}>
-      <mesh><ringGeometry args={[.125,.145,40]}/><meshBasicMaterial color="#fff1ab" depthTest={false}/></mesh>
+      <mesh><ringGeometry args={[.14,.18,40]}/><meshBasicMaterial color="#ffe59b" depthTest={false}/></mesh>
+      <mesh><circleGeometry args={[.025,16]}/><meshBasicMaterial color="#fff2c9" depthTest={false}/></mesh>
       {[-1,1].map(k=><mesh key={k} position={[k*.20,0,0]}><planeGeometry args={[.09,.017]}/><meshBasicMaterial color="#fff1ab" depthTest={false}/></mesh>)}
       {[-1,1].map(k=><mesh key={k} position={[0,k*.20,0]}><planeGeometry args={[.017,.09]}/><meshBasicMaterial color="#fff1ab" depthTest={false}/></mesh>)}
     </group>}
   </>;
 }
 
-export function MatchWorld({ mode, shot, target, onAim, onResult }: {mode:Challenge;shot:Shot|null;target:Target;onAim:(t:Target)=>void;onResult:(outcome:Outcome)=>void}) {
-  const state=useRef<MatchState>({phase:"ready",time:0,shot:null,outcome:null,keeperX:0,dive:0,diveX:0,diveY:0,ball:new Vector3(0,RADIUS,distance(mode)),impact:new Vector3(),dispatched:false});
+export function MatchWorld({shot,target,onAim,onResult,onReady}:{shot:Shot|null;target:Target;onAim:(t:Target)=>void;onResult:(outcome:Outcome)=>void;onReady:()=>void}) {
+  const state=useRef<MatchState>({phase:"ready",time:0,kickTime:0,shot:null,outcome:null,side:0,reaction:.05,keeperHeight:0,reach:1,ball:new Vector3(0,RADIUS,DISTANCE),previous:new Vector3(),impact:new Vector3(),velocity:new Vector3(),rebound:new Vector3(),gloves:[new Vector3(),new Vector3()],chest:new Vector3(),dispatched:false});
+  useEffect(()=>{onReady();},[onReady]);
   return <>
-    <color attach="background" args={["#17233a"]}/><fog attach="fog" args={["#24314a",65,145]}/>
-    <hemisphereLight args={["#dbe9ff","#435232",1.6]}/>
-    <directionalLight position={[-19,28,16]} color="#f8f2e4" intensity={3.25} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-left={-25} shadow-camera-right={25} shadow-camera-top={25} shadow-camera-bottom={-25} shadow-bias={-.00015} shadow-normalBias={.025}/>
-    <directionalLight position={[13,17,-15]} color="#d1e4ff" intensity={2.2}/>
-    <Arena/><Turf/><Goal state={state}/><Suspense fallback={<Athlete kind="striker" state={state} mode={mode}/>}><TexturedStriker state={state} mode={mode}/></Suspense><Athlete kind="keeper" state={state} mode={mode}/>
-    {mode==="free-kick"&&[0,1,2,3].map(i=><Athlete key={i} kind="wall" state={state} mode={mode} index={i}/>)}
+    <color attach="background" args={["#101a28"]}/>
+    <hemisphereLight args={["#c2dbff","#41502f",.95]}/>
+    <directionalLight position={[-12,18,12]} color="#fff4de" intensity={3.0} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={16} shadow-camera-bottom={-16} shadow-camera-near={.5} shadow-camera-far={55} shadow-bias={-.00012} shadow-normalBias={.018}/>
+    <directionalLight position={[12,17,-8]} color="#c0dbff" intensity={1.9}/>
+    <Arena/><Turf/><Goal state={state}/><Actors state={state}/>
     <BallMesh state={state}/><AimPlane target={target} onAim={onAim} disabled={shot!==null}/>
-    <MatchDirector state={state} shot={shot} mode={mode} onResult={onResult}/>
+    <MatchDirector state={state} shot={shot} onResult={onResult}/>
   </>;
 }

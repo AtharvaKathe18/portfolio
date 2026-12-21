@@ -16,7 +16,7 @@ export function LandingHero() {
         <p className="mt-3 max-w-xl text-sm leading-6 text-[#c3cbd9]">Explore my projects, open-source contributions, technical skills and achievements — or step onto the pitch and play your way through my career.</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/journey?view=portfolio" className="inline-flex items-center gap-3 border border-[#f7e3bc] bg-[#e1bd78] px-6 py-4 text-sm font-bold text-[#152139] hover:bg-[#f5d99f]">Explore portfolio <ArrowRight size={18}/></Link>
-          <Link href="/journey" className="inline-flex items-center gap-3 border border-[#e7c487]/60 bg-[#122039]/80 px-6 py-4 text-sm font-bold hover:bg-[#253650]"><Trophy size={18}/> Play career mode <ArrowRight size={17}/></Link>
+          <Link href="/journey" className="inline-flex items-center gap-3 border border-[#e7c487]/60 bg-[#122039]/80 px-6 py-4 text-sm font-bold hover:bg-[#253650]"><Trophy size={18}/> Play penalty challenge <ArrowRight size={17}/></Link>
         </div>
         <div className="mt-10 flex flex-wrap items-center gap-7 text-xs font-semibold text-[#e5dfd2]">
           <a href="/resume/Atharva_RESUME.pdf" target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-[#ebc987]"><Download size={16}/> Resume</a>

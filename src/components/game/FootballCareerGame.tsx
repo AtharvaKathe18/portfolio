@@ -138,7 +138,7 @@ function StadiumArchitecture() {
       <mesh position={[0, 18, 0]}><boxGeometry args={[6, 0.7, 1.2]} /><meshStandardMaterial color="#f3f6ff" emissive="#c7ddff" emissiveIntensity={5} /></mesh>
       <pointLight position={[0, 17, 0]} intensity={180} distance={48} color="#d7e8ff" />
     </group>))}
-    <mesh position={[0, 17, -2]}><torusGeometry args={[28, 0.55, 8, 80, Math.PI]} rotation={[0, 0, Math.PI]} /><meshStandardMaterial color="#3a454a" metalness={0.8} roughness={0.3} /></mesh>
+    <mesh position={[0, 17, -2]} rotation={[0, 0, Math.PI]}><torusGeometry args={[28, 0.55, 8, 80, Math.PI]} /><meshStandardMaterial color="#3a454a" metalness={0.8} roughness={0.3} /></mesh>
     <mesh position={[0, 12, -28]}><boxGeometry args={[55, 0.4, 2]} /><meshStandardMaterial color="#11191e" metalness={0.4} /></mesh>
     <mesh position={[0, 12.4, -27]}><boxGeometry args={[48, 0.16, 0.1]} /><meshStandardMaterial color="#d4a83d" emissive="#d4a83d" emissiveIntensity={1.2} /></mesh>
     <mesh position={[0, 14.2, -3]}><boxGeometry args={[58, 0.35, 54]} /><meshStandardMaterial color="#202a30" metalness={0.78} roughness={0.34} /></mesh>

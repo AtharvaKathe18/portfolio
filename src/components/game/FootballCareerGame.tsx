@@ -70,7 +70,7 @@ function GoalFrame() {
   return <group position={[0, 0, -19]}>
     <mesh position={[-3.8, 1.35, 0]}><cylinderGeometry args={[0.09, 0.09, 2.7, 12]} /><meshStandardMaterial color="#f5f5ee" metalness={0.65} roughness={0.24} /></mesh>
     <mesh position={[3.8, 1.35, 0]}><cylinderGeometry args={[0.09, 0.09, 2.7, 12]} /><meshStandardMaterial color="#f5f5ee" metalness={0.65} roughness={0.24} /></mesh>
-    <mesh position={[0, 2.7, 0]}><cylinderGeometry args={[0.09, 0.09, 7.7, 12]} rotation={[0, 0, Math.PI / 2]} /><meshStandardMaterial color="#f5f5ee" metalness={0.65} roughness={0.24} /></mesh>
+    <mesh position={[0, 2.7, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.09, 0.09, 7.7, 12]} /><meshStandardMaterial color="#f5f5ee" metalness={0.65} roughness={0.24} /></mesh>
     {Array.from({ length: 18 }, (_, i) => <mesh key={i} position={[-3.65 + i * 0.43, 1.3, -1.65]}><cylinderGeometry args={[0.012, 0.012, 2.6, 5]} /><meshBasicMaterial color="#dbe5df" transparent opacity={0.28} /></mesh>)}
     {Array.from({ length: 7 }, (_, i) => <mesh key={i} position={[0, 0.12 + i * 0.42, -1.65]}><boxGeometry args={[7.5, 0.012, 0.012]} /><meshBasicMaterial color="#dbe5df" transparent opacity={0.28} /></mesh>)}
     <mesh position={[0, 1.35, -1.7]}><boxGeometry args={[7.5, 2.65, 0.04]} /><meshBasicMaterial color="#dce9e3" wireframe transparent opacity={0.18} /></mesh>

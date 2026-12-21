@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, Suspense, type PointerEvent as ReactPointerEvent } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Sparkles, useGLTF } from "@react-three/drei";
-import { CanvasTexture, Color, InstancedMesh, MathUtils, Object3D, SRGBColorSpace, RepeatWrapping, Vector3 } from "three";
+import { CanvasTexture, Color, Group, InstancedMesh, MathUtils, Object3D, SRGBColorSpace, RepeatWrapping, Vector3 } from "three";
 import { motion, AnimatePresence } from "framer-motion";
 import { Crosshair, RotateCcw, Trophy, Target as GoalIcon } from "lucide-react";
 import about from "@/data/about.json";
@@ -86,7 +86,7 @@ function GoalkeeperModel() {
 }
 
 function Goalkeeper() {
-  const group = useRef<any>(null);
+  const group = useRef<Group | null>(null);
   useFrame((state) => {
     if (!group.current) return;
     group.current.position.x = Math.sin(state.clock.elapsedTime * 0.72) * 2.15;
@@ -163,7 +163,7 @@ function Football({ position, rotation = 0 }: { position: [number, number, numbe
 }
 
 function Ball({ shotToken, aim, onResolved }: { shotToken: number; aim: Aim; onResolved: (result: ShotResult) => void }) {
-  const ref = useRef<any>(null);
+  const ref = useRef<Group | null>(null);
   const velocity = useRef(new Vector3());
   const active = useRef(false);
   const resolved = useRef(false);
@@ -299,8 +299,8 @@ function UnlockCard({ unlock, onClose }: { unlock: Unlock; onClose: () => void }
       <button onClick={() => setExpanded(!expanded)} className="mt-5 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-left text-sm font-semibold hover:bg-white/10">{expanded ? "Hide details" : "View unlocked information"} <span className="float-right">⌄</span></button>
       {expanded && <div className="mt-3 max-h-52 overflow-auto rounded-xl bg-black/25 p-4 text-sm text-white/80">
         {unlock.id === "about" && <><p className="text-lg font-bold">{about.name}</p><p className="mt-1">{about.role}</p><p className="mt-3">{about.bio}</p></>}
-        {unlock.id === "projects" && Array.isArray(content) && content.map((item: any) => <div key={item.id} className="mb-3 border-b border-white/10 pb-3"><b>{item.title}</b><p className="mt-1 text-white/60">{item.description}</p></div>)}
-        {unlock.id === "skills" && Array.isArray(content) && <div className="flex flex-wrap gap-2">{content.map((item: any) => <span key={item.id} className="rounded-lg border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-xs">{item.name}</span>)}</div>}
+        {unlock.id === "projects" && Array.isArray(content) && projects.map((item: (typeof projects)[number]) => <div key={item.id} className="mb-3 border-b border-white/10 pb-3"><b>{item.title}</b><p className="mt-1 text-white/60">{item.description}</p></div>)}
+        {unlock.id === "skills" && Array.isArray(content) && <div className="flex flex-wrap gap-2">{skills.map((item: (typeof skills)[number]) => <span key={item.id} className="rounded-lg border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-xs">{item.name}</span>)}</div>}
         {unlock.id === "experience" && <pre className="whitespace-pre-wrap">{JSON.stringify(content, null, 2)}</pre>}
         {unlock.id === "contact" && <p>Connect with Atharva: <a className="text-emerald-300 underline" href={`mailto:${about.email}`}>{about.email}</a></p>}
       </div>}

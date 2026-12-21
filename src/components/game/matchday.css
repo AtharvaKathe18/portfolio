@@ -3,3 +3,21 @@
 body:has(.fc-shell) .atmosphere-vignette,body:has(.fc-shell) .atmosphere-grain,body:has(.fc-shell) .atmosphere-light-streak,body:has(.fc-shell) .atmosphere-particles{display:none}
 
 .fc-match-status{bottom:auto;top:20px;z-index:2}.fc-match-status>span{background:#111d36d9}.fc-match-status>span.goal{font-size:19px}@media(max-width:640px){.fc-match-status{top:103px}.fc-match-status>span.goal{font-size:15px}}
+
+/* Keep the pitch as the main visual, with only essential controls. */
+.fc-top-nav a{color:#c3c8d5;font-size:12px;white-space:nowrap;border-bottom:2px solid transparent;padding:9px 13px}
+.fc-top-nav a:hover{color:#f6ddb0;border-color:#e6c684}
+.fc-match-shade{background:linear-gradient(0deg,#051021ad,transparent 25%),linear-gradient(180deg,#07102355,transparent 18%)}
+.fc-match-side{background:#101a2dea;border:1px solid #ffffff24;padding:8px 12px;text-align:right}
+.fc-match-side p{font-size:11px;margin:0;letter-spacing:0}
+.fc-match-status{top:18px}
+.fc-match-controls{width:610px;gap:18px;padding:10px 16px;border-radius:8px;background:#111b2bea}
+.fc-aim-buttons button{width:34px;height:34px;border-radius:5px}
+.fc-progress{border-radius:5px}
+.fc-loading{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#101827;color:#e5d6b4}
+.fc-loading b{font-size:16px}
+.fc-spinner{height:32px;width:32px;border:2px solid #d9bd7a40;border-top-color:#e6c684;border-radius:50%;animation:fc-spin 1s linear infinite}
+@keyframes fc-spin{to{transform:rotate(360deg)}}
+.fc-no-webgl{z-index:4}
+@media(max-width:990px){.fc-top-nav a{padding:8px 7px}.fc-match-controls{bottom:40px}}
+@media(max-width:640px){.fc-top-nav a{font-size:11px;padding:7px 4px}.fc-match-status{top:85px}.fc-match-side{padding:5px 8px}.fc-match-side p{font-size:10px}.fc-match-controls{width:calc(100% - 14px);gap:7px;padding:8px;bottom:38px}.fc-aim-buttons button{width:25px;height:32px}.fc-controls-left{flex-basis:110px}.fc-progress{font-size:10px}.fc-shoot-button{min-height:44px}.fc-scorebar{width:151px}}

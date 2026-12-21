@@ -2,7 +2,8 @@ import type { NavigationItem } from "@/types";
 
 export const navigationItems: NavigationItem[] = [
   { label: "Home", href: "/" },
-  { label: "Portfolio", href: "/journey" },
+  { label: "Portfolio", href: "/journey?view=portfolio" },
+  { label: "Penalty challenge", href: "/journey?view=play" },
   { label: "Contact", href: "/contact" },
 ];
 

@@ -5,3 +5,9 @@
 - The AK/07 crest, match interface, goal net, simulated ball trajectory, field geometry and opponent animations are original implementations.
 
 This is an independent fan-inspired portfolio, not an officially licensed club or football video game. The in-game character name is Ronaldo; the portfolio belongs to Atharva Kathe.
+
+## Penalty visual and animation upgrade
+
+- `night-arena.webp` and `grass-diffuse.webp`: original generated stadium panorama and turf texture, respectively; not footage or screenshots from an existing football game.
+- `src/components/game/penalty-motion.json`: skeletal retarget of Carnegie Mellon University Graphics Lab Motion Capture Database, subject 10 trial 03 (soccer kick). Database: https://mocap.cs.cmu.edu/ . BVH conversion: https://github.com/una-dinosauria/cmu-mocap/blob/master/data/010/10_03.bvh . The data was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. Reproducible retargeting script: `scripts/bake-penalty-motion.mjs`.
+- `keeper-motion.json`: original full-body goalkeeper dive keyframes, baked by `scripts/bake-keeper-motion.mjs`. Keeper uses a recolored version of the existing local skinned character and new hand-attached glove meshes.

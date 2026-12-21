@@ -25,6 +25,9 @@ export function Navbar() {
   const pathname = usePathname();
   const navigation = useDisclosure();
 
+  // The match experience has its own accessible, full-screen navigation.
+  if (pathname === "/journey") return null;
+
   return (
     <header className="sticky top-0 z-50 border-b border-white/5 bg-background/80 backdrop-blur-md">
       <nav

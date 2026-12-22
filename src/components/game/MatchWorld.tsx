@@ -4,9 +4,10 @@ import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import {
   Bone, BufferGeometry, CanvasTexture, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial,
-  MathUtils, Quaternion, RepeatWrapping, SRGBColorSpace, Vector3,
+  MathUtils, Quaternion, SRGBColorSpace, Vector3, IcosahedronGeometry, Color,
 } from "three";
-import { useGLTF, useTexture } from "@react-three/drei";
+import { useGLTF } from "@react-three/drei";
+import { Pitch, Stadium, MatchLighting, MatchPost } from "./MatchArena";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import soccer from "./soccer-pack-motion.json";
 import goalkeeper from "./keeper-motion.json";
@@ -34,36 +35,6 @@ function texture(draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => 
   if (ctx) draw(ctx, w, h);
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
   return t;
-}
-
-function Turf() {
-  const source = useTexture("/matchday/grass-diffuse.webp");
-  const grass = useMemo(() => {
-    const t=source.clone(); t.colorSpace=SRGBColorSpace;
-    t.wrapS=t.wrapT=RepeatWrapping; t.repeat.set(68/1.65,6.3/1.65);t.anisotropy=12;
-    return t;
-  },[source]);
-  useEffect(() => () => grass.dispose(), [grass]);
-  const lines: [number, number, number, number][] = [
-    [0, 0, 68, .09], [-34, 50, .09, 100], [34, 50, .09, 100],
-    [0, 16.5, 40.32, .09], [-20.16, 8.25, .09, 16.5], [20.16, 8.25, .09, 16.5],
-    [0, 5.5, 18.32, .09], [-9.16, 2.75, .09, 5.5], [9.16, 2.75, .09, 5.5],
-  ];
-  return <group>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -.035, 49]} receiveShadow>
-      <planeGeometry args={[78, 114]} /><meshStandardMaterial color="#244c28" roughness={1} />
-    </mesh>
-    {Array.from({ length: 17 }, (_, i) => <mesh key={i} position={[0, 0, -2 + i * 6.3]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <planeGeometry args={[68, 6.3]} /><meshStandardMaterial map={grass} color={i % 2 ? "#a7b6a2" : "#c6d0b9"} roughness={.96} bumpMap={grass} bumpScale={.018}/>
-    </mesh>)}
-    {lines.map(([x,z,w,l], i) => <mesh key={i} position={[x,.016,z]} rotation={[-Math.PI/2,0,0]}>
-      <planeGeometry args={[w,l]}/><meshStandardMaterial color="#e9eee2" roughness={.9}/>
-    </mesh>)}
-    <mesh position={[0,.02,11]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[.10,24]}/><meshBasicMaterial color="#f8faf0"/></mesh>
-    <mesh position={[0,.02,11]} rotation={[-Math.PI/2,0,0]}>
-      <ringGeometry args={[9.10,9.19,80,1,Math.PI/2-.925,1.85]}/><meshBasicMaterial color="#eff1e8"/>
-    </mesh>
-  </group>;
 }
 
 function Goal({ state }: { state: MutableRefObject<MatchState> }) {
@@ -109,7 +80,7 @@ function Goal({ state }: { state: MutableRefObject<MatchState> }) {
   });
   return <group>
     <group>
-      <lineSegments geometry={geo}><lineBasicMaterial color="#eef5ef" transparent opacity={.55}/></lineSegments>
+      <lineSegments geometry={geo}><lineBasicMaterial color="#eef5ef" transparent opacity={.34}/></lineSegments>
     </group>
     {[-1,1].map(side=><group key={side}>
       <mesh position={[side*WIDTH/2,HEIGHT/2,0]} castShadow>
@@ -118,46 +89,12 @@ function Goal({ state }: { state: MutableRefObject<MatchState> }) {
       <mesh position={[side*WIDTH/2,HEIGHT/2,-2]} rotation={[-.27,0,0]}>
         <cylinderGeometry args={[.027,.027,2.45,10]}/><meshStandardMaterial color="#a7b6bf" metalness={.4}/>
       </mesh>
+      <mesh position={[side*WIDTH/2,.035,-1.05]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.026,.026,2.1,12]}/><meshStandardMaterial color="#d3d8d5" metalness={.28} roughness={.51}/></mesh>
     </group>)}
+    <mesh position={[0,.035,-2.1]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.025,.025,WIDTH,16]}/><meshStandardMaterial color="#d3d8d5" roughness={.5}/></mesh>
     <mesh position={[0,HEIGHT,0]} rotation={[0,0,Math.PI/2]} castShadow>
       <cylinderGeometry args={[.055,.055,WIDTH+.11,24]}/><meshStandardMaterial color="#fffdf4" roughness={.28} metalness={.12}/>
     </mesh>
-  </group>;
-}
-
-function Board({ text, position, width=12 }: { text: string; position: [number,number,number]; width?:number }) {
-  const map=useMemo(()=>texture((ctx,w,h)=>{
-    ctx.fillStyle="#101a38";ctx.fillRect(0,0,w,h);
-    const gradient=ctx.createLinearGradient(0,0,w,h);gradient.addColorStop(0,"#1c2a55");gradient.addColorStop(.5,"#080f21");gradient.addColorStop(1,"#293963");ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h);
-    ctx.fillStyle="#bca46a";ctx.fillRect(0,0,w,5);ctx.fillRect(0,h-5,w,5);
-    ctx.fillStyle="#d3d7de";ctx.font="bold 40px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(text,w/2,h/2,w-50);
-    for(let y=0;y<h;y+=3){ctx.fillStyle="rgba(0,0,0,.10)";ctx.fillRect(0,y,w,1);}
-  },1024,128),[text]);
-  useEffect(()=>()=>map.dispose(),[map]);
-  return <mesh position={position}><planeGeometry args={[width,1.05]}/><meshStandardMaterial map={map} emissiveMap={map} emissive="#ffffff" emissiveIntensity={.34} roughness={.8}/></mesh>;
-}
-
-function CrowdBackdrop() {
-  const map=useTexture("/matchday/night-arena.webp");
-  map.colorSpace=SRGBColorSpace;map.anisotropy=8;
-  return <group>
-    <mesh position={[0,10.8,-17.5]}>
-      <planeGeometry args={[80,21.6]}/><meshBasicMaterial map={map} toneMapped={false}/>
-    </mesh>
-    {[-1,1].map(side=><mesh key={side} position={[side*38,10.8,24]} rotation={[0,-side*Math.PI/2,0]}>
-      <planeGeometry args={[86,21.6]}/><meshBasicMaterial map={map} toneMapped={false}/>
-    </mesh>)}
-  </group>;
-}
-
-function Arena() {
-  return <group>
-    <mesh position={[0,-.65,32]}><boxGeometry args={[114,1,132]}/><meshStandardMaterial color="#313941" roughness={.93}/></mesh>
-    <mesh position={[0,16,-28]}><boxGeometry args={[88,32,2]}/><meshStandardMaterial color="#202d43" roughness={.9}/></mesh>
-    <CrowdBackdrop/>
-    {[-30,-18,-6,6,18,30].map((x,i)=><Board key={x} position={[x,.64,-7.2]} text={i%2 ? "KATHE  ·  ENGINEERING" : "ROAD TO THE TOP  /  NO. 7"}/>)}
-    {[-1,1].map(side=><mesh key={side} position={[side*35.8,.6,29]}><boxGeometry args={[.24,1.2,85]}/><meshStandardMaterial color="#192b4b" roughness={.6}/></mesh>)}
-    <mesh position={[0,.52,-7.65]}><boxGeometry args={[74,1.04,.55]}/><meshStandardMaterial color="#273f59" roughness={.7}/></mesh>
   </group>;
 }
 
@@ -252,18 +189,51 @@ function Actors({state}:{state:MutableRefObject<MatchState>}) {
 
 function BallMesh({ state }: { state: MutableRefObject<MatchState> }) {
   const ref=useRef<Group>(null);
-  const map=useMemo(()=>texture((ctx,w,h)=>{
-    ctx.fillStyle="#f6f4e6";ctx.fillRect(0,0,w,h);
-    for(let row=0;row<4;row++)for(let col=0;col<8;col++){
-      const x=(col+(row%2)*.5)*w/8, y=(row+.5)*h/4, r=36;
-      ctx.beginPath();
-      for(let j=0;j<6;j++){const a=Math.PI/3*j;const vx=x+Math.cos(a)*r,vy=y+Math.sin(a)*r;if(j===0)ctx.moveTo(vx,vy);else ctx.lineTo(vx,vy);}ctx.closePath();ctx.strokeStyle="#c4c6b9";ctx.lineWidth=2;ctx.stroke();
-      if((row+col)%3===0){ctx.fillStyle="#14263e";ctx.fill();ctx.strokeStyle="#c7a35d";ctx.lineWidth=3;ctx.stroke();}
+  // Genuine 32-panel football geometry. Truncate the icosahedron into
+  // twelve pentagons and twenty hexagons, then project each inset panel
+  // onto the sphere with recessed physical seams.
+  const panels=useMemo(()=>{
+    const ico=new IcosahedronGeometry(1,0),raw=ico.attributes.position,vertices:Vector3[]=[],faces:number[][]=[];
+    const lookup=new Map<string,number>();
+    for(let i=0;i<raw.count;i+=3){
+      const face:number[]=[];
+      for(let j=0;j<3;j++){
+        const p=new Vector3().fromBufferAttribute(raw,i+j),key=p.toArray().map(n=>n.toFixed(5)).join("/");
+        if(!lookup.has(key)){lookup.set(key,vertices.length);vertices.push(p);}
+        face.push(lookup.get(key)!);
+      }faces.push(face);
+    }ico.dispose();
+    const neighbours=vertices.map(()=>new Set<number>());
+    faces.forEach(([a,b,c])=>{neighbours[a].add(b).add(c);neighbours[b].add(a).add(c);neighbours[c].add(a).add(b)});
+    const edge=(a:number,b:number)=>vertices[a].clone().lerp(vertices[b],1/3);
+    const polygons:{p:Vector3[];color:Color}[]=[];
+    faces.forEach(([a,b,c],i)=>polygons.push({p:[edge(a,b),edge(b,a),edge(b,c),edge(c,b),edge(c,a),edge(a,c)],color:new Color(i%5===0?"#ceac62":"#eeeae3")}));
+    vertices.forEach((v,i)=>{
+      const n=v.clone().normalize(),u=new Vector3(0,1,0).cross(n).normalize();if(u.lengthSq()<.01)u.set(1,0,0);
+      const w=n.clone().cross(u);const p=[...neighbours[i]].map(j=>edge(i,j));
+      p.sort((a,b)=>Math.atan2(a.dot(w),a.dot(u))-Math.atan2(b.dot(w),b.dot(u)));
+      polygons.push({p,color:new Color("#162d49")});
+    });
+    const points:number[]=[],normals:number[]=[],colors:number[]=[];
+    for(const poly of polygons){
+      const centre=poly.p.reduce((a,b)=>a.add(b),new Vector3()).multiplyScalar(1/poly.p.length);
+      const emit=(a:Vector3,b:Vector3,c:Vector3)=>{
+        const normal=a.clone().normalize();if(b.clone().sub(a).cross(c.clone().sub(a)).dot(normal)<0)[b,c]=[c,b];
+        for(const x of [a,b,c]){const n=x.clone().normalize();points.push(...n.clone().multiplyScalar(RADIUS).toArray());normals.push(...n.toArray());colors.push(poly.color.r,poly.color.g,poly.color.b);}
+      };
+      for(let k=0;k<poly.p.length;k++){
+        const a=centre,b=poly.p[k].clone().lerp(centre,.018),c=poly.p[(k+1)%poly.p.length].clone().lerp(centre,.018);
+        const p=(i:number,j:number)=>a.clone().multiplyScalar(1-(i+j)/5).addScaledVector(b,i/5).addScaledVector(c,j/5);
+        for(let i=0;i<5;i++)for(let j=0;j<5-i;j++){
+          emit(p(i,j),p(i+1,j),p(i,j+1));if(i+j<4)emit(p(i+1,j),p(i+1,j+1),p(i,j+1));
+        }
+      }
     }
-  },512,256),[]);
-  useEffect(()=>()=>map.dispose(),[map]);
+    const g=new BufferGeometry();g.setAttribute("position",new Float32BufferAttribute(points,3));g.setAttribute("normal",new Float32BufferAttribute(normals,3));g.setAttribute("color",new Float32BufferAttribute(colors,3));return g;
+  },[]);
+  useEffect(()=>()=>panels.dispose(),[panels]);
   useFrame((_,dt)=>{if(!ref.current)return;ref.current.position.copy(state.current.ball);if(state.current.phase==="flight"||state.current.phase==="result"){ref.current.rotation.x-=dt*20;ref.current.rotation.y+=dt*9;}});
-  return <group ref={ref}><mesh castShadow><sphereGeometry args={[RADIUS,36,24]}/><meshStandardMaterial map={map} roughness={.36}/></mesh></group>;
+  return <group ref={ref}><mesh castShadow><sphereGeometry args={[RADIUS*.985,36,24]}/><meshStandardMaterial color="#293441" roughness={.7}/></mesh><mesh geometry={panels} castShadow><meshStandardMaterial vertexColors roughness={.43} metalness={.015}/></mesh></group>;
 }
 
 function MatchDirector({state,shot,onResult}:{state:MutableRefObject<MatchState>;shot:Shot|null;onResult:(o:Outcome)=>void}){
@@ -313,12 +283,12 @@ function MatchDirector({state,shot,onResult}:{state:MutableRefObject<MatchState>
     // Behind-the-player view transitions into a closer goalmouth camera after contact.
     const action=reduced.current?0:s.phase==="flight"?clamp(s.time/.66,0,.82):s.phase==="result"?1:0;
     const run=s.phase==="runup"?clamp(s.kickTime/kick.contact,0,1):0;
-    cam.set(MathUtils.lerp(portrait?.5:1.7,portrait?.25:.9,action),MathUtils.lerp(2.55,2.05,action),MathUtils.lerp(17.6-run*.5,8.8,action)+distance);
-    look.set(MathUtils.lerp(0,clamp(s.ball.x,-2.5,2.5)*.35,action),MathUtils.lerp(.98,1.20,action),MathUtils.lerp(5.1,0,action));
+    cam.set(MathUtils.lerp(portrait?.5:1.9,portrait?.25:.9,action),MathUtils.lerp(2.05,1.85,action),MathUtils.lerp(17.25-run*.42,8.8,action)+distance);
+    look.set(MathUtils.lerp(0,clamp(s.ball.x,-2.5,2.5)*.35,action),MathUtils.lerp(1.14,1.25,action),MathUtils.lerp(5.5,0,action));
     if(!reduced.current&&s.outcome==="GOAL"&&s.phase==="result"&&s.kickTime>kick.duration){
       const celebration=clamp((s.kickTime-kick.duration)/.65,0,1);
       const frame=kick.frames[kick.frames.length-1];
-      cam.lerp(new Vector3(2.5,2.2,DISTANCE-frame.p[2]+(portrait?7.7:4.7)),celebration);
+      cam.lerp(new Vector3(2.3,1.65,DISTANCE-frame.p[2]+(portrait?7.7:3.9)),celebration);
       look.lerp(new Vector3(-frame.p[0],1.15,DISTANCE-frame.p[2]+.5),celebration);
     }
     camera.position.lerp(cam,reduced.current?1:1-Math.exp(-dt*8));
@@ -369,16 +339,12 @@ function AimPlane({ target,onAim,disabled }: {target:Target; onAim:(t:Target)=>v
   </>;
 }
 
-export function MatchWorld({shot,target,onAim,onResult,onReady}:{shot:Shot|null;target:Target;onAim:(t:Target)=>void;onResult:(outcome:Outcome)=>void;onReady:()=>void}) {
+export function MatchWorld({shot,target,onAim,onResult,onReady,high=true}:{shot:Shot|null;target:Target;onAim:(t:Target)=>void;onResult:(outcome:Outcome)=>void;onReady:()=>void;high?:boolean}) {
   const state=useRef<MatchState>({phase:"ready",time:0,kickTime:0,kickIndex:0,shot:null,outcome:null,side:0,saveType:"right",reaction:.05,keeperHeight:0,reach:1,ball:new Vector3(0,RADIUS,DISTANCE),previous:new Vector3(),impact:new Vector3(),velocity:new Vector3(),rebound:new Vector3(),gloves:[new Vector3(),new Vector3()],chest:new Vector3(),dispatched:false});
   useEffect(()=>{onReady();},[onReady]);
   return <>
-    <color attach="background" args={["#101a28"]}/>
-    <hemisphereLight args={["#c2dbff","#41502f",.95]}/>
-    <directionalLight position={[-12,18,12]} color="#fff4de" intensity={3.0} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={16} shadow-camera-bottom={-16} shadow-camera-near={.5} shadow-camera-far={55} shadow-bias={-.00012} shadow-normalBias={.018}/>
-    <directionalLight position={[12,17,-8]} color="#c0dbff" intensity={1.9}/>
-    <Arena/><Turf/><Goal state={state}/><Actors state={state}/>
+    <MatchLighting high={high}/><Stadium/><Pitch high={high}/><Goal state={state}/><Actors state={state}/>
     <BallMesh state={state}/><AimPlane target={target} onAim={onAim} disabled={shot!==null}/>
-    <MatchDirector state={state} shot={shot} onResult={onResult}/>
+    <MatchDirector state={state} shot={shot} onResult={onResult}/><MatchPost high={high}/>
   </>;
 }

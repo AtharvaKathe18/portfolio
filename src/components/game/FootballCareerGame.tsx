@@ -2,7 +2,7 @@
 
 import { Component, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Canvas } from "@react-three/fiber";
-import { ArrowRight, Award, BriefcaseBusiness, CircleHelp, Crosshair, Download, ExternalLink, Goal, RotateCcw, Shield, Trophy, UserRound, Zap } from "lucide-react";
+import { ArrowRight, Award, BriefcaseBusiness, CircleHelp, Crosshair, Download, ExternalLink, Goal, Maximize, Minimize, RotateCcw, Shield, Trophy, UserRound, Zap } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { MatchWorld, type Target, type Shot, type Outcome } from "./MatchWorld";
@@ -139,6 +139,16 @@ export function FootballCareerGame() {
   const [savedLoaded,setSavedLoaded]=useState(false);
   const [ready,setReady]=useState(false);
   const [loaded,setLoaded]=useState(false);
+  const [high,setHigh]=useState(true);
+  const [fullscreen,setFullscreen]=useState(false);
+  const shell=useRef<HTMLElement>(null);
+  useEffect(()=>{
+    try{const saved=localStorage.getItem("ak-matchday-quality");setHigh(saved?saved==="ultra":!window.matchMedia("(max-width: 760px)").matches);}catch{/* Optional preference */}
+    const change=()=>setFullscreen(Boolean(document.fullscreenElement));document.addEventListener("fullscreenchange",change);
+    return()=>document.removeEventListener("fullscreenchange",change);
+  },[]);
+  const toggleQuality=()=>setHigh(v=>{try{localStorage.setItem("ak-matchday-quality",v?"balanced":"ultra");}catch{/* Optional preference */}return !v;});
+  const toggleFullscreen=()=>{if(document.fullscreenElement){void document.exitFullscreen().catch(()=>{});}else{void shell.current?.requestFullscreen?.().catch(()=>{});}};
   const serial=useRef(0);
   const resolved=useRef<number|null>(null);
   const pendingShot=useRef(false);
@@ -201,7 +211,7 @@ export function FootballCareerGame() {
     window.addEventListener("keydown",handle);return()=>window.removeEventListener("keydown",handle);
   },[stage,showHelp,shot,result,shoot,nextKick]);
   const fallback=<div className="fc-no-webgl"><h2>3D graphics are unavailable on this device.</h2><p>You can still browse the full portfolio.</p><button className="fc-button fc-button-gold" onClick={()=>openPortfolio()}>Read portfolio <ArrowRight size={18}/></button></div>;
-  return <section className={`fc-shell ${stage==="match"?"fc-match-shell":"fc-portfolio-shell"}`} aria-label="Atharva Kathe interactive football portfolio">
+  return <section ref={shell} className={`fc-shell ${stage==="match"?"fc-match-shell":"fc-portfolio-shell"}`} aria-label="Atharva Kathe interactive football portfolio">
     <header className="fc-top">
       <Link href="/" className="fc-brand" aria-label="Atharva Kathe home"><ClubMark small/><div><b>ATHARVA KATHE</b><span>FOOTBALL PORTFOLIO</span></div></Link>
       <nav className="fc-top-nav" aria-label="Main navigation">
@@ -215,7 +225,7 @@ export function FootballCareerGame() {
     {stage==="portfolio"&&<Portfolio section={section} onSection={openPortfolio} progress={reward}/>}
     {stage==="match"&&<div className="fc-match">
       <div className="fc-world">
-        {ready&&<GraphicsBoundary fallback={fallback}><Canvas shadows dpr={[1,1.8]} camera={{position:[1.7,2.55,17.6],fov:47,near:.05,far:150}} gl={{antialias:true,powerPreference:"high-performance"}} fallback={fallback}><Suspense fallback={null}><MatchWorld shot={shot} target={aim} onAim={setAim} onResult={onResult} onReady={onReady}/></Suspense></Canvas></GraphicsBoundary>}
+        {ready&&<GraphicsBoundary fallback={fallback}><Canvas shadows dpr={high?[1,1.65]:[1,1.25]} camera={{position:[1.9,2.05,17.25],fov:46,near:.05,far:180}} gl={{antialias:false,powerPreference:"high-performance"}} fallback={fallback}><Suspense fallback={null}><MatchWorld high={high} shot={shot} target={aim} onAim={setAim} onResult={onResult} onReady={onReady}/></Suspense></Canvas></GraphicsBoundary>}
       </div>
       {!loaded&&<div className="fc-loading" role="status"><span className="fc-spinner"/><b>Preparing the stadium</b><button className="fc-link" onClick={()=>openPortfolio()}>Browse portfolio instead <ArrowRight size={15}/></button></div>}
       <div className="fc-match-shade" aria-hidden/>
@@ -223,7 +233,7 @@ export function FootballCareerGame() {
         <div className="fc-score"><div className="fc-score-title"><ClubMark small/><div><strong>RONALDO <span>7</span></strong><small>PENALTY CHALLENGE</small></div></div><b className="fc-score-number">{score}<span>/5</span></b></div>
         <div className="fc-attempts" aria-label={`${attempts.length} of 5 attempts completed`}>{Array.from({length:5},(_,i)=><i key={i} className={attempts[i]==="GOAL"?"scored":attempts[i]?"missed":i===attempts.length?"current":""}>{attempts[i]==="GOAL"?"✓":attempts[i]?"×":i+1}</i>)}</div>
       </div>
-      <div className="fc-match-side"><p>Personal best {best}/5</p><button className="fc-help" onClick={()=>setShowHelp(v=>!v)}><CircleHelp size={17}/> How to play</button></div>
+      <div className="fc-match-side"><p>Personal best {best}/5</p><button className="fc-help" onClick={()=>setShowHelp(v=>!v)}><CircleHelp size={17}/> How to play</button><div className="fc-render-controls"><button title="Graphics quality" aria-label="Toggle graphics quality" onClick={toggleQuality} disabled={busy}>{high?"Ultra":"Balanced"}</button><button title={fullscreen?"Exit fullscreen":"Enter fullscreen"} aria-label={fullscreen?"Exit fullscreen":"Enter fullscreen"} onClick={toggleFullscreen}>{fullscreen?<Minimize size={15}/>:<Maximize size={15}/>}</button></div></div>
       <div className="fc-match-status" aria-live="polite">
         {busy?<span>SHOT IN PLAY</span>:result?<span className={result==="GOAL"?"goal":""}>{result==="GOAL"?"GOAL!":result==="POST"?"OFF THE POST":result==="SAVED"?"SAVED":"OFF TARGET"}</span>:loaded?<span><Crosshair size={15}/> TAP THE NET TO AIM</span>:null}
 

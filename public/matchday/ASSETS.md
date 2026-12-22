@@ -16,3 +16,14 @@ This is an independent fan-inspired portfolio, not an officially licensed club o
 
 - Anderson Rohr, [Free mocap pack 05: Soccer](https://andersonrohr.gumroad.com/l/mocap_pack5): supplied by the portfolio owner. The creator permits free personal and commercial projects and prohibits redistribution as a standalone pack. The original ZIP, FBX files and source joint samples are not included. Only game-specific retargeted motion clips in `src/components/game/soccer-pack-motion.json` are included: two penalty strikes, a side-jump save (mirrored), low saves (mirrored), a center block and a goal celebration. The original authored full-stretch dive remains for extreme corners. Scripts `sample-soccer-fbx.py` and `bake-soccer-pack.mjs` reproduce the conversion using Blender and Three.js.
 - Certificate PDFs and their first-page preview images are supplied/authorized by the portfolio owner for display and download on the portfolio.
+
+## Replacement anatomical athlete
+
+- `athlete.glb`: new game-specific athlete generated in Blender 4.3 using the [MakeHuman CC0 base mesh, morphs and anatomical weights](https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md) and the [MakeHuman CC0 system asset pack](https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip). Includes adapted short04 hair, young male skin, brown eyes, eyebrows, casualsuit06 jersey, fitted athletic shorts and shoes06. The outfit and glove meshes were adapted for this portfolio. The model is a generic original athlete, not a scan or likeness of Cristiano Ronaldo.
+- `scripts/build-athletic-footballer.py` rebuilds the asset with symmetric limb lengths, fitted skin weights and optimized textures. The penalty and keeper animations have been re-baked for the new skeleton; the previous mesh is no longer used for gameplay.
+
+## Desktop match renderer
+
+- `turf-color.webp`, `turf-normal.webp`, `turf-roughness.webp`: optimized texture maps from [ambientCG Grass 005](https://ambientcg.com/view?id=Grass005), CC0. The field markings and mowing variation are generated in the material, with actual instanced grass blades in the playable foreground.
+- Original rounded-rectangle stadium tier, concourse, rail, roof truss and floodlight geometry generated in `MatchArena.tsx`. The previously generated crowd photograph is mapped to raked seating surfaces rather than a single flat wall. The ball uses original modeled spherical pentagon/hexagon panels.
+- Native-resolution HDR render pass, bloom, antialiasing, environmental lighting and dynamic shadow maps are powered by Three.js. Desktop defaults to Ultra; Balanced reduces rendering work while retaining the same match.

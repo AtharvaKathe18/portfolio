@@ -31,3 +31,11 @@ body:has(.fc-shell) .atmosphere-vignette,body:has(.fc-shell) .atmosphere-grain,b
 @media(max-width:850px){.fc-unlock{width:270px;right:12px;top:125px;padding:13px}}
 @media(max-width:640px){.fc-cabinet-heading{padding:18px;gap:10px}.fc-cabinet-count{min-width:65px}.fc-cabinet-count span{font-size:9px}.fc-cabinet-count b{font-size:25px}.fc-unlock{top:auto;right:10px;left:10px;width:auto;bottom:113px;padding:12px;max-height:48%;overflow:auto}.fc-unlock-icon{width:42px;height:42px;margin:6px 8px 4px 0;float:left}.fc-unlock-icon svg{width:24px;height:24px}.fc-unlock h2{font-size:17px;margin:8px 0 4px}.fc-unlock p{font-size:11px}.fc-unlock-tags{margin-top:6px}.fc-unlock-actions{margin-top:6px;clear:both}.fc-unlock-preview{width:114px;margin:6px 9px 4px 0;float:left;aspect-ratio:1.6}.fc-unlock .fc-button{min-height:31px}}
 @media(prefers-reduced-motion:reduce){.fc-unlock{animation:none}}
+
+/* Desktop game renderer settings. Keep the playfield unobstructed. */
+.fc-render-controls{display:flex;justify-content:flex-end;gap:4px;margin-top:7px;}
+.fc-render-controls button{display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:4px 8px;border:1px solid #d8ccaa44;background:#202d46;color:#e8e2d1;font-size:10px;font-weight:700;letter-spacing:.25px;border-radius:3px;}
+.fc-render-controls button:hover{background:#41506c;}
+.fc-shell:fullscreen{height:100vh;width:100vw;min-height:0;}
+.fc-match-shade{background:linear-gradient(0deg,#07102388,transparent 17%),linear-gradient(180deg,#07102333,transparent 14%);}
+@media(max-width:640px){.fc-render-controls{margin-top:3px}.fc-render-controls button{padding:2px 5px;min-height:22px;font-size:9px}.fc-match-side .fc-help{margin-top:3px}}

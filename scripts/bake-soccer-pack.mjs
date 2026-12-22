@@ -5,13 +5,13 @@
 import { readFileSync,writeFileSync } from "node:fs";
 import { Bone,Group,Matrix4,Quaternion,Vector3 } from "three";
 const source=JSON.parse(readFileSync(process.argv[2],"utf8"));
-const rig=readFileSync("public/matchday/footballer.glb");
+const rig=readFileSync("public/matchday/athlete.glb");
 const json=JSON.parse(rig.subarray(20,20+rig.readUInt32LE(12)).toString());
 const names=["pelvis","spine","head","upperR","foreR","handR","upperL","foreL","handL","thighR","shinR","footR","thighL","shinL","footL"];
 const joints=new Map();
 const objects=json.nodes.map(n=>{const o=names.includes(n.name)?new Bone():new Group();o.name=n.name;if(n.translation)o.position.fromArray(n.translation);if(n.rotation)o.quaternion.fromArray(n.rotation);if(n.scale)o.scale.fromArray(n.scale);if(names.includes(n.name))joints.set(n.name,o);return o;});
 json.nodes.forEach((n,i)=>n.children?.forEach(c=>objects[i].add(objects[c])));
-const model=objects[16];model.updateMatrixWorld(true);
+const model=objects[json.scenes[json.scene??0].nodes[0]];model.updateMatrixWorld(true);
 const rest=Object.fromEntries(names.map(n=>[n,joints.get(n).getWorldQuaternion(new Quaternion())]));
 const Y=new Vector3(0,1,0);
 const setWorld=(name,q)=>{const b=joints.get(name);b.quaternion.copy(b.parent.getWorldQuaternion(new Quaternion()).invert().multiply(q));b.updateMatrixWorld(true);};

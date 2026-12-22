@@ -4,13 +4,13 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { Bone, Group, Quaternion, Vector3, Euler } from "three";
-const glb=readFileSync("public/matchday/footballer.glb");
+const glb=readFileSync("public/matchday/athlete.glb");
 const rig=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)));
 const names=["pelvis","spine","head","upperR","foreR","handR","upperL","foreL","handL","thighR","shinR","footR","thighL","shinL","footL"];
 const bones=new Map();
 const objects=rig.nodes.map(n=>{const o=names.includes(n.name)?new Bone():new Group();o.name=n.name;if(n.translation)o.position.fromArray(n.translation);if(n.rotation)o.quaternion.fromArray(n.rotation);if(names.includes(n.name))bones.set(n.name,o);return o;});
 rig.nodes.forEach((n,i)=>n.children?.forEach(c=>objects[i].add(objects[c])));
-const model=objects[16];model.updateMatrixWorld(true);
+const model=objects[rig.scenes[rig.scene??0].nodes[0]];model.updateMatrixWorld(true);
 const rest=Object.fromEntries(names.map(n=>[n,bones.get(n).getWorldQuaternion(new Quaternion())]));
 const Y=new Vector3(0,1,0);
 const v=(x,y,z)=>new Vector3(x,y,z);

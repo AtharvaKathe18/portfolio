@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import {
   Bone, BufferGeometry, CanvasTexture, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial,
-  MathUtils, Quaternion, RepeatWrapping, SphereGeometry, SRGBColorSpace, Vector3,
+  MathUtils, Quaternion, RepeatWrapping, SRGBColorSpace, Vector3,
 } from "three";
 import { useGLTF, useTexture } from "@react-three/drei";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
@@ -163,7 +163,7 @@ function Arena() {
 
 type Frame={p:number[];q:number[]};
 function Actors({state}:{state:MutableRefObject<MatchState>}) {
-  const {scene}=useGLTF("/matchday/footballer.glb");
+  const {scene}=useGLTF("/matchday/athlete.glb");
   const shirtMark=useMemo(()=>texture((ctx,w,h)=>{
     ctx.clearRect(0,0,w,h);ctx.fillStyle="#182d51";ctx.font="bold 31px Arial";ctx.textAlign="center";
     ctx.fillText("RONALDO",w/2,48,w-18);ctx.font="bold 164px Arial";ctx.fillText("7",w/2,207);
@@ -176,25 +176,33 @@ function Actors({state}:{state:MutableRefObject<MatchState>}) {
         if(object instanceof Bone)bones[object.name]=object;
         if(object instanceof Mesh){
           object.castShadow=true;object.receiveShadow=true;object.frustumCulled=false;
+          if(object.name.startsWith("KeeperGlove"))object.visible=keeper;
           if(object.material instanceof MeshStandardMaterial){
-            const mat=object.material.clone();mat.roughness=.82;mat.metalness=0;
-            mat.onBeforeCompile=shader=>{
-              if(!keeper){
+            const mat=object.material.clone();
+            const name=mat.name;
+            mat.metalness=0;
+            if(name==="Skin"){mat.roughness=.69;mat.color.set(keeper?"#be9b83":"#efcfb5");}
+            if(name==="Hair"||name==="Eyebrows"){mat.alphaTest=.35;mat.transparent=false;mat.depthWrite=true;}
+            if(name==="MatchShorts")mat.color.set(keeper?"#123b31":"#eaebe1");
+            if(name==="MatchSocks")mat.color.set(keeper?"#145944":"#e3e6e4");
+            if(name==="MatchShirt"){
+              mat.color.set(keeper?"#208667":"#f1f0e8");
+              mat.onBeforeCompile=shader=>{
                 shader.uniforms.shirtMark={value:shirtMark};
                 shader.vertexShader=shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 bindP; varying vec3 bindN;").replace("#include <begin_vertex>", "#include <begin_vertex>\nbindP=position; bindN=normal;");
                 shader.fragmentShader=shader.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D shirtMark; varying vec3 bindP; varying vec3 bindN;");
-              }
-              shader.fragmentShader=shader.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
-              float kitRed=smoothstep(0.19,0.36,diffuseColor.r-max(diffuseColor.g,diffuseColor.b))*(1.0-smoothstep(0.28,0.50,diffuseColor.g/max(0.001,diffuseColor.r)));
-              vec3 kit=vec3(${keeper?"0.055,0.42,0.34":"0.88,0.86,0.80"})*(0.55+0.45*clamp(diffuseColor.r,0.0,1.0));
-              diffuseColor.rgb=mix(diffuseColor.rgb,kit,kitRed);
-              ${keeper?"":`vec2 labelUV=vec2(-bindP.x/.34+.5,(bindP.y-1.15)/.35);
-              if(all(greaterThanEqual(labelUV,vec2(0.0)))&&all(lessThanEqual(labelUV,vec2(1.0)))){
-                float marking=texture2D(shirtMark,labelUV).a*smoothstep(.2,.65,-bindN.z)*kitRed;
-                diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.025,.055,.13),marking);
-              }`}`);
-            };
-            mat.customProgramCacheKey=()=>keeper?"keeper-kit-teal":"striker-kit-ivory";
+                shader.fragmentShader=shader.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
+                  float edge=smoothstep(.208,.222,abs(bindP.x))*smoothstep(1.18,1.34,bindP.y);
+                  float seam=(1.0-smoothstep(.006,.014,abs(abs(bindP.x)-.16)))*smoothstep(1.12,1.23,bindP.y);
+                  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(${keeper?".035,.13,.12":".12,.20,.34"}),edge*.65+seam*.45);
+                  ${keeper?"":`vec2 labelUV=vec2(-bindP.x/.30+.5,(bindP.y-1.16)/.39);
+                  if(all(greaterThanEqual(labelUV,vec2(0.0)))&&all(lessThanEqual(labelUV,vec2(1.0)))){
+                    float marking=texture2D(shirtMark,labelUV).a*smoothstep(.25,.65,-bindN.z);
+                    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.025,.055,.13),marking);
+                  }`}`);
+              };
+              mat.customProgramCacheKey=()=>keeper?"athlete-keeper-kit":"athlete-striker-kit";
+            }
             object.material=mat;
           }
         }
@@ -239,15 +247,6 @@ function Actors({state}:{state:MutableRefObject<MatchState>}) {
     s.gloves[1].set(0,.085,0).applyMatrix4(actors.keeper.bones.handR.matrixWorld);
     s.chest.set(0,.16,0).applyMatrix4(actors.keeper.bones.spine.matrixWorld);
   },-2);
-  useEffect(()=>{
-    // Padded keeper gloves are attached to both animated hands, not to an independently moving hitbox.
-    const gloves:Mesh[]=[];
-    for(const hand of ["handL","handR"]){
-      const palm=new Mesh(new SphereGeometry(1,20,16),new MeshStandardMaterial({color:"#e9e8d7",roughness:.73}));
-      palm.position.y=.067;palm.scale.set(.073,.12,.047);palm.castShadow=true;actors.keeper.bones[hand].add(palm);gloves.push(palm);
-    }
-    return ()=>{gloves.forEach(g=>{g.removeFromParent();g.geometry.dispose();(g.material as MeshStandardMaterial).dispose();});};
-  },[actors]);
   return <><group position={[0,0,DISTANCE]} rotation={[0,Math.PI,0]}><primitive object={actors.striker.model}/></group><group position={[0,0,.38]}><primitive object={actors.keeper.model}/></group></>;
 }
 

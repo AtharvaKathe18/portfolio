@@ -8,7 +8,7 @@ import {
 } from "three";
 import { useGLTF, useTexture } from "@react-three/drei";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
-import kick from "./penalty-motion.json";
+import soccer from "./soccer-pack-motion.json";
 import goalkeeper from "./keeper-motion.json";
 
 export type Target = { x: number; y: number };
@@ -16,8 +16,8 @@ export type Outcome = "GOAL" | "SAVED" | "WIDE" | "POST";
 export type Shot = { id: number; target: Target; power: number };
 type Phase = "ready" | "runup" | "flight" | "result";
 interface MatchState {
-  phase: Phase; time: number; kickTime: number; shot: Shot | null; outcome: Outcome | null;
-  side: -1 | 0 | 1; reaction: number; keeperHeight: number; reach: number;
+  phase: Phase; time: number; kickTime: number; kickIndex:number; shot: Shot | null; outcome: Outcome | null;
+  side: -1 | 0 | 1; saveType:keyof typeof soccer.saves | "stretch"; reaction: number; keeperHeight: number; reach: number;
   ball: Vector3; previous: Vector3; impact: Vector3; velocity: Vector3; rebound: Vector3;
   gloves: Vector3[]; chest: Vector3; dispatched: boolean;
 }
@@ -145,7 +145,7 @@ function CrowdBackdrop() {
       <planeGeometry args={[80,21.6]}/><meshBasicMaterial map={map} toneMapped={false}/>
     </mesh>
     {[-1,1].map(side=><mesh key={side} position={[side*38,10.8,24]} rotation={[0,-side*Math.PI/2,0]}>
-      <planeGeometry args={[72,21.6]}/><meshBasicMaterial map={map} toneMapped={false}/>
+      <planeGeometry args={[86,21.6]}/><meshBasicMaterial map={map} toneMapped={false}/>
     </mesh>)}
   </group>;
 }
@@ -204,22 +204,36 @@ function Actors({state}:{state:MutableRefObject<MatchState>}) {
     return {striker:make(false),keeper:make(true)};
   },[scene,shirtMark]);
   const scratch=useMemo(()=>({a:new Quaternion(),b:new Quaternion(),p:new Vector3()}),[]);
-  function sample(actor:typeof actors.striker,names:string[],frames:Frame[],time:number,fps:number,height=0,reach=1){
+  function sample(actor:typeof actors.striker,names:string[],frames:Frame[],time:number,fps:number,height=0,reach=1,offset?:number[]){
     const f=clamp(time*fps,0,frames.length-1),i=Math.floor(f),j=Math.min(i+1,frames.length-1),u=f-i;
     const a=frames[i],b=frames[j];const p=actor.bones.pelvis.position;
-    p.fromArray(a.p).lerp(scratch.p.fromArray(b.p),u);p.x*=reach;p.y+=height;
+    p.fromArray(a.p).lerp(scratch.p.fromArray(b.p),u);p.x*=reach;p.y+=height;if(offset){p.x+=offset[0];p.z+=offset[2];}
     names.forEach((name,index)=>{
       const joint=actor.bones[name];if(joint)joint.quaternion.copy(scratch.a.fromArray(a.q,index*4).normalize()).slerp(scratch.b.fromArray(b.q,index*4).normalize(),u);
     });
   }
   useFrame(()=>{
     const s=state.current;
-    sample(actors.striker,kick.names,kick.frames,s.phase==="ready"?0:s.kickTime,kick.fps);
+    const kick=soccer.kicks[s.kickIndex];
+    sample(actors.striker,soccer.names,kick.frames,s.phase==="ready"?0:s.kickTime,kick.fps);
+    // Blend the end of the recorded strike into a separate recorded celebration.
+    if(s.outcome==="GOAL"&&s.phase==="result"&&s.kickTime>kick.duration){
+      const t=s.kickTime-kick.duration,clip=soccer.celebration;
+      const previous=kick.frames[kick.frames.length-1],blend=clamp(t/.26,0,1);
+      sample(actors.striker,soccer.names,clip.frames,t,clip.fps,0,1,previous.p);
+      const p=actors.striker.bones.pelvis.position;
+      p.lerp(scratch.p.fromArray(previous.p),1-blend);
+      soccer.names.forEach((n,i)=>actors.striker.bones[n].quaternion.slerp(scratch.a.fromArray(previous.q,i*4).normalize(),1-blend));
+    }
     const t=s.phase==="ready"||s.phase==="runup"?0:Math.max(0,s.kickTime-kick.contact-s.reaction);
-    const frames=goalkeeper.motions[String(s.side) as keyof typeof goalkeeper.motions];
-    // Adjust apex for the keeper's reading of the shot, then return naturally to the turf.
-    const elevation=s.side===0?0:Math.sin(Math.PI*clamp(t/.74,0,1))*s.keeperHeight;
-    sample(actors.keeper,goalkeeper.names,frames,t,goalkeeper.fps,elevation,s.reach);
+    if(s.saveType==="stretch"){
+      const frames=goalkeeper.motions[String(s.side) as keyof typeof goalkeeper.motions];
+      const elevation=Math.sin(Math.PI*clamp(t/.74,0,1))*s.keeperHeight;
+      sample(actors.keeper,goalkeeper.names,frames,t,goalkeeper.fps,elevation,s.reach);
+    }else{
+      const save=soccer.saves[s.phase==="ready"?"right":s.saveType];
+      sample(actors.keeper,soccer.names,save.frames,t,save.fps,0,s.reach);
+    }
     actors.keeper.model.updateWorldMatrix(true,true);
     s.gloves[0].set(0,.085,0).applyMatrix4(actors.keeper.bones.handL.matrixWorld);
     s.gloves[1].set(0,.085,0).applyMatrix4(actors.keeper.bones.handR.matrixWorld);
@@ -261,14 +275,16 @@ function MatchDirector({state,shot,onResult}:{state:MutableRefObject<MatchState>
   useFrame((_,dt)=>{
     const s=state.current;dt=Math.min(dt,.12);if(!reduced.current&&(s.phase==="flight"||s.phase==="result"&&s.time<.55))dt*=.78;
     if(!shot){
-      if(s.phase!=="ready"){s.phase="ready";s.time=0;s.kickTime=0;s.shot=null;s.outcome=null;s.ball.set(0,RADIUS,DISTANCE);s.side=0;s.dispatched=false;}
+      if(s.phase!=="ready"){s.phase="ready";s.time=0;s.kickTime=0;s.shot=null;s.outcome=null;s.ball.set(0,RADIUS,DISTANCE);s.side=0;s.saveType="right";s.kickIndex=(s.kickIndex+1)%soccer.kicks.length;s.dispatched=false;}
     }else if(s.shot?.id!==shot.id){
-      s.shot=shot;s.phase="runup";s.time=0;s.kickTime=0;s.outcome=null;s.dispatched=false;s.ball.set(0,RADIUS,DISTANCE);
+      s.shot=shot;s.kickIndex=(shot.id-1)%soccer.kicks.length;s.phase="runup";s.time=0;s.kickTime=0;s.outcome=null;s.dispatched=false;s.ball.set(0,RADIUS,DISTANCE);
       // Keeper commits to a read, with a small late-reaction variation.
       const guess=seed(shot.id*13);
       const aimSide=shot.target.x < -.65 ? -1 : shot.target.x > .65 ? 1 : 0;
       s.side=guess<.66?aimSide:guess<.83?-1:1;
       s.reaction=.035+seed(shot.id*17)*.065;
+      // Recorded lateral jumps, low saves and central blocks; retain a full-stretch dive for extreme corners.
+      s.saveType=s.side===0?"centre":Math.abs(shot.target.x)>2.9?"stretch":shot.target.y<.85?(s.side<0?"lowLeft":"lowRight"):(s.side<0?"left":"right");
       s.keeperHeight=clamp((shot.target.y-1.1)*.35,-.26,.42);
       s.reach=.96+seed(shot.id*41)*.18;
       const err=Math.max(0,shot.power-86)*.026;
@@ -276,6 +292,7 @@ function MatchDirector({state,shot,onResult}:{state:MutableRefObject<MatchState>
       const flight=.48+(100-shot.power)*.0045;
       s.velocity.set(x/flight,(y-RADIUS)/flight+4.905*flight,-DISTANCE/flight);
     }
+    const kick=soccer.kicks[s.kickIndex];
     if(s.phase==="runup"){
       s.kickTime+=dt;
       if(s.kickTime>=kick.contact){s.phase="flight";s.time=s.kickTime-kick.contact;}
@@ -290,7 +307,7 @@ function MatchDirector({state,shot,onResult}:{state:MutableRefObject<MatchState>
       s.ball.copy(s.impact).addScaledVector(s.rebound,travel);
       s.ball.y=Math.max(RADIUS,s.impact.y+s.rebound.y*travel-4.905*t*t);
       if(s.outcome==="GOAL"){s.ball.z=Math.max(-1.25,s.ball.z);s.ball.x=clamp(s.ball.x,-3.55,3.55);}
-      if(t>1.05&&!s.dispatched){s.dispatched=true;onResult(s.outcome);}
+      if(t>.20&&!s.dispatched){s.dispatched=true;onResult(s.outcome);}
     }
     const portrait=size.width/size.height<.92;
     const distance=portrait?MathUtils.lerp(5.9,11.6,s.phase==="result"?1:s.phase==="flight"?clamp(s.time/.66,0,1):0):0;
@@ -299,6 +316,12 @@ function MatchDirector({state,shot,onResult}:{state:MutableRefObject<MatchState>
     const run=s.phase==="runup"?clamp(s.kickTime/kick.contact,0,1):0;
     cam.set(MathUtils.lerp(portrait?.5:1.7,portrait?.25:.9,action),MathUtils.lerp(2.55,2.05,action),MathUtils.lerp(17.6-run*.5,8.8,action)+distance);
     look.set(MathUtils.lerp(0,clamp(s.ball.x,-2.5,2.5)*.35,action),MathUtils.lerp(.98,1.20,action),MathUtils.lerp(5.1,0,action));
+    if(!reduced.current&&s.outcome==="GOAL"&&s.phase==="result"&&s.kickTime>kick.duration){
+      const celebration=clamp((s.kickTime-kick.duration)/.65,0,1);
+      const frame=kick.frames[kick.frames.length-1];
+      cam.lerp(new Vector3(2.5,2.2,DISTANCE-frame.p[2]+(portrait?7.7:4.7)),celebration);
+      look.lerp(new Vector3(-frame.p[0],1.15,DISTANCE-frame.p[2]+.5),celebration);
+    }
     camera.position.lerp(cam,reduced.current?1:1-Math.exp(-dt*8));
     camera.lookAt(look);
   },-3);
@@ -348,7 +371,7 @@ function AimPlane({ target,onAim,disabled }: {target:Target; onAim:(t:Target)=>v
 }
 
 export function MatchWorld({shot,target,onAim,onResult,onReady}:{shot:Shot|null;target:Target;onAim:(t:Target)=>void;onResult:(outcome:Outcome)=>void;onReady:()=>void}) {
-  const state=useRef<MatchState>({phase:"ready",time:0,kickTime:0,shot:null,outcome:null,side:0,reaction:.05,keeperHeight:0,reach:1,ball:new Vector3(0,RADIUS,DISTANCE),previous:new Vector3(),impact:new Vector3(),velocity:new Vector3(),rebound:new Vector3(),gloves:[new Vector3(),new Vector3()],chest:new Vector3(),dispatched:false});
+  const state=useRef<MatchState>({phase:"ready",time:0,kickTime:0,kickIndex:0,shot:null,outcome:null,side:0,saveType:"right",reaction:.05,keeperHeight:0,reach:1,ball:new Vector3(0,RADIUS,DISTANCE),previous:new Vector3(),impact:new Vector3(),velocity:new Vector3(),rebound:new Vector3(),gloves:[new Vector3(),new Vector3()],chest:new Vector3(),dispatched:false});
   useEffect(()=>{onReady();},[onReady]);
   return <>
     <color attach="background" args={["#101a28"]}/>

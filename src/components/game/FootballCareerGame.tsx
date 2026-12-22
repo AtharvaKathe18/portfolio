@@ -27,19 +27,65 @@ const sections: { id: Section; title: string; icon: typeof UserRound }[] = [
   { id: "awards", title: "Trophies & certificates", icon: Trophy },
   { id: "contact", title: "Contact", icon: Goal },
 ];
-const rewardOrder: Section[] = ["profile","skills","projects","experience","awards","contact"];
 const projectImages = [
   "/projects/Zylem/Screenshot%202026-08-11%20220840.png",
   "/projects/Open%20source%20Org%20finder/Screenshot%202026-08-11%20221011.png",
 ];
-const documents=[
-  "Introduction to Operating Systems Specialization.pdf",
-  "API In Node.js REST APIs.pdf",
-  "AWS Generative AI.pdf",
-  "Google Cybersecurity Professional Certificate.pdf",
-  "Full-stack Development with Django.pdf",
-  "Introduction to Computer Vision and Image Processing.pdf",
+const documents = [
+  {name:"Introduction to Operating Systems Specialization.pdf",certId:"cert-1",preview:"introduction-to-operating-systems-specialization"},
+  {name:"Programming with C++.pdf",certId:"cert-2",preview:"programming-with-c"},
+  {name:"API In Node.js REST APIs.pdf",certId:"cert-3",preview:"api-in-node-js-rest-apis"},
+  {name:"Linux and SQL.pdf",certId:"cert-4",preview:"linux-and-sql"},
+  {name:"Networks and Network Security.pdf",certId:"cert-5",preview:"networks-and-network-security"},
+  {name:"Agile Project Management.pdf",certId:"cert-6",preview:"agile-project-management"},
+  {name:"AWS Generative AI.pdf",preview:"aws-generative-ai"},
+  {name:"Google Cybersecurity Professional Certificate.pdf",preview:"google-cybersecurity-professional-certificate"},
+  {name:"Full-stack Development with Django.pdf",preview:"full-stack-development-with-django"},
+  {name:"Introduction to Computer Vision and Image Processing.pdf",preview:"introduction-to-computer-vision-and-image-processing"},
 ];
+type Reward = {section:Section;title:string;detail:string;tags?:string[];document?:typeof documents[number]};
+const rewards:Reward[] = [
+  {section:"profile",title:about.name,detail:about.role,tags:["8.51 / 10 CGPA","B.Tech CSE","Class of 2028"]},
+  {section:"skills",title:"Technical skills",detail:"Programming, backend systems and cloud infrastructure.",tags:skills.slice(0,8).map(s=>s.name)},
+  {section:"projects",title:projects[0].title,detail:projects[0].description,tags:projects[0].tech.slice(0,4)},
+  {section:"experience",title:experience[0].role,detail:experience[0].company,tags:["GitHub","Open source"]},
+  {section:"awards",title:achievements[0].title,detail:achievements[0].description},
+  {section:"contact",title:"Contact & resume",detail:about.email,tags:["Pune, India","Open to opportunities"]},
+  {section:"projects",title:projects[1].title,detail:projects[1].description,tags:projects[1].tech.slice(0,4)},
+  ...documents.map(d=>{const c=certificates.find(c=>c.id===d.certId);return {section:"awards" as const,title:c?.title??d.name.replace(".pdf",""),detail:c?`${c.issuer} · ${c.date}`:"Professional certification",document:d};}),
+  {section:"awards",title:achievements[1].title,detail:achievements[1].description},
+];
+const certificateUrl=(name:string)=>`/certifications/${encodeURIComponent(name)}`;
+function CertificateCabinet(){
+  return <>
+    <div className="fc-cabinet-heading"><div><p className="fc-kicker">ATHARVA KATHE</p><h1>Trophy cabinet.</h1><p>Hackathon achievements, open-source milestones and professional credentials.</p></div><div className="fc-cabinet-count"><Trophy size={29}/><b>{documents.length}</b><span>PDF certificates</span></div></div>
+    <div className="fc-awards">{achievements.map(a=><article key={a.id} className="fc-entry"><Trophy size={22} color="#d5b774"/><h2>{a.title}</h2><p>{a.description}</p></article>)}</div>
+    <h2 className="fc-cabinet-title">Certificate collection</h2>
+    <div className="fc-certificate-grid">{documents.map(d=>{
+      const c=certificates.find(c=>c.id===d.certId);
+      return <article className="fc-cert" key={d.name}>
+        <a href={certificateUrl(d.name)} className="fc-cert-frame" target="_blank" rel="noreferrer" aria-label={`View ${d.name}`}>
+          <Image src={`/certifications/previews/${d.preview}.webp`} alt={`Preview of ${d.name.replace(".pdf","")}`} fill sizes="(max-width: 640px) 90vw, (max-width: 1000px) 40vw, 28vw" style={{objectFit:"contain"}}/>
+        </a>
+        <div className="fc-cert-info">{c&&<p className="fc-kicker">{c.issuer} · {c.date}</p>}<h3>{c?.title??d.name.replace(".pdf","")}</h3>{c&&<p>{c.description}</p>}
+          <div className="fc-cert-actions"><a href={certificateUrl(d.name)} target="_blank" rel="noreferrer" className="fc-link">View PDF <ExternalLink size={13}/></a><a href={certificateUrl(d.name)} download={d.name} className="fc-button fc-button-gold"><Download size={15}/> Download PDF</a></div>
+        </div>
+      </article>;
+    })}</div>
+  </>;
+}
+function RewardReveal({item,index,onOpen,onContinue}:{item:Reward;index:number;onOpen:()=>void;onContinue:()=>void}){
+  const Icon=sections.find(s=>s.id===item.section)?.icon??Award;
+  return <aside className="fc-unlock" aria-label="New reward unlocked" role="status">
+    <div className="fc-unlock-top"><span><Award size={17}/> REWARD UNLOCKED</span><b>{index}/{rewards.length}</b></div>
+    {item.document?<div className="fc-unlock-preview"><Image src={`/certifications/previews/${item.document.preview}.webp`} alt={item.title} fill sizes="300px" style={{objectFit:"contain"}}/></div>:<div className="fc-unlock-icon"><Icon size={38} strokeWidth={1.4}/></div>}
+    <h2>{item.title}</h2><p>{item.detail}</p>
+    {item.tags&&<div className="fc-unlock-tags">{item.tags.map(t=><span key={t}>{t}</span>)}</div>}
+    {item.document&&<a className="fc-button fc-button-gold" href={certificateUrl(item.document.name)} download={item.document.name}><Download size={16}/> Download certificate</a>}
+    <div className="fc-unlock-actions"><button className="fc-link" onClick={onOpen}>View details <ArrowRight size={15}/></button><button className="fc-button fc-button-gold" onClick={onContinue}>Next kick <ArrowRight size={15}/></button></div>
+  </aside>;
+}
+
 
 export function ClubMark({small=false}:{small?:boolean}) {
   return <span className={`fc-crest ${small?"fc-crest-small":""}`} aria-label="Original Atharva football crest"><span>AK</span><b>07</b></span>;
@@ -49,7 +95,7 @@ function Portfolio({ section, onSection, progress }: {section:Section;onSection:
   return <div className="fc-dossier">
     <aside className="fc-dossier-nav">
       <div className="fc-dossier-id"><ClubMark/><div><strong>Atharva Kathe</strong><small>Engineering portfolio</small></div></div>
-      <nav aria-label="Portfolio sections">{sections.map(({id,title,icon:Icon})=><button key={id} className={id===section?"fc-tab active":"fc-tab"} onClick={()=>onSection(id)} aria-current={id===section?"page":undefined}><Icon size={17}/>{title}{rewardOrder.indexOf(id)<progress&&<Award size={15} className="fc-earned" aria-label="Match reward earned"/>}</button>)}</nav>
+      <nav aria-label="Portfolio sections">{sections.map(({id,title,icon:Icon})=><button key={id} className={id===section?"fc-tab active":"fc-tab"} onClick={()=>onSection(id)} aria-current={id===section?"page":undefined}><Icon size={17}/>{title}{rewards.slice(0,progress).some(r=>r.section===id)&&<Award size={15} className="fc-earned" aria-label="Match reward earned"/>}</button>)}</nav>
       <a className="fc-button fc-button-gold" href="/resume/Atharva_RESUME.pdf" target="_blank" rel="noreferrer"><Download size={16}/> CV / Resume</a>
     </aside>
     <div className="fc-dossier-body" key={section}>
@@ -67,7 +113,7 @@ function Portfolio({ section, onSection, progress }: {section:Section;onSection:
         <div className="fc-project-info"><h2>{p.title}</h2><p>{p.description}</p><p>{p.longDescription}</p><div className="fc-skill-list">{p.tech.map(t=><span key={t}>{t}</span>)}</div><a href={p.demo} target="_blank" rel="noreferrer" className="fc-link">Visit live project <ExternalLink size={15}/></a></div>
       </article>)}</div></>}
       {section==="experience"&&<><h1>Career & education.</h1>{experience.map(e=><article className="fc-entry" key={e.id}><p className="fc-kicker">{e.period}</p><h2>{e.role}</h2><p className="fc-lead">{e.company}</p><p>{e.description}</p><ul className="fc-bullets">{e.highlights.map(h=><li key={h}>{h}</li>)}</ul></article>)}<h2>Timeline</h2>{timeline.map(t=><article className="fc-entry" key={t.id}><p className="fc-kicker">{t.year}</p><h3>{t.title}</h3><p>{t.description}</p></article>)}</>}
-      {section==="awards"&&<><h1>Hall of achievements.</h1><div className="fc-awards">{achievements.map(a=><article key={a.id} className="fc-entry"><Trophy size={22} color="#d5b774"/><h2>{a.title}</h2><p>{a.description}</p></article>)}</div><h2>Certifications</h2>{certificates.map(c=><article key={c.id} className="fc-entry"><p className="fc-kicker">{c.issuer} · {c.date}</p><h3>{c.title}</h3><p>{c.description}</p></article>)}<h2>Certificate documents</h2><div className="fc-skill-list">{documents.map(d=><a className="fc-link" key={d} href={`/certifications/${encodeURIComponent(d)}`} target="_blank" rel="noreferrer">{d.replace(".pdf","")} <ExternalLink size={13}/></a>)}</div></>}
+      {section==="awards"&&<CertificateCabinet/>}
       {section==="contact"&&<><h1>Let&apos;s work<br/>together.</h1><p className="fc-copy">Open to software engineering, infrastructure and cloud opportunities, internships and open-source collaborations.</p><p className="fc-lead">{about.location}</p><div className="fc-contact-links"><a href={`mailto:${about.email}`} className="fc-button fc-button-gold">{about.email} <ArrowRight size={18}/></a>{siteConfig.socials.map(s=><a key={s.label} href={s.href} className="fc-button" target="_blank" rel="noreferrer">{s.label} <ExternalLink size={17}/></a>)}</div><Link className="fc-link" href="/contact">Contact page <ArrowRight size={15}/></Link></>}
     </div>
   </div>;
@@ -97,8 +143,8 @@ export function FootballCareerGame() {
   const resolved=useRef<number|null>(null);
   const pendingShot=useRef(false);
   const score=attempts.filter(a=>a==="GOAL").length;
-  const reward=Math.min(rewardOrder.length,careerGoals);
-  const lastReward=result==="GOAL"&&careerGoals<=rewardOrder.length?rewardOrder[Math.max(0,careerGoals-1)]:null;
+  const reward=Math.min(rewards.length,careerGoals);
+  const lastReward=result==="GOAL"&&careerGoals>0&&careerGoals<=rewards.length?rewards[careerGoals-1]:null;
   const busy=shot!==null&&result===null;
   const onReady=useCallback(()=>setLoaded(true),[]);
   useEffect(()=>{
@@ -162,7 +208,7 @@ export function FootballCareerGame() {
         <Link href="/">Home</Link>
         <button className={stage==="match"?"active":""} onClick={play}>Penalty challenge</button>
         <button className={stage==="portfolio"&&section!=="awards"?"active":""} onClick={()=>openPortfolio()}>Portfolio</button>
-        <button className={stage==="portfolio"&&section==="awards"?"active":""} onClick={()=>openPortfolio("awards")}>Achievements</button>
+        <button className={stage==="portfolio"&&section==="awards"?"active":""} onClick={()=>openPortfolio("awards")}>Trophy cabinet</button>
       </nav>
       <a className="fc-cv" href="/resume/Atharva_RESUME.pdf" target="_blank" rel="noreferrer"><Download size={16}/> <span>Resume</span></a>
     </header>
@@ -180,9 +226,11 @@ export function FootballCareerGame() {
       <div className="fc-match-side"><p>Personal best {best}/5</p><button className="fc-help" onClick={()=>setShowHelp(v=>!v)}><CircleHelp size={17}/> How to play</button></div>
       <div className="fc-match-status" aria-live="polite">
         {busy?<span>SHOT IN PLAY</span>:result?<span className={result==="GOAL"?"goal":""}>{result==="GOAL"?"GOAL!":result==="POST"?"OFF THE POST":result==="SAVED"?"SAVED":"OFF TARGET"}</span>:loaded?<span><Crosshair size={15}/> TAP THE NET TO AIM</span>:null}
-        {lastReward&&<button className="fc-reward" onClick={()=>openPortfolio(lastReward)}><Award size={17}/> Earned: {sections.find(s=>s.id===lastReward)?.title} <ArrowRight size={15}/></button>}
+
+        {result==="GOAL"&&careerGoals>rewards.length&&<p>Complete collection · All career rewards unlocked</p>}
         {result&&attempts.length===5&&<p>Round complete · {score} of 5 scored</p>}
       </div>
+      {lastReward&&<RewardReveal key={careerGoals} item={lastReward} index={careerGoals} onOpen={()=>openPortfolio(lastReward.section)} onContinue={nextKick}/>}
       <div className="fc-match-controls">
         <div className="fc-controls-left">
           <div className="fc-control-heading"><span><Crosshair size={16}/> AIM</span><small>Click net or use arrows</small></div>
@@ -196,8 +244,8 @@ export function FootballCareerGame() {
         <div className="fc-power-panel"><label htmlFor="shot-power">POWER <b>{power}%</b></label><input id="shot-power" type="range" min="20" max="100" value={power} disabled={!!shot||!loaded} onChange={e=>setPower(Number(e.target.value))}/><small>High power reduces accuracy</small></div>
         <div className="fc-shoot-panel"><button className="fc-button fc-shoot-button" disabled={busy||!loaded} onClick={result?nextKick:shoot}>{busy?"IN PLAY":result?attempts.length===5?<><RotateCcw size={19}/> Retry</>:<>Next kick <ArrowRight size={18}/></>:<><Goal size={21}/> SHOOT</>}</button><small>Space · {result?"Continue":"Shoot"}</small></div>
       </div>
-      <button onClick={()=>openPortfolio(lastReward??"profile")} className="fc-progress"><Trophy size={16}/> <span>{reward}/{rewardOrder.length} career cards · View portfolio</span><ArrowRight size={15}/></button>
-      {showHelp&&<div className="fc-help-backdrop"><div className="fc-help-dialog" role="dialog" aria-modal="true" aria-label="How to play"><h2>Penalty challenge</h2><ul><li>Click or tap inside the goal to aim, or use arrow keys.</li><li>Set power and press Shoot or Space. Very high power reduces accuracy.</li><li>Score as many goals as you can in five attempts.</li><li>Each goal earns a career card. The full portfolio is always available.</li></ul><button className="fc-button fc-button-gold" onClick={()=>setShowHelp(false)}>Continue <ArrowRight size={16}/></button><button className="fc-link" onClick={()=>openPortfolio()}>View portfolio instead</button></div></div>}
+      <button onClick={()=>openPortfolio(lastReward?.section??"profile")} className="fc-progress"><Trophy size={16}/> <span>{reward}/{rewards.length} career cards · View portfolio</span><ArrowRight size={15}/></button>
+      {showHelp&&<div className="fc-help-backdrop"><div className="fc-help-dialog" role="dialog" aria-modal="true" aria-label="How to play"><h2>Penalty challenge</h2><ul><li>Click or tap inside the goal to aim, or use arrow keys.</li><li>Set power and press Shoot or Space. Very high power reduces accuracy.</li><li>Score as many goals as you can in five attempts.</li><li>Each goal unlocks one new career reward that appears immediately. The full portfolio is always available.</li></ul><button className="fc-button fc-button-gold" onClick={()=>setShowHelp(false)}>Continue <ArrowRight size={16}/></button><button className="fc-link" onClick={()=>openPortfolio()}>View portfolio instead</button></div></div>}
     </div>}
   </section>;
 }

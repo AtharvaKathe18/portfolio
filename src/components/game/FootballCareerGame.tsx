@@ -154,7 +154,7 @@ class GraphicsBoundary extends Component<{children:ReactNode;fallback:ReactNode}
   render(){return this.state.failed?this.props.fallback:this.props.children;}
 }
 
-export function FootballCareerGame() {
+export function FootballCareerGame({onMilestoneComplete,embedded=false,routePath="/matchday"}:{onMilestoneComplete?:()=>void;embedded?:boolean;routePath?:string}={}) {
   const [stage,setStage]=useState<Stage>("match");
   const [section,setSection]=useState<Section>("profile");
   const [aim,setAim]=useState<Target>({x:2.35,y:1.58});
@@ -213,21 +213,22 @@ export function FootballCareerGame() {
     if(!shot||resolved.current===shot.id)return;
     resolved.current=shot.id;pendingShot.current=false;
     setResult(outcome);setAttempts(previous=>[...previous,outcome]);
-    if(outcome==="GOAL"){setCareerGoals(g=>g+1);setBest(b=>Math.max(b,score+1));}
-  },[shot,score]);
+    if(outcome==="GOAL"){setCareerGoals(g=>g+1);setBest(b=>Math.max(b,score+1));if(score===2)onMilestoneComplete?.();}
+  },[shot,score,onMilestoneComplete]);
   const nextKick=useCallback(()=>{
     if(attempts.length>=5){startRound();return;}
     setResult(null);setShot(null);
   },[attempts.length,startRound]);
   const openPortfolio=(id:Section="profile")=>{
+    if(embedded){window.location.assign(`/portfolio#${id}`);return;}
     if(stage==="portfolio"&&section===id)return;
     if(stage==="match"){pendingShot.current=false;setShot(null);setResult(null);setLoaded(false);}
     setSection(id);setStage("portfolio");setShowHelp(false);
-    window.history.pushState(null,"",`/journey?view=portfolio&section=${id}`);
+    if(!embedded)window.history.pushState(null,"",`${routePath}?view=portfolio&section=${id}`);
   };
   const play=()=>{
     if(stage==="match")return;
-    setStage("match");setLoaded(false);startRound();window.history.pushState(null,"","/journey?view=play");
+    setStage("match");setLoaded(false);startRound();if(!embedded)window.history.pushState(null,"",`${routePath}?view=play`);
   };
   useEffect(()=>{
     const handle=(e:KeyboardEvent)=>{
@@ -259,7 +260,7 @@ export function FootballCareerGame() {
       {!loaded&&<div className="fc-loading" role="status"><span className="fc-spinner"/><b>Preparing the stadium</b><button className="fc-link" onClick={()=>openPortfolio()}>Browse portfolio instead <ArrowRight size={15}/></button></div>}
       <div className="fc-match-shade" aria-hidden/>
       <div className="fc-scorebar">
-        <div className="fc-score"><div className="fc-score-title"><ClubMark small/><div><strong>RONALDO <span>7</span></strong><small>PENALTY CHALLENGE</small></div></div><b className="fc-score-number">{score}<span>/5</span></b></div>
+        <div className="fc-score"><div className="fc-score-title"><ClubMark small/><div><strong>KATHE <span>7</span></strong><small>PENALTY CHALLENGE</small></div></div><b className="fc-score-number">{score}<span>/5</span></b></div>
         <div className="fc-attempts" aria-label={`${attempts.length} of 5 attempts completed`}>{Array.from({length:5},(_,i)=><i key={i} className={attempts[i]==="GOAL"?"scored":attempts[i]?"missed":i===attempts.length?"current":""}>{attempts[i]==="GOAL"?"✓":attempts[i]?"×":i+1}</i>)}</div>
       </div>
       <div className="fc-match-side"><p>Personal best {best}/5</p><button className="fc-help" onClick={()=>setShowHelp(v=>!v)}><CircleHelp size={17}/> How to play</button><div className="fc-render-controls"><button title="Graphics quality" aria-label="Toggle graphics quality" onClick={toggleQuality} disabled={busy}>{high?"Ultra":"Balanced"}</button><button title={fullscreen?"Exit fullscreen":"Enter fullscreen"} aria-label={fullscreen?"Exit fullscreen":"Enter fullscreen"} onClick={toggleFullscreen}>{fullscreen?<Minimize size={15}/>:<Maximize size={15}/>}</button></div></div>

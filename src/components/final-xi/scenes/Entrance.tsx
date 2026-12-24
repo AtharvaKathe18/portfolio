@@ -1,0 +1,24 @@
+"use client";
+import {Structure,Strip,Label,Floor,WallPanel} from "./architecture";
+import {skillNames,contributions,profile} from "../content";
+export default function Entrance({onSelect}:{onSelect:(id:string)=>void}){
+ const displays=[{id:"languages",title:"LANGUAGES",body:skillNames.slice(0,4).join("   /   ")},{id:"systems",title:"SYSTEMS & CLOUD",body:"Linux · AWS · Docker · Networks"},{id:"education",title:"EDUCATION",body:"Pimpri Chinchwad University · 2028"},{id:"opensource",title:"OPEN SOURCE",body:contributions[0]?.company??"Contributions"}];
+ return <group><Floor width={10} length={21} position={[0,-.03,-3]}/>
+ <Structure position={[0,3.7,-3]} size={[10,.25,21]} color="#292c30"/>
+ {[-1,1].map(side=><group key={side}><Structure position={[side*5,1.85,-3]} size={[.24,3.8,21]} color="#55575a"/>
+ <Structure position={[side*4.84,.17,-3]} size={[.18,.34,21]} color="#151c23" metal={.3}/>
+ {Array.from({length:7},(_,i)=><group key={i}><Structure position={[side*4.72,1.85,6-i*3]} size={[.38,3.7,.26]} color="#20272c"/><Strip position={[side*4.5,3.44,6-i*3]} size={[.05,.05,2.35]}/></group>)}</group>)}
+ {Array.from({length:6},(_,i)=><group key={i}><Structure position={[0,3.36,5-i*3.1]} size={[10,.28,.25]} color="#222a2f" metal={.5}/><Strip position={[0,3.19,5-i*3.1]} size={[6.5,.035,.075]} color="#e7dabc"/></group>)}
+ {displays.map((d,i)=>{const side=i%2?1:-1,z=1.5-Math.floor(i/2)*5.5;return <group key={d.id} position={[side*4.72,1.86,z]} rotation={[0,-side*Math.PI/2,0]} onClick={()=>onSelect(d.id)}>
+ <WallPanel position={[0,0,0]} size={[3.8,2,.12]} color="#152330"/>
+ <Label position={[0,.54,.08]} size={.22} color="#dfc58f">{d.title}</Label><Label position={[0,-.03,.08]} size={.15} width={3.2}>{d.body}</Label><Label position={[0,-.65,.08]} size={.1} color="#9abad0">OPEN DISPLAY ↗</Label>
+ </group>})}
+ <Structure position={[0,1.85,-13.4]} size={[10,3.85,.22]} color="#20272b"/>
+ <Structure position={[0,1.46,-13.2]} size={[3.3,2.85,.17]} color="#11191e" metal={.35}/>
+ <Strip position={[0,3.09,-13.05]} size={[3.3,.065,.08]} color="#d9be80"/>
+ <Label position={[0,3.34,-13.02]} size={.24}>TROPHY MUSEUM</Label>
+ <Label position={[0,2.6,-13.01]} size={.15} color="#9ab0bd">{profile.name.toUpperCase()}</Label>
+ <pointLight position={[0,3.1,-5]} intensity={18} color="#edd2aa" distance={15}/>
+ <pointLight position={[0,3.1,4]} intensity={16} color="#c1d8f2" distance={14}/>
+ </group>;
+}

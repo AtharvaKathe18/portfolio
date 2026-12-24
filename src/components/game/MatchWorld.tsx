@@ -120,7 +120,7 @@ function Actors({state}:{state:MutableRefObject<MatchState>}) {
   const {scene}=useGLTF("/matchday/athlete.glb");
   const shirtMark=useMemo(()=>texture((ctx,w,h)=>{
     ctx.clearRect(0,0,w,h);ctx.fillStyle="#182d51";ctx.font="bold 31px Arial";ctx.textAlign="center";
-    ctx.fillText("RONALDO",w/2,48,w-18);ctx.font="bold 164px Arial";ctx.fillText("7",w/2,207);
+    ctx.fillText("KATHE",w/2,48,w-18);ctx.font="bold 164px Arial";ctx.fillText("7",w/2,207);
   },256,256),[]);
   const microSkin=useMemo(()=>{
     const t=texture((ctx,w,h)=>{

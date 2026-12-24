@@ -27,3 +27,10 @@ This is an independent fan-inspired portfolio, not an officially licensed club o
 - `turf-color.webp`, `turf-normal.webp`, `turf-roughness.webp`: optimized texture maps from [ambientCG Grass 005](https://ambientcg.com/view?id=Grass005), CC0. The field markings and mowing variation are generated in the material, with actual instanced grass blades in the playable foreground.
 - Original rounded-rectangle stadium tier, concourse, rail, roof truss and floodlight geometry generated in `MatchArena.tsx`. The previously generated crowd photograph is mapped to raked seating surfaces rather than a single flat wall. The ball uses original modeled spherical pentagon/hexagon panels.
 - Native-resolution HDR render pass, bloom, antialiasing, environmental lighting and dynamic shadow maps are powered by Three.js. Desktop defaults to Ultra; Balanced reduces rendering work while retaining the same match.
+
+
+## Career card and portrait polish
+
+- Original runtime bind-pose refinement of the existing generic MakeHuman athlete: subtle jaw, cheek and nose proportions, skin material pore relief and localized color/roughness with darker hair. No third-party likeness has been added; neither the athlete's skeleton nor the retargeted motion files is replaced.
+- Ultra mode adds higher-resolution shadows, up to 2x device-pixel rendering and an edge-aware detail pass after antialiasing. A front-facing celebration camera and pre-kick idle movement are added to the existing motion-capture playback.
+- Original accessible career-card celebration dialog and collectible gallery use the portfolio's existing project and certificate assets.

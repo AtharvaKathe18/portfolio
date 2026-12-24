@@ -202,17 +202,17 @@ export function MatchLighting({high}:{high:boolean}){
   return <>
     <color attach="background" args={["#080e19"]}/>
     <fogExp2 attach="fog" args={["#17202c",.0038]}/>
-    <Environment resolution={128} frames={1} environmentIntensity={.38}>
+    <Environment resolution={128} frames={1} environmentIntensity={.44}>
       <Lightformer form="rect" color="#e8f0ff" intensity={4} position={[-8,8,4]} scale={[8,3]} target={[0,0,0]}/>
       <Lightformer form="rect" color="#fff3db" intensity={3} position={[8,7,-5]} scale={[7,3]} target={[0,0,0]}/>
       <Lightformer form="rect" color="#527b42" intensity={.55} position={[0,-4,0]} scale={[15,15]} target={[0,0,0]}/>
     </Environment>
     <hemisphereLight args={["#c0d8ff","#526846",.70]}/>
-    <directionalLight position={[-9,18,9]} intensity={3.1} color="#fff1d7" castShadow
-      shadow-mapSize-width={high?2048:1024} shadow-mapSize-height={high?2048:1024}
+    <directionalLight position={[-9,18,9]} intensity={2.65} color="#fff1d7" castShadow
+      shadow-mapSize-width={high?3072:1024} shadow-mapSize-height={high?3072:1024}
       shadow-camera-left={-8} shadow-camera-right={8} shadow-camera-top={12} shadow-camera-bottom={-11}
       shadow-camera-near={.5} shadow-camera-far={55} shadow-bias={-.00008} shadow-normalBias={.012} shadow-radius={3}/>
-    <directionalLight position={[13,19,-13]} intensity={2.4} color="#c4dcff"/>
+    <directionalLight position={[13,19,-13]} intensity={1.85} color="#c4dcff"/>
     <directionalLight position={[0,8,18]} intensity={.62} color="#e4eeff"/>
   </>;
 }
@@ -232,10 +232,27 @@ export function MatchPost({high}:{high:boolean}){
     });composer.addPass(style);
     const output=new OutputPass();composer.addPass(output);
     const aa=new SMAAPass();if(high)composer.addPass(aa);
-    return {composer,render,bloom,style,output,aa};
+    // Edge-aware detail enhancement after tone mapping and AA. Keep highlights
+    // and strong silhouettes free of the halos produced by an aggressive filter.
+    const sharpen=new ShaderPass({
+      uniforms:{tDiffuse:{value:null},pixel:{value:new Vector2(1,1)}},
+      vertexShader:"varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
+      fragmentShader:`uniform sampler2D tDiffuse; uniform vec2 pixel; varying vec2 vUv;
+      void main(){
+        vec4 c=texture2D(tDiffuse,vUv);
+        vec3 a=texture2D(tDiffuse,vUv+vec2(pixel.x,0.)).rgb,b=texture2D(tDiffuse,vUv-vec2(pixel.x,0.)).rgb;
+        vec3 d=texture2D(tDiffuse,vUv+vec2(0.,pixel.y)).rgb,e=texture2D(tDiffuse,vUv-vec2(0.,pixel.y)).rgb;
+        vec3 lo=min(c.rgb,min(min(a,b),min(d,e))),hi=max(c.rgb,max(max(a,b),max(d,e)));
+        float contrast=max(hi.r-lo.r,max(hi.g-lo.g,hi.b-lo.b));
+        vec3 detail=(c.rgb-(a+b+d+e)*.25)*.35*(1.-smoothstep(.15,.6,contrast));
+        gl_FragColor=vec4(clamp(c.rgb+detail,lo-.015,hi+.015),c.a);
+      }`
+    });if(high)composer.addPass(sharpen);
+    return {composer,render,bloom,style,output,aa,sharpen};
   },[gl,scene,camera,high]);
-  useEffect(()=>{post.composer.setPixelRatio(Math.min(viewport.dpr,high?1.65:1.25));post.composer.setSize(size.width,size.height);},[post,viewport.dpr,size.width,size.height,high]);
-  useEffect(()=>()=>{post.composer.dispose();post.render.dispose();post.bloom.dispose();post.style.dispose();post.output.dispose();post.aa.dispose();},[post]);
+  useEffect(()=>{const dpr=Math.min(viewport.dpr,high?2:1.25);post.composer.setPixelRatio(dpr);post.composer.setSize(size.width,size.height);post.sharpen.uniforms.pixel.value.set(1/Math.max(1,size.width*dpr),1/Math.max(1,size.height*dpr));},[post,viewport.dpr,size.width,size.height,high]);
+  useEffect(()=>()=>{post.composer.dispose();post.render.dispose();post.bloom.dispose();post.style.dispose();post.output.dispose();post.aa.dispose();post.sharpen.dispose();},[post]);
   useFrame((_,dt)=>post.composer.render(dt),1);
   return null;
 }
+

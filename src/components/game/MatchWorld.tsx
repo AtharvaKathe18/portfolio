@@ -150,12 +150,12 @@ function Actors({state}:{state:MutableRefObject<MatchState>}) {
               mat.onBeforeCompile=shader=>{
                 shader.vertexShader=shader.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 facialPosition;").replace("#include <begin_vertex>","#include <begin_vertex>\nfacialPosition=position;");
                 shader.fragmentShader=shader.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 facialPosition;").replace("#include <map_fragment>",`#include <map_fragment>
-                  float cheek=exp(-pow((abs(facialPosition.x)-.047)/.027,2.0)-pow((facialPosition.y-1.681)/.026,2.0))*smoothstep(.07,.12,facialPosition.z);
-                  float jaw=exp(-pow((facialPosition.y-1.616)/.032,2.0))*smoothstep(.065,.12,facialPosition.z);
+                  float cheek=exp(-pow(abs(abs(facialPosition.x)-.047)/.027,2.0)-pow(abs(facialPosition.y-1.681)/.026,2.0))*smoothstep(.07,.12,facialPosition.z);
+                  float jaw=exp(-pow(abs(facialPosition.y-1.616)/.032,2.0))*smoothstep(.065,.12,facialPosition.z);
                   diffuseColor.rgb*=mix(vec3(1.0),vec3(1.055,.91,.86),cheek*.24);
                   diffuseColor.rgb*=mix(vec3(1.0),vec3(.89,.91,.94),jaw*.22);
                 `).replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
-                  float tzone=exp(-pow(facialPosition.x/.032,2.0)-pow((facialPosition.y-1.723)/.057,2.0))*smoothstep(.10,.15,facialPosition.z);
+                  float tzone=exp(-pow(abs(facialPosition.x)/.032,2.0)-pow(abs(facialPosition.y-1.723)/.057,2.0))*smoothstep(.10,.15,facialPosition.z);
                   roughnessFactor=mix(roughnessFactor,.39,tzone*.48);
                 `);
               };

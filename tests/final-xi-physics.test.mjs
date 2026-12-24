@@ -18,4 +18,6 @@ test("dribbling must enter shooting zone and cross must be within reach",()=>{
  assert.equal(canFinish("breakaway",{x:0,y:.11,z:11},{x:0,y:0,z:12}),true);
  assert.equal(canFinish("final",{x:-6,y:1,z:10},{x:0,y:0,z:10}),false);
  assert.equal(canFinish("final",{x:.5,y:1,z:10},{x:0,y:0,z:10}),true);
+ assert.equal(canFinish("final",{x:.5,y:1.8,z:10},{x:0,y:0,z:10},"header"),true);
+ assert.equal(canFinish("final",{x:.5,y:1.8,z:10},{x:0,y:0,z:10},"volley"),false);
 });

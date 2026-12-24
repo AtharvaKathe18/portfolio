@@ -42,6 +42,8 @@ export default function Museum({selected,discovered,onSelect}:{selected:string|n
  <Label position={[0,4.18,-3.68]} size={.25} color="#dabc82">THE FINAL XI · HONOURS</Label>
  <Strip position={[0,4.36,-3.18]} size={[15.1,.035,.08]}/>
  {trophies.map((t,i)=><Exhibit key={t.id} item={t} index={i} active={selected===t.id} discovered={discovered.includes(t.id)} onSelect={()=>onSelect(t.id)}/>)}
+ {[-1,1].map(side=><group key={side}>{Array.from({length:6},(_,i)=><Structure key={i} position={[side*8.31,2.25,-5+i*2.12]} size={[.11,4.35,.10]} color="#78623e" metal={.62} roughness={.4}/>)}<Strip position={[side*8.27,.3,0]} size={[.045,.028,13]} color="#d2b27c"/></group>)}
+ <pointLight position={[0,3.75,1.2]} color="#fff3d2" intensity={20} distance={13}/>
  <pointLight position={[-5,3.85,1]} color="#fff0ce" intensity={20} distance={14}/>
  <pointLight position={[5,3.85,1]} color="#fff0ce" intensity={20} distance={14}/>
  </group>;

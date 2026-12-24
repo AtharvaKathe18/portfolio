@@ -16,9 +16,9 @@ type V=[number,number,number];
 const path:Record<Exclude<SceneId,"pitch">,{start:V;end:V;look:V}>={
  bus:{start:[.2,1.65,7.3],end:[0,1.65,3.5],look:[0,1.55,-7.7]},
  entrance:{start:[0,1.7,7.7],end:[0,1.84,4.4],look:[0,1.8,-12]},
- museum:{start:[0,2.3,9.1],end:[0,2.4,7.8],look:[0,2.22,-3]},
+ museum:{start:[0,2.3,9.1],end:[0,2.4,5.9],look:[0,2.22,-3]},
  locker:{start:[0,1.85,8.3],end:[0,1.98,6.5],look:[0,1.65,-3.2]},
- tunnel:{start:[0,1.7,7.2],end:[0,1.7,-1.8],look:[0,1.7,-15.8]}
+ tunnel:{start:[0,1.7,7.2],end:[0,1.7,3.9],look:[0,1.7,-15.8]}
 };
 function CameraMotion({scene,selected}:{scene:Exclude<SceneId,"pitch">;selected:string|null}){
  const {camera}=useThree();const guided=useJourney(s=>s.guided);
@@ -29,6 +29,8 @@ function CameraMotion({scene,selected}:{scene:Exclude<SceneId,"pitch">;selected:
   let to:V=spec.end,look:V=spec.look;
   if(scene==="museum"&&selected){const i=trophies.findIndex(t=>t.id===selected);if(i>=0){const cols=Math.ceil(trophies.length/2),x=(i%cols-(cols-1)/2)*2.03,y=i<cols?1.42:3.20;to=[x+.55,y+.27,-.20];look=[x,y,-3.1];}}
   if(scene==="locker"&&selected){const i=lockers.findIndex(t=>t.id===selected);if(i>=0){const x=(i-(lockers.length-1)/2)*2.65;to=[x+.55,1.7,1.2];look=[x,1.6,-3.25];}}
+  if(scene==="entrance"&&selected){const i=["languages","systems","education","opensource"].indexOf(selected);if(i>=0){const side=i%2?1:-1,z=1.5-Math.floor(i/2)*5.5;to=[side*1.1,1.8,z+1.3];look=[side*4.72,1.85,z];}}
+  if(scene==="tunnel"&&selected){const i=["resume","github","linkedin","contact"].indexOf(selected);if(i>=0){const side=i%2?1:-1,z=1-Math.floor(i/2)*5;to=[side*.35,1.85,z+1.6];look=[side*3.43,1.87,z];}}
   const duration=reduced?0:guided?(selected?0.9:2.6):.65;
   const tl=gsap.timeline({onUpdate:()=>camera.lookAt(aim)});tl.to(camera.position,{x:to[0],y:to[1],z:to[2],duration,ease:"power2.inOut"},0).to(aim,{x:look[0],y:look[1],z:look[2],duration,ease:"power2.inOut"},0);
   return()=>{tl.kill()};

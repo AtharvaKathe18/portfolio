@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import {
   Bone, BufferGeometry, CanvasTexture, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial,
-  MathUtils, Quaternion, SRGBColorSpace, Vector3, IcosahedronGeometry, Color,
+  MathUtils, Quaternion, SRGBColorSpace, Vector3, IcosahedronGeometry, Color, RepeatWrapping, Euler,
 } from "three";
 import { useGLTF } from "@react-three/drei";
 import { Pitch, Stadium, MatchLighting, MatchPost } from "./MatchArena";
@@ -99,13 +99,38 @@ function Goal({ state }: { state: MutableRefObject<MatchState> }) {
 }
 
 type Frame={p:number[];q:number[]};
+// The original rig and UVs are retained; subtly refine the facial silhouette
+// in bind space so all recorded animations and skin weights remain compatible.
+function refineFace(source:BufferGeometry,keeper:boolean){
+  const g=source.clone(),p=g.getAttribute("position");
+  const smooth=(a:number,b:number,v:number)=>MathUtils.smoothstep(v,a,b);
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    if(y<1.575||y>1.74||Math.abs(x)>.092)continue;
+    const side=smooth(.026,.058,Math.abs(x)),front=smooth(.015,.085,z);
+    const jaw=smooth(1.58,1.621,y)*(1-smooth(1.652,1.685,y))*side*front;
+    const cheek=smooth(1.661,1.685,y)*(1-smooth(1.700,1.716,y))*side*front;
+    const nose=smooth(1.662,1.688,y)*(1-smooth(1.705,1.728,y))*(1-smooth(.014,.027,Math.abs(x)))*smooth(.122,.159,z);
+    const strength=keeper?.52:1;
+    p.setXYZ(i,x*(1+strength*(jaw*.085+cheek*.032)),y,z+strength*(cheek*.0018+nose*.0015));
+  }
+  p.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();return g;
+}
 function Actors({state}:{state:MutableRefObject<MatchState>}) {
   const {scene}=useGLTF("/matchday/athlete.glb");
   const shirtMark=useMemo(()=>texture((ctx,w,h)=>{
     ctx.clearRect(0,0,w,h);ctx.fillStyle="#182d51";ctx.font="bold 31px Arial";ctx.textAlign="center";
-    ctx.fillText("RONALDO",w/2,48,w-18);ctx.font="bold 164px Arial";ctx.fillText("7",w/2,207);
+    ctx.fillText("KATHE",w/2,48,w-18);ctx.font="bold 164px Arial";ctx.fillText("7",w/2,207);
   },256,256),[]);
-  useEffect(()=>()=>shirtMark.dispose(),[shirtMark]);
+  const microSkin=useMemo(()=>{
+    const t=texture((ctx,w,h)=>{
+      const im=ctx.createImageData(w,h);
+      for(let i=0;i<w*h;i++){const n=128+Math.round((seed(i*19+11)-.5)*62);im.data[i*4]=n;im.data[i*4+1]=n;im.data[i*4+2]=n;im.data[i*4+3]=255;}
+      ctx.putImageData(im,0,0);
+    },256,256);
+    t.colorSpace="";t.wrapS=t.wrapT=RepeatWrapping;t.repeat.set(9,9);return t;
+  },[]);
+  useEffect(()=>()=>{shirtMark.dispose();microSkin.dispose();},[shirtMark,microSkin]);
   const actors=useMemo(()=>{
     const make=(keeper:boolean)=>{
       const model=clone(scene); const bones:Record<string,Bone>={};
@@ -118,8 +143,26 @@ function Actors({state}:{state:MutableRefObject<MatchState>}) {
             const mat=object.material.clone();
             const name=mat.name;
             mat.metalness=0;
-            if(name==="Skin"){mat.roughness=.69;mat.color.set(keeper?"#be9b83":"#efcfb5");}
-            if(name==="Hair"||name==="Eyebrows"){mat.alphaTest=.35;mat.transparent=false;mat.depthWrite=true;}
+            if(name==="Skin"){
+              object.geometry=refineFace(object.geometry,keeper);
+              mat.roughness=.58;mat.color.set(keeper?"#bb9378":"#d2ad90");
+              mat.bumpMap=microSkin;mat.bumpScale=.00038;
+              mat.onBeforeCompile=shader=>{
+                shader.vertexShader=shader.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 facialPosition;").replace("#include <begin_vertex>","#include <begin_vertex>\nfacialPosition=position;");
+                shader.fragmentShader=shader.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 facialPosition;").replace("#include <map_fragment>",`#include <map_fragment>
+                  float cheek=exp(-pow(abs(abs(facialPosition.x)-.047)/.027,2.0)-pow(abs(facialPosition.y-1.681)/.026,2.0))*smoothstep(.07,.12,facialPosition.z);
+                  float jaw=exp(-pow(abs(facialPosition.y-1.616)/.032,2.0))*smoothstep(.065,.12,facialPosition.z);
+                  diffuseColor.rgb*=mix(vec3(1.0),vec3(1.055,.91,.86),cheek*.24);
+                  diffuseColor.rgb*=mix(vec3(1.0),vec3(.89,.91,.94),jaw*.22);
+                `).replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
+                  float tzone=exp(-pow(abs(facialPosition.x)/.032,2.0)-pow(abs(facialPosition.y-1.723)/.057,2.0))*smoothstep(.10,.15,facialPosition.z);
+                  roughnessFactor=mix(roughnessFactor,.39,tzone*.48);
+                `);
+              };
+              mat.customProgramCacheKey=()=>"athlete-skin-detail-v1";
+            }
+            if(name==="Hair"||name==="Eyebrows"){mat.alphaTest=.32;mat.transparent=false;mat.depthWrite=true;mat.color.set(name==="Hair"?"#4a3528":"#5c473b");mat.roughness=.69;}
+            if(name==="Eyes"){mat.roughness=.27;mat.color.set("#e7e5dc");}
             if(name==="MatchShorts")mat.color.set(keeper?"#123b31":"#eaebe1");
             if(name==="MatchSocks")mat.color.set(keeper?"#145944":"#e3e6e4");
             if(name==="MatchShirt"){
@@ -147,8 +190,9 @@ function Actors({state}:{state:MutableRefObject<MatchState>}) {
       return {model,bones};
     };
     return {striker:make(false),keeper:make(true)};
-  },[scene,shirtMark]);
-  const scratch=useMemo(()=>({a:new Quaternion(),b:new Quaternion(),p:new Vector3()}),[]);
+  },[scene,shirtMark,microSkin]);
+  useEffect(()=>()=>{for(const {model} of Object.values(actors))model.traverse(o=>{if(o instanceof Mesh&&o.material instanceof MeshStandardMaterial){if(o.material.name==="Skin")o.geometry.dispose();o.material.dispose();}});},[actors]);
+  const scratch=useMemo(()=>({a:new Quaternion(),b:new Quaternion(),p:new Vector3(),idle:new Quaternion(),euler:new Euler()}),[]);
   function sample(actor:typeof actors.striker,names:string[],frames:Frame[],time:number,fps:number,height=0,reach=1,offset?:number[]){
     const f=clamp(time*fps,0,frames.length-1),i=Math.floor(f),j=Math.min(i+1,frames.length-1),u=f-i;
     const a=frames[i],b=frames[j];const p=actor.bones.pelvis.position;
@@ -157,7 +201,7 @@ function Actors({state}:{state:MutableRefObject<MatchState>}) {
       const joint=actor.bones[name];if(joint)joint.quaternion.copy(scratch.a.fromArray(a.q,index*4).normalize()).slerp(scratch.b.fromArray(b.q,index*4).normalize(),u);
     });
   }
-  useFrame(()=>{
+  useFrame(({clock})=>{
     const s=state.current;
     const kick=soccer.kicks[s.kickIndex];
     sample(actors.striker,soccer.names,kick.frames,s.phase==="ready"?0:s.kickTime,kick.fps);
@@ -178,6 +222,16 @@ function Actors({state}:{state:MutableRefObject<MatchState>}) {
     }else{
       const save=soccer.saves[s.phase==="ready"?"right":s.saveType];
       sample(actors.keeper,soccer.names,save.frames,t,save.fps,0,s.reach);
+    }
+    // Breathing and anticipatory head movement make the pre-kick stance alive.
+    if(s.phase==="ready"){
+      const time=clock.elapsedTime;
+      const breathing=Math.sin(time*2.1)*.012;
+      for(const actor of Object.values(actors)){
+        actor.bones.spine.quaternion.multiply(scratch.idle.setFromEuler(scratch.euler.set(breathing,0,Math.sin(time*1.35)*.006)));
+        actor.bones.head.quaternion.multiply(scratch.idle.setFromEuler(scratch.euler.set(Math.sin(time*1.6)*.009,Math.sin(time*.85)*.018,0)));
+      }
+      actors.keeper.bones.pelvis.position.x+=Math.sin(time*2.35)*.026;
     }
     actors.keeper.model.updateWorldMatrix(true,true);
     s.gloves[0].set(0,.085,0).applyMatrix4(actors.keeper.bones.handL.matrixWorld);
@@ -239,7 +293,7 @@ function BallMesh({ state }: { state: MutableRefObject<MatchState> }) {
 function MatchDirector({state,shot,onResult}:{state:MutableRefObject<MatchState>;shot:Shot|null;onResult:(o:Outcome)=>void}){
   const {camera,size}=useThree();
   const reduced=useRef(false);
-  const look=useMemo(()=>new Vector3(),[]),cam=useMemo(()=>new Vector3(),[]);
+  const look=useMemo(()=>new Vector3(),[]),cam=useMemo(()=>new Vector3(),[]),cinema=useMemo(()=>new Vector3(),[]),cinemaLook=useMemo(()=>new Vector3(),[]);
   useEffect(()=>{reduced.current=window.matchMedia("(prefers-reduced-motion: reduce)").matches;},[]);
   useFrame((_,dt)=>{
     const s=state.current;dt=Math.min(dt,.12);if(!reduced.current&&(s.phase==="flight"||s.phase==="result"&&s.time<.55))dt*=.78;
@@ -288,8 +342,14 @@ function MatchDirector({state,shot,onResult}:{state:MutableRefObject<MatchState>
     if(!reduced.current&&s.outcome==="GOAL"&&s.phase==="result"&&s.kickTime>kick.duration){
       const celebration=clamp((s.kickTime-kick.duration)/.65,0,1);
       const frame=kick.frames[kick.frames.length-1];
-      cam.lerp(new Vector3(2.3,1.65,DISTANCE-frame.p[2]+(portrait?7.7:3.9)),celebration);
-      look.lerp(new Vector3(-frame.p[0],1.15,DISTANCE-frame.p[2]+.5),celebration);
+      // Move around to a three-quarter, front-facing celebration broadcast angle.
+      const t=clamp((s.kickTime-kick.duration)/1.8,0,1),arc=MathUtils.lerp(1.08,.34,t);
+      const c=soccer.celebration,cf=c.frames[Math.min(c.frames.length-1,Math.floor(Math.max(0,s.kickTime-kick.duration)*c.fps))];
+      const px=-(frame.p[0]+cf.p[0]),pz=DISTANCE-frame.p[2]-cf.p[2];
+      const radius=portrait?5.2:3.6;
+      cinema.set(px+Math.sin(arc)*radius,1.54,pz-Math.cos(arc)*radius);
+      cinemaLook.set(px+.05,1.29,pz);
+      cam.lerp(cinema,celebration);look.lerp(cinemaLook,celebration);
     }
     camera.position.lerp(cam,reduced.current?1:1-Math.exp(-dt*8));
     camera.lookAt(look);
@@ -348,3 +408,4 @@ export function MatchWorld({shot,target,onAim,onResult,onReady,high=true}:{shot:
     <MatchDirector state={state} shot={shot} onResult={onResult}/><MatchPost high={high}/>
   </>;
 }
+

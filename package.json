@@ -16,15 +16,18 @@
     "@radix-ui/react-slot": "^1.1.1",
     "@react-three/drei": "^10.7.8",
     "@react-three/fiber": "^9.7.0",
+    "@react-three/rapier": "2.1.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "framer-motion": "^11.18.0",
+    "gsap": "3.13.0",
     "lucide-react": "^0.469.0",
     "next": "^15.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwind-merge": "^3.0.0",
-    "three": "^0.185.1"
+    "three": "^0.185.1",
+    "zustand": "5.0.8"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",

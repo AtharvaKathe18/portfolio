@@ -1,8 +1,8 @@
 "use client";
 
-import { Component, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Canvas } from "@react-three/fiber";
-import { ArrowRight, Award, BriefcaseBusiness, CircleHelp, Crosshair, Download, ExternalLink, Goal, Maximize, Minimize, RotateCcw, Shield, Trophy, UserRound, Zap } from "lucide-react";
+import { ArrowRight, Award, BriefcaseBusiness, CircleHelp, Crosshair, Download, ExternalLink, Goal, Maximize, Minimize, RotateCcw, Shield, Trophy, UserRound, Zap, LockKeyhole, Sparkles, CheckCircle2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { MatchWorld, type Target, type Shot, type Outcome } from "./MatchWorld";
@@ -76,14 +76,42 @@ function CertificateCabinet(){
 }
 function RewardReveal({item,index,onOpen,onContinue}:{item:Reward;index:number;onOpen:()=>void;onContinue:()=>void}){
   const Icon=sections.find(s=>s.id===item.section)?.icon??Award;
-  return <aside className="fc-unlock" aria-label="New reward unlocked" role="status">
-    <div className="fc-unlock-top"><span><Award size={17}/> REWARD UNLOCKED</span><b>{index}/{rewards.length}</b></div>
-    {item.document?<div className="fc-unlock-preview"><Image src={`/certifications/previews/${item.document.preview}.webp`} alt={item.title} fill sizes="300px" style={{objectFit:"contain"}}/></div>:<div className="fc-unlock-icon"><Icon size={38} strokeWidth={1.4}/></div>}
-    <h2>{item.title}</h2><p>{item.detail}</p>
-    {item.tags&&<div className="fc-unlock-tags">{item.tags.map(t=><span key={t}>{t}</span>)}</div>}
-    {item.document&&<a className="fc-button fc-button-gold" href={certificateUrl(item.document.name)} download={item.document.name}><Download size={16}/> Download certificate</a>}
-    <div className="fc-unlock-actions"><button className="fc-link" onClick={onOpen}>View details <ArrowRight size={15}/></button><button className="fc-button fc-button-gold" onClick={onContinue}>Next kick <ArrowRight size={15}/></button></div>
-  </aside>;
+  const dialog=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{
+    const node=dialog.current;
+    if(node&&!node.open)node.showModal();
+    return()=>{if(node?.open)node.close();};
+  },[]);
+  const projectIndex=projects.findIndex(p=>p.title===item.title);
+  const image=item.document?`/certifications/previews/${item.document.preview}.webp`:projectIndex>=0?projectImages[projectIndex]:undefined;
+  return <dialog ref={dialog} className="fc-reward-dialog" aria-label="New reward unlocked" aria-labelledby="fc-reward-title" onCancel={e=>{e.preventDefault();onContinue();}}>
+    <div className="fc-reward-burst" aria-hidden>{Array.from({length:14},(_,i)=><i key={i} style={{"--angle":`${i*360/14}deg`,"--delay":`${i%4*.035}s`} as CSSProperties}/>)}</div>
+    <div className="fc-reward-banner"><span><CheckCircle2 size={16}/> GOAL SCORED</span><span>CAREER CARD {String(index).padStart(2,"0")} / {rewards.length}</span></div>
+    <div className="fc-reward-art">
+      <div className="fc-reward-orbit" aria-hidden/><div className="fc-reward-orbit fc-reward-orbit-inner" aria-hidden/>
+      {image?<div className="fc-reward-image"><Image src={image} alt={item.title} fill sizes="(max-width: 640px) 260px, 350px" style={{objectFit:item.document?"contain":"cover"}}/></div>:<div className="fc-collectible-emblem"><Icon size={58} strokeWidth={1.25}/><span>AK <b>07</b></span></div>}
+      <span className="fc-unlocked-chip"><Sparkles size={15}/> NEW UNLOCK</span>
+    </div>
+    <div className="fc-reward-info">
+      <p className="fc-kicker">{sections.find(s=>s.id===item.section)?.title}</p>
+      <h2 id="fc-reward-title">{item.title}</h2><p className="fc-reward-detail">{item.detail}</p>
+      {item.tags&&<div className="fc-unlock-tags">{item.tags.map(t=><span key={t}>{t}</span>)}</div>}
+      <div className="fc-collection-meter"><div><span>Career collection</span><b>{index} / {rewards.length}</b></div><progress value={index} max={rewards.length} aria-label="Career cards collected"/></div>
+      {item.document&&<a className="fc-link fc-reward-download" href={certificateUrl(item.document.name)} download={item.document.name}><Download size={16}/> Download certificate</a>}
+      <div className="fc-reward-actions"><button className="fc-button" onClick={onOpen}>View details <ArrowRight size={15}/></button><button className="fc-button fc-button-gold" onClick={onContinue} autoFocus>Next kick <ArrowRight size={15}/></button></div>
+    </div>
+  </dialog>;
+}
+
+function CareerCollection({progress,onSection}:{progress:number;onSection:(s:Section)=>void}){
+  return <section className="fc-collection" aria-label="Career card collection">
+    <div className="fc-collection-head"><div><p className="fc-kicker">MATCH REWARDS</p><h2>Career card collection</h2><p>Score penalties to collect milestones. Every portfolio section is always available.</p></div><div className="fc-collection-count"><Trophy size={23}/><b>{progress}<small> / {rewards.length}</small></b></div></div>
+    <progress value={progress} max={rewards.length} aria-label="Career cards collected"/>
+    <div className="fc-collection-grid">{rewards.map((r,i)=>{
+      const earned=i<progress,Icon=sections.find(s=>s.id===r.section)?.icon??Award;
+      return <button key={`${r.title}-${i}`} className={`fc-career-tile ${earned?"earned":""}`} onClick={()=>onSection(r.section)} aria-label={`${r.title}, ${earned?"collected":"not yet collected"}, view section`}><span className="fc-tile-index">{String(i+1).padStart(2,"0")}</span><Icon size={24} strokeWidth={1.5}/><strong>{r.title}</strong><small>{earned?<><CheckCircle2 size={12}/> Collected</>:<><LockKeyhole size={12}/> Earn in match</>}</small></button>;
+    })}</div>
+  </section>;
 }
 
 
@@ -101,11 +129,12 @@ function Portfolio({ section, onSection, progress }: {section:Section;onSection:
     <div className="fc-dossier-body" key={section}>
       <p className="fc-kicker">ATHARVA KATHE / {sections.find(s=>s.id===section)?.title}</p>
       {section==="profile"&&<>
-        <h1>Engineering a<br/>better game.</h1>
-        <p className="fc-lead">{about.role}</p><p className="fc-copy">{about.bio}</p>
+        <div className="fc-profile-hero"><div className="fc-profile-content"><p className="fc-kicker">ATHARVA KATHE · CLASS OF 2028</p><h1>Engineering a<br/><em>better game.</em></h1><p className="fc-lead">{about.role}</p></div><div className="fc-profile-kit" aria-hidden><ClubMark/><span>07</span></div></div>
+        <p className="fc-copy">{about.bio}</p>
         <div className="fc-stat-strip"><div><b>8.51</b><span>CGPA / 10</span></div><div><b>2028</b><span>Graduation</span></div><div><b>Pune</b><span>India</span></div></div>
         <h2>Highlights</h2><ul className="fc-bullets">{about.highlights.map(h=><li key={h}>{h}</li>)}</ul>
         <div className="fc-actions"><button className="fc-button fc-button-gold" onClick={()=>onSection("projects")}>Explore projects <ArrowRight size={17}/></button><button className="fc-button" onClick={()=>onSection("contact")}>Get in touch</button></div>
+        <CareerCollection progress={progress} onSection={onSection}/>
       </>}
       {section==="skills"&&<><h1>Technical skills.</h1><p className="fc-copy">Programming, infrastructure and software engineering fundamentals.</p><div className="fc-skill-list">{skills.map(skill=><span key={skill.id}>{skill.name}</span>)}</div></>}
       {section==="projects"&&<><h1>Project highlights.</h1><div className="fc-project-grid">{projects.map((p,i)=><article key={p.id} className="fc-project">
@@ -125,7 +154,7 @@ class GraphicsBoundary extends Component<{children:ReactNode;fallback:ReactNode}
   render(){return this.state.failed?this.props.fallback:this.props.children;}
 }
 
-export function FootballCareerGame() {
+export function FootballCareerGame({onMilestoneComplete,embedded=false,routePath="/matchday"}:{onMilestoneComplete?:()=>void;embedded?:boolean;routePath?:string}={}) {
   const [stage,setStage]=useState<Stage>("match");
   const [section,setSection]=useState<Section>("profile");
   const [aim,setAim]=useState<Target>({x:2.35,y:1.58});
@@ -184,21 +213,22 @@ export function FootballCareerGame() {
     if(!shot||resolved.current===shot.id)return;
     resolved.current=shot.id;pendingShot.current=false;
     setResult(outcome);setAttempts(previous=>[...previous,outcome]);
-    if(outcome==="GOAL"){setCareerGoals(g=>g+1);setBest(b=>Math.max(b,score+1));}
-  },[shot,score]);
+    if(outcome==="GOAL"){setCareerGoals(g=>g+1);setBest(b=>Math.max(b,score+1));if(score===2)onMilestoneComplete?.();}
+  },[shot,score,onMilestoneComplete]);
   const nextKick=useCallback(()=>{
     if(attempts.length>=5){startRound();return;}
     setResult(null);setShot(null);
   },[attempts.length,startRound]);
   const openPortfolio=(id:Section="profile")=>{
+    if(embedded){window.location.assign(`/portfolio#${id}`);return;}
     if(stage==="portfolio"&&section===id)return;
     if(stage==="match"){pendingShot.current=false;setShot(null);setResult(null);setLoaded(false);}
     setSection(id);setStage("portfolio");setShowHelp(false);
-    window.history.pushState(null,"",`/journey?view=portfolio&section=${id}`);
+    if(!embedded)window.history.pushState(null,"",`${routePath}?view=portfolio&section=${id}`);
   };
   const play=()=>{
     if(stage==="match")return;
-    setStage("match");setLoaded(false);startRound();window.history.pushState(null,"","/journey?view=play");
+    setStage("match");setLoaded(false);startRound();if(!embedded)window.history.pushState(null,"",`${routePath}?view=play`);
   };
   useEffect(()=>{
     const handle=(e:KeyboardEvent)=>{
@@ -225,12 +255,12 @@ export function FootballCareerGame() {
     {stage==="portfolio"&&<Portfolio section={section} onSection={openPortfolio} progress={reward}/>}
     {stage==="match"&&<div className="fc-match">
       <div className="fc-world">
-        {ready&&<GraphicsBoundary fallback={fallback}><Canvas shadows dpr={high?[1,1.65]:[1,1.25]} camera={{position:[1.9,2.05,17.25],fov:46,near:.05,far:180}} gl={{antialias:false,powerPreference:"high-performance"}} fallback={fallback}><Suspense fallback={null}><MatchWorld high={high} shot={shot} target={aim} onAim={setAim} onResult={onResult} onReady={onReady}/></Suspense></Canvas></GraphicsBoundary>}
+        {ready&&<GraphicsBoundary fallback={fallback}><Canvas shadows dpr={high?[1.15,2]:[1,1.25]} camera={{position:[1.9,2.05,17.25],fov:46,near:.05,far:180}} gl={{antialias:false,powerPreference:"high-performance"}} fallback={fallback}><Suspense fallback={null}><MatchWorld high={high} shot={shot} target={aim} onAim={setAim} onResult={onResult} onReady={onReady}/></Suspense></Canvas></GraphicsBoundary>}
       </div>
       {!loaded&&<div className="fc-loading" role="status"><span className="fc-spinner"/><b>Preparing the stadium</b><button className="fc-link" onClick={()=>openPortfolio()}>Browse portfolio instead <ArrowRight size={15}/></button></div>}
       <div className="fc-match-shade" aria-hidden/>
       <div className="fc-scorebar">
-        <div className="fc-score"><div className="fc-score-title"><ClubMark small/><div><strong>RONALDO <span>7</span></strong><small>PENALTY CHALLENGE</small></div></div><b className="fc-score-number">{score}<span>/5</span></b></div>
+        <div className="fc-score"><div className="fc-score-title"><ClubMark small/><div><strong>KATHE <span>7</span></strong><small>PENALTY CHALLENGE</small></div></div><b className="fc-score-number">{score}<span>/5</span></b></div>
         <div className="fc-attempts" aria-label={`${attempts.length} of 5 attempts completed`}>{Array.from({length:5},(_,i)=><i key={i} className={attempts[i]==="GOAL"?"scored":attempts[i]?"missed":i===attempts.length?"current":""}>{attempts[i]==="GOAL"?"✓":attempts[i]?"×":i+1}</i>)}</div>
       </div>
       <div className="fc-match-side"><p>Personal best {best}/5</p><button className="fc-help" onClick={()=>setShowHelp(v=>!v)}><CircleHelp size={17}/> How to play</button><div className="fc-render-controls"><button title="Graphics quality" aria-label="Toggle graphics quality" onClick={toggleQuality} disabled={busy}>{high?"Ultra":"Balanced"}</button><button title={fullscreen?"Exit fullscreen":"Enter fullscreen"} aria-label={fullscreen?"Exit fullscreen":"Enter fullscreen"} onClick={toggleFullscreen}>{fullscreen?<Minimize size={15}/>:<Maximize size={15}/>}</button></div></div>
@@ -259,3 +289,4 @@ export function FootballCareerGame() {
     </div>}
   </section>;
 }
+

@@ -1,11 +1,4 @@
-import type { Metadata } from "next";
-import { JourneyExperience } from "@/components/features/journey/journey-experience";
-
-export const metadata: Metadata = {
-  title: "Software Engineering Portfolio",
-  description: "Explore Atharva Kathe's computer science education, backend projects, open-source contributions and technical skills.",
-};
-
-export default function JourneyPage() {
-  return <JourneyExperience />;
-}
+import type {Metadata} from "next";
+import FinalXI from "@/components/final-xi/FinalXI";
+export const metadata:Metadata={title:"THE FINAL XI",description:"Atharva Kathe's interactive football developer portfolio."};
+export default function JourneyPage(){return <FinalXI/>}

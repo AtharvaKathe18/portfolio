@@ -1,0 +1,13 @@
+import Link from "next/link";
+import Image from "next/image";
+import {profile,trophies,lockers,skillNames,contributions} from "./content";
+import "./final-xi.css";
+export default function AccessiblePortfolio(){
+ return <main className="xi-accessible">
+ <header><Link href="/journey">THE FINAL XI / STADIUM</Link><nav aria-label="Portfolio navigation"><a href="#profile">Profile</a><a href="#projects">Projects</a><a href="#awards">Certificates</a><a href="#contact">Contact</a></nav></header>
+ <section id="profile"><p className="xi-eyebrow">ATHARVA KATHE · 2028</p><h1>{profile.name}</h1><p className="xi-accessible-lead">{profile.degree}</p><p>{profile.bio}</p><h2>Skills</h2><div className="xi-tags">{skillNames.map(s=><span key={s}>{s}</span>)}</div><h2>Experience & open source</h2>{contributions.map(e=><article key={e.id}><h3>{e.role} — {e.company}</h3><p>{e.description}</p><ul>{e.highlights.map(t=><li key={t}>{t}</li>)}</ul></article>)}</section>
+ <section id="projects"><h2>Engineering projects</h2><div className="xi-accessible-grid">{lockers.map(p=><article key={p.id}>{p.image&&<div className="xi-project-preview"><Image src={p.image} alt={p.title+" screenshot"} fill sizes="(max-width:700px) 90vw, 40vw" style={{objectFit:"contain"}}/></div>}<h3>{p.title}</h3><p>{p.description}</p><p>{p.contribution}</p><p>{p.architecture}</p><div className="xi-tags">{p.tech.map(t=><span key={t}>{t}</span>)}</div><div className="xi-link-row">{p.repo&&<a href={p.repo} target="_blank" rel="noreferrer">Repository</a>}{p.demo&&<a href={p.demo} target="_blank" rel="noreferrer">Live project</a>}</div></article>)}</div></section>
+ <section id="awards"><h2>Certificates & achievements</h2><div className="xi-accessible-grid">{trophies.map(t=><article key={t.id}>{t.preview&&<div className="xi-certificate-preview"><Image src={t.preview} alt={t.title+" certificate"} fill sizes="(max-width:700px) 90vw, 40vw" style={{objectFit:"contain"}}/></div>}<h3>{t.title}</h3><p>{t.description}</p><p>{[t.issuer,t.date].filter(Boolean).join(" · ")}</p>{t.pdf&&<div className="xi-link-row"><a href={t.pdf} target="_blank" rel="noreferrer">View PDF</a><a href={t.pdf} download>Download PDF</a></div>}</article>)}</div></section>
+ <section id="contact"><h2>Contact</h2><p>{profile.location}</p><p>Open to software engineering, cloud infrastructure and internship opportunities.</p><div className="xi-link-row"><a href={profile.resume} download>Download resume</a><a href={`mailto:${profile.email}`}>Email Atharva</a>{profile.socials.map(s=><a key={s.label} href={s.href} target="_blank" rel="noreferrer">{s.label}</a>)}</div></section>
+ </main>
+}

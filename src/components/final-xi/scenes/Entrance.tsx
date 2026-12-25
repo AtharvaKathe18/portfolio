@@ -1,4 +1,5 @@
 "use client";
+import {ClubCrest,Pennant,TacticsBoard,FramedKit} from "./FootballDecor";
 import {Structure,Strip,Label,Floor,WallPanel} from "./architecture";
 import {skillNames,contributions,profile} from "../content";
 export default function Entrance({onSelect}:{onSelect:(id:string)=>void}){
@@ -23,6 +24,7 @@ export default function Entrance({onSelect}:{onSelect:(id:string)=>void}){
  <Label position={[0,3.34,-13.02]} size={.24}>TROPHY MUSEUM</Label>
  <Label position={[0,2.6,-13.01]} size={.15} color="#9ab0bd">{profile.name.toUpperCase()}</Label>
  <pointLight position={[0,3.1,-5]} intensity={18} color="#edd2aa" distance={15}/>
+ <group>{[-1,1].map(side=><group key={side} rotation={[0,-side*Math.PI/2,0]} position={[side*4.56,2.05,0]}><Pennant position={[-side*5,0,0]}/><TacticsBoard position={[side*8.5,0,0]}/></group>)}<ClubCrest position={[-3.2,2.2,-13.15]} scale={1.15}/><FramedKit position={[3.2,2.1,-13.15]} scale={.95}/></group>
  <pointLight position={[0,3.1,4]} intensity={16} color="#c1d8f2" distance={14}/>
  </group>;
 }

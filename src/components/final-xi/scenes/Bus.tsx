@@ -1,4 +1,5 @@
 "use client";
+import {ClubCrest,Scarf} from "./FootballDecor";
 import {Structure,Bevel,Strip,Label,Floor,Glass,BatchPart} from "./architecture";
 import {profile} from "../content";
 import {useTexture,useCursor} from "@react-three/drei";
@@ -91,6 +92,7 @@ export default function Bus({onOpen,exiting,onExit}:{onOpen:()=>void;exiting:boo
  <Label position={[1.55,2.21,-9.37]} width={1.6} size={.12} color="#b9e5b3">EXIT →</Label>
  <pointLight position={[1.7,2.25,-7.8]} color="#d0e7e6" intensity={5} distance={4}/>
  <pointLight position={[0,2.2,-7]} color="#ffa95e" intensity={13} distance={8}/>
+ <Scarf position={[0,2.34,-9.28]} scale={.70}/><ClubCrest position={[0,1.78,7.36]} rotation={[0,Math.PI,0]} scale={.74}/>
  <pointLight position={[0,2.2,2]} color="#eacfa4" intensity={14} distance={9}/>
  </group>;
 }

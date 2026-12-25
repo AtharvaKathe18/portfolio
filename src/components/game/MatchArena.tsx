@@ -19,7 +19,7 @@ const pitchMark=(x:number,z:number)=>{
 
 const webpTurf=["/matchday/turf-color.webp","/matchday/turf-normal.webp","/matchday/turf-roughness.webp"];
 const ktxTurf=["/matchday/turf-color-v1.ktx2","/matchday/turf-normal-v1.ktx2","/matchday/turf-roughness-v1.ktx2"];
-type PitchOptions={high:boolean;preview?:boolean};
+type PitchOptions={high:boolean;preview?:boolean;extended?:boolean};
 class TextureFallback extends Component<{children:ReactNode;fallback:ReactNode},{failed:boolean}>{
  state={failed:false};static getDerivedStateFromError(){return {failed:true};}
  render(){return this.state.failed?this.props.fallback:this.props.children;}
@@ -31,7 +31,7 @@ export function Pitch(props:PitchOptions){
  // mipmaps, with a standard WebP fallback for unsupported/failed transcodes.
  return props.high?<WebpPitch {...props}/>:<TextureFallback fallback={<WebpPitch {...props}/>}><KtxPitch {...props}/></TextureFallback>;
 }
-function PitchSurface({high,preview=false,maps:[diffuse,normal,roughness]}:PitchOptions & {maps:Texture[]}) {
+function PitchSurface({high,preview=false,extended=false,maps:[diffuse,normal,roughness]}:PitchOptions & {maps:Texture[]}) {
   const turf=useMemo(()=>{
     const maps=[diffuse,normal,roughness].map((source,i)=>{
       const t=source.clone();t.wrapS=t.wrapT=RepeatWrapping;t.repeat.set(78/1.05,114/1.05);t.anisotropy=high?12:4;
@@ -72,18 +72,18 @@ function PitchSurface({high,preview=false,maps:[diffuse,normal,roughness]}:Pitch
     }
     const g=new BufferGeometry();g.setAttribute("position",new Float32BufferAttribute(positions,3));g.computeVertexNormals();
     const mat=new MeshStandardMaterial({color:"#ffffff",side:DoubleSide,roughness:.88,emissive:"#41612c",emissiveIntensity:.38,vertexColors:false});
-    const count=preview?3500:high?24000:6500,m=new InstancedMesh(g,mat,count),mx=new Matrix4(),q=new Quaternion(),pos=new Vector3(),scale=new Vector3();
+    const count=preview?3500:high?(extended?36000:24000):(extended?9000:6500),m=new InstancedMesh(g,mat,count),mx=new Matrix4(),q=new Quaternion(),pos=new Vector3(),scale=new Vector3();
     const palette=["#5b8637","#729a43","#638f39","#507f35","#83a748"].map(c=>new Color(c));
     const white=new Color("#cbd0ad");
     for(let i=0;i<count;i++){
-      const x=(rnd(i*7+1)-.5)*22,z=rnd(i*7+2)*20-1;
+      const x=(rnd(i*7+1)-.5)*22,z=rnd(i*7+2)*(extended?33:20)-1;
       pos.set(x,-.005,z);q.setFromAxisAngle(new Vector3(0,1,0),rnd(i*7+3)*Math.PI*2);
       const s=.62+rnd(i*7+4)*.76;scale.set(s,s,s);mx.compose(pos,q,scale);m.setMatrixAt(i,mx);
       m.setColorAt(i,pitchMark(x,z)?white:palette[Math.floor(rnd(i*7+5)*palette.length)]);
     }
     m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;
     m.receiveShadow=false;m.computeBoundingSphere();return m;
-  },[high,preview]);
+  },[high,preview,extended]);
   useEffect(()=>()=>{blades.geometry.dispose();(blades.material as MeshStandardMaterial).dispose();blades.dispose();},[blades]);
   return <group><mesh rotation={[-Math.PI/2,0,0]} position={[0,0,48]} receiveShadow material={turf.mat}><planeGeometry args={[78,114]}/></mesh><primitive object={blades}/></group>;
 }
@@ -205,7 +205,7 @@ export function Stadium(){
   </group>;
 }
 
-export function MatchLighting({high}:{high:boolean}){
+export function MatchLighting({high,wide=false}:{high:boolean;wide?:boolean}){
   return <>
     <color attach="background" args={["#080e19"]}/>
     <fogExp2 attach="fog" args={["#17202c",.0038]}/>
@@ -217,8 +217,8 @@ export function MatchLighting({high}:{high:boolean}){
     <hemisphereLight args={["#c0d8ff","#526846",.70]}/>
     <directionalLight position={[-9,18,9]} intensity={2.65} color="#fff1d7" castShadow
       shadow-mapSize-width={high?3072:1024} shadow-mapSize-height={high?3072:1024}
-      shadow-camera-left={-8} shadow-camera-right={8} shadow-camera-top={12} shadow-camera-bottom={-11}
-      shadow-camera-near={.5} shadow-camera-far={55} shadow-bias={-.00008} shadow-normalBias={.012} shadow-radius={3}/>
+      shadow-camera-left={wide?-22:-8} shadow-camera-right={wide?22:8} shadow-camera-top={wide?24:12} shadow-camera-bottom={wide?-25:-11}
+      shadow-camera-near={.5} shadow-camera-far={wide?85:55} shadow-bias={-.00008} shadow-normalBias={.012} shadow-radius={3}/>
     <directionalLight position={[13,19,-13]} intensity={1.85} color="#c4dcff"/>
     <directionalLight position={[0,8,18]} intensity={.62} color="#e4eeff"/>
   </>;

@@ -35,3 +35,44 @@ body:has(.xi-shell) .atmosphere-vignette,body:has(.xi-shell) .atmosphere-grain,b
 .xi-locker-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .xi-locker-actions button{border:1px solid #c8ab735e;border-radius:5px;color:#e7d2a2;background:#15202be8;padding:8px 10px;font-size:11px}
 .xi-locker-actions button:hover,.xi-locker-actions button:focus-visible{background:#e3c18b;color:#172127}
+
+/* Match controls sit on their own opaque broadcast panel; no inherited
+   transparent button styles or hidden actions behind the canvas. */
+.xi-shell .xi-back-match{top:10px;left:50%;min-height:40px;font-size:12px;font-weight:800;padding:8px 15px;color:#fff2d4!important;background:#182836!important;border:1px solid #e5c78d95!important}
+.xi-shell .xi-back-match:hover,.xi-shell .xi-back-match:focus-visible{background:#f1d092!important;color:#101923!important}
+.xi-challenge{position:relative;height:100%;min-height:0;overflow:hidden;background:#101923}
+.xi-challenge-status{position:absolute;top:16px;left:20px;max-width:240px;padding:12px 16px;background:#101b28f0;border:1px solid #e3c18b60;border-radius:9px;box-shadow:0 6px 22px #0006;z-index:3;display:grid;gap:5px;color:#e3edf0}
+.xi-challenge-status .xi-match-name{font-size:12px;color:#efd296;font-weight:800;text-transform:uppercase;letter-spacing:.8px}
+.xi-challenge-status strong{font-size:26px;color:#fff;line-height:1.1}
+.xi-challenge-status strong span{color:#b6c4ce;font-size:16px}
+.xi-challenge-status small{font-size:11px;color:#d9e2e6}
+.xi-score-dots{display:flex;gap:7px}.xi-score-dots i{width:13px;height:13px;border:1px solid #aebbc3;border-radius:50%;background:#243444}.xi-score-dots i.scored{background:#eacd89;border-color:#fff0b0}
+.xi-challenge-instructions{position:absolute;left:50%;transform:translateX(-50%);bottom:132px;max-width:min(700px,95%);text-align:center;background:#101b28e8;border:1px solid #afc4cf55;border-radius:6px;padding:9px 16px;color:#f0eee4;font-size:12px;line-height:1.4;z-index:4;pointer-events:none}
+.xi-shell .xi-shot-controls{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:min(900px,calc(100% - 32px));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;background:#101b29f7;border:1px solid #e5c78d91;border-radius:10px;padding:13px 16px;box-shadow:0 8px 32px #0009;z-index:6}
+.xi-shot-sliders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.xi-shot-sliders label{display:grid;gap:6px;color:#e8edf1;min-width:0;font-size:12px;font-weight:800}
+.xi-shot-sliders label>span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.xi-shot-sliders label>span svg{flex-shrink:0;color:#e8c88c}
+.xi-shot-sliders label b{margin-left:auto;color:#f6d99b;font-size:12px}
+.xi-shot-sliders input{display:block;width:100%;min-height:26px;accent-color:#eac785;cursor:pointer}
+.xi-kick-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:300px;justify-content:flex-end}
+.xi-shell .xi-kick-actions button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;border-radius:6px;padding:10px 14px;font-size:13px;font-weight:850;white-space:nowrap}
+.xi-shell .xi-kick-actions .xi-kick-primary{background:#f3d291;color:#111a23;border:1px solid #ffedc3;min-width:116px;box-shadow:0 4px 15px #e3bd7730}
+.xi-shell .xi-kick-actions .xi-kick-primary:hover:not(:disabled){background:#ffebb1}
+.xi-shell .xi-kick-actions .xi-kick-secondary{background:#273747;color:#fff2d6;border:1px solid #a9b8c46b}
+.xi-shell .xi-kick-actions .xi-kick-secondary:hover:not(:disabled){background:#405265}
+.xi-shell .xi-kick-actions button:disabled{opacity:.55;cursor:not-allowed}
+.xi-dribble-pad{position:absolute;z-index:5;bottom:136px;left:20px;display:grid;grid-template-columns:repeat(3,39px);grid-template-rows:repeat(2,39px);gap:5px;align-items:center;justify-items:center;touch-action:none}
+.xi-shell .xi-dribble-pad button{width:39px;height:39px;display:grid;place-items:center;border:1px solid #c0cbd47d;border-radius:6px;background:#152332e8;color:#faf2dc;touch-action:none}
+.xi-dribble-pad button:first-child{grid-column:2}.xi-dribble-pad button:nth-child(2){grid-column:1;grid-row:2}.xi-dribble-pad button:nth-child(3){grid-column:2;grid-row:2}.xi-dribble-pad button:nth-child(4){grid-column:3;grid-row:2}.xi-dribble-pad>svg{grid-column:3;grid-row:1;color:#e3c18b}
+.xi-shell .xi-dribble-pad button:active{background:#e7c88d;color:#14202a}
+.xi-shell .fc-match .fc-shoot-button,.xi-shell .fc-reward-dialog .fc-button-gold{background:#f3d394!important;color:#101923!important;border:1px solid #ffedc3!important;min-height:48px;font-weight:850}
+.xi-shell .fc-reward-dialog .fc-reward-actions>.fc-button:not(.fc-button-gold){background:#273747!important;color:#fff2dd!important;border:1px solid #c3ced27a!important;min-height:48px}
+.xi-shell .fc-match .fc-aim-buttons button,.xi-shell .fc-match .fc-render-controls button{background:#26364a!important;color:#fff!important;border:1px solid #c2d1e26b!important}
+.xi-shell .fc-match .fc-match-controls{background:#101b29f7!important;border:1px solid #e5c78d91!important}
+.xi-shell .fc-match .fc-shoot-button:disabled{opacity:.6}
+.xi-shell .xi-milestones button:not(:disabled){background:#263b48;border-color:#e3c18b70;min-height:58px}
+.xi-shell .xi-milestones button:disabled{background:#192732;opacity:.64}
+@media(max-width:850px){.xi-shot-sliders{gap:10px}.xi-kick-actions{max-width:195px}.xi-shell .xi-kick-actions button{padding:8px 12px;min-height:44px}.xi-challenge-instructions{bottom:126px}.xi-dribble-pad{bottom:130px;left:12px}}
+@media(max-width:700px){.xi-shell .xi-shot-controls{grid-template-columns:1fr;gap:8px;bottom:8px;width:calc(100% - 16px);padding:10px;max-height:45%;overflow:auto}.xi-shot-sliders{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}.xi-kick-actions{max-width:none;justify-content:stretch;flex-wrap:nowrap}.xi-shell .xi-kick-actions button{flex:1;min-height:42px}.xi-challenge-instructions{bottom:208px;font-size:11px;padding:7px 10px}.xi-dribble-pad{bottom:213px;left:8px}.xi-challenge-status{top:52px;left:9px;padding:8px 10px;max-width:190px}.xi-challenge-status strong{font-size:20px}.xi-challenge-status .xi-match-name{font-size:10px}.xi-shell .xi-back-match{top:6px;min-height:36px}.xi-pitch:has(.xi-back-match)~.xi-camera-controls{top:34%;right:8px}}
+@media(max-height:570px) and (min-width:701px){.xi-shell .xi-shot-controls{padding:7px 10px;bottom:5px}.xi-challenge-status{top:6px;padding:6px 10px}.xi-challenge-instructions{bottom:95px}.xi-dribble-pad{bottom:97px}}

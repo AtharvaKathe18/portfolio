@@ -4,7 +4,6 @@ import {Environment,Lightformer,useProgress} from "@react-three/drei";
 import {Component, lazy,Suspense,useEffect,useMemo,useRef,useState,useCallback,type ReactNode} from "react";
 import {Vector3} from "three";
 import {useExploreCamera} from "./useExploreCamera";
-import {MatchPost} from "@/components/game/MatchPost";
 import AdaptiveDpr from "./AdaptiveDpr";
 import {useGLTF,useTexture} from "@react-three/drei";
 import gsap from "gsap";
@@ -12,6 +11,7 @@ import type {SceneId} from "./content";
 import {trophies,lockers} from "./content";
 import {useJourney} from "./store";
 import {sceneLoaders,preloadScene} from "./sceneLoaders";
+const MatchPost=lazy(()=>import("@/components/game/MatchPost").then(m=>({default:m.MatchPost})));
 const Bus=lazy(sceneLoaders.bus),Entrance=lazy(sceneLoaders.entrance),Museum=lazy(sceneLoaders.museum),LockerRoom=lazy(sceneLoaders.locker),Tunnel=lazy(sceneLoaders.tunnel),PitchVista=lazy(sceneLoaders.pitch);
 const sequence:SceneId[]=["bus","entrance","museum","locker","tunnel","pitch"];
 const preloaded=new Set<SceneId>();
@@ -76,14 +76,15 @@ function SceneReady({scene,onReady}:{scene:SceneId;onReady:(scene:SceneId)=>void
  const {gl,scene:world,camera}=useThree();
  useEffect(()=>{let cancelled=false,frame=0;const done=()=>{if(!cancelled)frame=requestAnimationFrame(()=>{performance.mark("xi-ready:"+scene);onReady(scene);});};
   // Warm programs while the new scene is being rendered; do not block the first visible frame.
-  void gl.compileAsync(world,camera).catch(()=>undefined);done();
-  return()=>{cancelled=true;cancelAnimationFrame(frame);};
+  done();const warm=window.setTimeout(()=>{if(!cancelled)void gl.compileAsync(world,camera).catch(()=>undefined);},350);
+  return()=>{cancelled=true;clearTimeout(warm);cancelAnimationFrame(frame);};
  },[scene,onReady,gl,world,camera]);
  return null;
 }
 export default function SceneStage({scene,selected,onSelect,onFallback,onReady,exiting=false,onExit,onExitComplete}:{scene:SceneId;selected:string|null;onSelect:(id:string)=>void;onFallback:()=>void;onReady:(scene:SceneId)=>void;exiting?:boolean;onExit?:()=>void;onExitComplete?:()=>void}){
  const quality=useJourney(s=>s.quality),discovered=useJourney(s=>s.discovered);
- const [readyScene,setReadyScene]=useState<SceneId|null>(null);
+ const [readyScene,setReadyScene]=useState<SceneId|null>(null),[postReady,setPostReady]=useState(false);
+ useEffect(()=>{if(readyScene===null||quality!=="ultra")return;const timer=window.setTimeout(()=>setPostReady(true),300);return()=>clearTimeout(timer);},[readyScene,quality]);
  const stageReady=useCallback((id:SceneId)=>{setReadyScene(id);onReady(id);},[onReady]);
  useScenePrefetch(scene,readyScene===scene);
  const fallback=<div className="xi-graphics-fallback"><p>3D graphics are unavailable on this device.</p><button onClick={onFallback}>Open accessible portfolio</button></div>;
@@ -99,5 +100,5 @@ export default function SceneStage({scene,selected,onSelect,onFallback,onReady,e
  {scene==="tunnel"&&<Tunnel onSelect={onSelect}/>}
  {scene==="pitch"&&<PitchVista high={quality==="ultra"}/>}
  <CameraMotion scene={scene} selected={selected} exiting={exiting} onExitComplete={onExitComplete}/><SceneReady scene={scene} onReady={stageReady}/>
- </Suspense><AdaptiveDpr high={quality==="ultra"}/><MatchPost high={quality==="ultra"}/></Canvas></Boundary><Loading/></div>;
+ </Suspense><AdaptiveDpr high={quality==="ultra"}/>{quality==="ultra"&&postReady&&<Suspense fallback={null}><MatchPost high/></Suspense>}</Canvas></Boundary><Loading/></div>;
 }

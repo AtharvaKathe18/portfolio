@@ -1,4 +1,5 @@
 "use client";
+import {ClubCrest,Pennant,Scarf,FramedKit} from "./FootballDecor";
 import {useMemo,useEffect,useState} from "react";
 import {LatheGeometry,Vector2} from "three";
 import {useCursor} from "@react-three/drei";
@@ -49,6 +50,7 @@ export default function Museum({selected,discovered,onSelect}:{selected:string|n
  {[-1,1].map(side=><group key={side}>{Array.from({length:6},(_,i)=><Structure key={i} position={[side*8.31,2.25,-5+i*2.12]} size={[.11,4.35,.10]} color="#78623e" metal={.62} roughness={.4}/>)}<Strip position={[side*8.27,.3,0]} size={[.045,.028,13]} color="#d2b27c"/></group>)}
  <pointLight position={[0,3.75,1.2]} color="#fff3d2" intensity={20} distance={13}/>
  <pointLight position={[-5,3.85,1]} color="#fff0ce" intensity={20} distance={14}/>
+ <ClubCrest position={[0,3.02,6.72]} rotation={[0,Math.PI,0]} scale={1.45}/>{[-1,1].map(side=><group key={side}><FramedKit position={[side*8.25,2.25,2.2]} rotation={[0,-side*Math.PI/2,0]} scale={1.14}/><Pennant position={[side*8.25,2.3,-2.1]} rotation={[0,-side*Math.PI/2,0]} scale={1.1}/><Scarf position={[side*5,2.5,6.71]} rotation={[0,Math.PI,0]}/></group>)}
  <pointLight position={[5,3.85,1]} color="#fff0ce" intensity={20} distance={14}/>
  </group>;
 }

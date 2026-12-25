@@ -1,4 +1,5 @@
 "use client";
+import {Pennant,TacticsBoard,Scarf,FramedKit} from "./FootballDecor";
 import {useFrame} from "@react-three/fiber";
 import {useRef,useState} from "react";
 import {Group,MathUtils,Mesh} from "three";
@@ -73,6 +74,7 @@ export default function LockerRoom({selected,onSelect}:{selected:string|null;onS
  <mesh position={[-5.68,.25,3.3]}><icosahedronGeometry args={[.231,0]}/><meshStandardMaterial color="#263139" wireframe roughness={.7}/></mesh>
  <Strip position={[0,3.65,1.8]} size={[10,.045,.09]}/><Strip position={[0,3.65,-2.3]} size={[10,.045,.09]}/>
  <pointLight position={[0,3.4,3]} color="#eddfbf" intensity={34} distance={14}/>
+ {[-1,1].map(side=><group key={side}><TacticsBoard position={[side*6.72,2.35,1.4]} rotation={[0,-side*Math.PI/2,0]} scale={1.05}/><Pennant position={[side*6.72,2.15,-2.1]} rotation={[0,-side*Math.PI/2,0]}/><FramedKit position={[side*4.6,2.0,6.72]} rotation={[0,Math.PI,0]}/></group>)}<Scarf position={[0,2.9,6.72]} rotation={[0,Math.PI,0]}/>
  <pointLight position={[0,3.35,-2.7]} color="#e9cda5" intensity={24} distance={12}/>
  </group>
 }

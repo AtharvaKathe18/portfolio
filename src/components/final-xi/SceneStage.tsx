@@ -43,15 +43,15 @@ function CameraMotion({scene,selected}:{scene:SceneId;selected:string|null}){
  },[base,aim,scene,selected,guided,reset]);
  return null;
 }
-class Boundary extends Component<{children:ReactNode;fallback:ReactNode},{failed:boolean}>{
- state={failed:false};static getDerivedStateFromError(){return {failed:true}};render(){return this.state.failed?this.props.fallback:this.props.children;}
+class Boundary extends Component<{children:ReactNode;fallback:ReactNode;scene:SceneId},{failed:boolean}>{
+ state={failed:false};static getDerivedStateFromError(){return {failed:true}};componentDidUpdate(previous:Readonly<{scene:SceneId}>){if(this.state.failed&&previous.scene!==this.props.scene)this.setState({failed:false});}render(){return this.state.failed?this.props.fallback:this.props.children;}
 }
 function Loading(){const {active,progress}=useProgress();return active?<div className="xi-loading" role="status">Preparing stadium <progress max={100} value={progress}/></div>:null;}
 function SceneReady({scene,onReady}:{scene:SceneId;onReady:(scene:SceneId)=>void}){useEffect(()=>{const frame=requestAnimationFrame(()=>onReady(scene));return()=>cancelAnimationFrame(frame);},[scene,onReady]);return null;}
 export default function SceneStage({scene,selected,onSelect,onFallback,onReady}:{scene:SceneId;selected:string|null;onSelect:(id:string)=>void;onFallback:()=>void;onReady:(scene:SceneId)=>void}){
  const quality=useJourney(s=>s.quality),discovered=useJourney(s=>s.discovered);
  const fallback=<div className="xi-graphics-fallback"><p>3D graphics are unavailable on this device.</p><button onClick={onFallback}>Open accessible portfolio</button></div>;
- return <div className="xi-stage"><Boundary fallback={fallback}><Canvas shadows dpr={quality==="ultra"?[1,2]:[1,1.25]} gl={{antialias:quality!=="ultra",powerPreference:"high-performance"}} camera={{position:path[scene].start,fov:scene==="museum"?60:56,near:.05,far:180}} fallback={fallback}>
+ return <div className="xi-stage"><Boundary fallback={fallback} scene={scene}><Canvas shadows dpr={quality==="ultra"?[1,2]:[1,1.25]} gl={{antialias:quality!=="ultra",powerPreference:"high-performance"}} camera={{position:path[scene].start,fov:scene==="museum"?60:56,near:.05,far:180}} fallback={fallback}>
  {scene==="pitch"?<MatchLighting high={quality==="ultra"}/>:<><color attach="background" args={["#0d151b"]}/><ambientLight intensity={.25}/><hemisphereLight args={["#d8e1f0","#3c332b",.55]}/>
  <Environment resolution={quality==="ultra"?128:64} frames={1} environmentIntensity={.85}><Lightformer form="rect" position={[0,5,2]} rotation={[Math.PI/2,0,0]} scale={[9,6]} intensity={3} color="#f8dec2"/><Lightformer form="rect" position={[-5,2,1]} scale={[3,5]} intensity={2} color="#a9c7e4"/><Lightformer form="rect" position={[5,3,-4]} scale={[3,4]} intensity={2} color="#f2c98d"/></Environment>
  <directionalLight position={[2,6,4]} color="#e7d9c1" intensity={1.4} castShadow shadow-mapSize-width={quality==="ultra"?3072:1024} shadow-mapSize-height={quality==="ultra"?3072:1024} shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={9} shadow-camera-bottom={-9} shadow-bias={-.0002} shadow-normalBias={.015}/></>}

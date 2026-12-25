@@ -4,6 +4,10 @@ import {skillNames,contributions,profile} from "../content";
 export default function Entrance({onSelect}:{onSelect:(id:string)=>void}){
  const displays=[{id:"languages",title:"LANGUAGES",body:skillNames.slice(0,4).join("   /   ")},{id:"systems",title:"SYSTEMS & CLOUD",body:"Linux · AWS · Docker · Networks"},{id:"education",title:"EDUCATION",body:"Pimpri Chinchwad University · 2028"},{id:"opensource",title:"OPEN SOURCE",body:contributions[0]?.company??"Contributions"}];
  return <group><Floor width={10} length={21} position={[0,-.03,-3]}/>
+ <Structure position={[0,1.85,7.5]} size={[10,3.8,.25]} color="#343b41"/>
+ <Structure position={[0,1.43,7.32]} size={[3.4,2.85,.15]} color="#242b31" metal={.45}/>
+ <Label position={[0,3.12,7.23]} rotation={[0,Math.PI,0]} size={.18}>STADIUM ARRIVAL</Label>
+ {Array.from({length:11},(_,i)=><Structure key={i} position={[-4.5+i*.9,1.8,7.32]} size={[.035,3.4,.035]} color="#747675" metal={.32}/>)}
  <Structure position={[0,3.7,-3]} size={[10,.25,21]} color="#292c30"/>
  {[-1,1].map(side=><group key={side}><Structure position={[side*5,1.85,-3]} size={[.24,3.8,21]} color="#55575a"/>
  <Structure position={[side*4.84,.17,-3]} size={[.18,.34,21]} color="#151c23" metal={.3}/>

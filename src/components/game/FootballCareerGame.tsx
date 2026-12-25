@@ -154,7 +154,7 @@ class GraphicsBoundary extends Component<{children:ReactNode;fallback:ReactNode}
   render(){return this.state.failed?this.props.fallback:this.props.children;}
 }
 
-export function FootballCareerGame({onMilestoneComplete,embedded=false,routePath="/matchday"}:{onMilestoneComplete?:()=>void;embedded?:boolean;routePath?:string}={}) {
+export function FootballCareerGame({onMilestoneComplete,embedded=false,routePath="/matchday",graphicsHigh,onGraphicsReady}:{onMilestoneComplete?:()=>void;embedded?:boolean;routePath?:string;graphicsHigh?:boolean;onGraphicsReady?:()=>void}={}) {
   const [stage,setStage]=useState<Stage>("match");
   const [section,setSection]=useState<Section>("profile");
   const [aim,setAim]=useState<Target>({x:2.35,y:1.58});
@@ -168,7 +168,8 @@ export function FootballCareerGame({onMilestoneComplete,embedded=false,routePath
   const [savedLoaded,setSavedLoaded]=useState(false);
   const [ready,setReady]=useState(false);
   const [loaded,setLoaded]=useState(false);
-  const [high,setHigh]=useState(true);
+  const [localHigh,setHigh]=useState(true);
+  const high=graphicsHigh??localHigh;
   const [fullscreen,setFullscreen]=useState(false);
   const shell=useRef<HTMLElement>(null);
   useEffect(()=>{
@@ -185,7 +186,7 @@ export function FootballCareerGame({onMilestoneComplete,embedded=false,routePath
   const reward=Math.min(rewards.length,careerGoals);
   const lastReward=result==="GOAL"&&careerGoals>0&&careerGoals<=rewards.length?rewards[careerGoals-1]:null;
   const busy=shot!==null&&result===null;
-  const onReady=useCallback(()=>setLoaded(true),[]);
+  const onReady=useCallback(()=>{setLoaded(true);onGraphicsReady?.();},[onGraphicsReady]);
   useEffect(()=>{
     const readLocation=()=>{
       const params=new URLSearchParams(window.location.search);

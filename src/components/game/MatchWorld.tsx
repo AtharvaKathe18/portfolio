@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
+import {useExploreCamera} from "@/components/final-xi/useExploreCamera";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import {
   Bone, BufferGeometry, CanvasTexture, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial,
@@ -292,6 +293,7 @@ function BallMesh({ state }: { state: MutableRefObject<MatchState> }) {
 
 function MatchDirector({state,shot,onResult}:{state:MutableRefObject<MatchState>;shot:Shot|null;onResult:(o:Outcome)=>void}){
   const {camera,size}=useThree();
+  const {apply}=useExploreCamera(46,true);
   const reduced=useRef(false);
   const look=useMemo(()=>new Vector3(),[]),cam=useMemo(()=>new Vector3(),[]),cinema=useMemo(()=>new Vector3(),[]),cinemaLook=useMemo(()=>new Vector3(),[]);
   useEffect(()=>{reduced.current=window.matchMedia("(prefers-reduced-motion: reduce)").matches;},[]);
@@ -352,7 +354,7 @@ function MatchDirector({state,shot,onResult}:{state:MutableRefObject<MatchState>
       cam.lerp(cinema,celebration);look.lerp(cinemaLook,celebration);
     }
     camera.position.lerp(cam,reduced.current?1:1-Math.exp(-dt*8));
-    camera.lookAt(look);
+    camera.lookAt(look);apply(dt);
   },-3);
   const segment=useMemo(()=>new Vector3(),[]),nearest=useMemo(()=>new Vector3(),[]);
   useFrame(()=>{
@@ -387,7 +389,7 @@ function MatchDirector({state,shot,onResult}:{state:MutableRefObject<MatchState>
 function AimPlane({ target,onAim,disabled }: {target:Target; onAim:(t:Target)=>void; disabled:boolean}) {
   const aim=(e:ThreeEvent<PointerEvent>)=>{if(disabled)return;e.stopPropagation();onAim({x:clamp(e.point.x,-4.05,4.05),y:clamp(e.point.y,.18,2.85)});};
   return <>
-    <mesh position={[0,1.5,.06]} onPointerDown={aim}>
+    <mesh position={[0,1.5,.06]} onPointerDown={e=>{if(e.button===0&&!e.altKey)aim(e);}}>
       <planeGeometry args={[9,3.7]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/>
     </mesh>
     {!disabled&&<group position={[target.x,target.y,.13]}>

@@ -4,11 +4,29 @@ import type {ThreeElements} from "@react-three/fiber";
 import {useMemo,useEffect} from "react";
 import {CanvasTexture,RepeatWrapping,SRGBColorSpace} from "three";
 type V=[number,number,number];
-export function Structure({position,size,color="#454341",metal=0,roughness=.65,rotation,cast=false}:{position:V;size:V;color?:string;metal?:number;roughness?:number;rotation?:V;cast?:boolean}){
- return <mesh position={position} rotation={rotation} castShadow={cast} receiveShadow><boxGeometry args={size}/><meshStandardMaterial color={color} metalness={metal} roughness={roughness}/></mesh>;
+type Surface="leather"|"wood"|"stone"|"metal";
+const surfaces=new Map<Surface,CanvasTexture>();
+// Small, shared linear-data maps: micro-relief responds to real lighting at close range.
+function surfaceMap(kind:Surface){
+ const existing=surfaces.get(kind);if(existing)return existing;
+ const c=document.createElement("canvas");c.width=c.height=512;const ctx=c.getContext("2d")!;
+ const data=ctx.createImageData(512,512);let seed=32771;
+ for(let y=0;y<512;y++)for(let x=0;x<512;x++){
+  seed=(seed*16807)%2147483647;const noise=seed/2147483647-.5;
+  const grain=kind==="wood"?Math.sin(x*.16+Math.sin(y*.021)*2.4+Math.sin(x*.045)*3)*.22+Math.sin(x*.82+y*.007)*.07:kind==="metal"?Math.sin(y*1.7)*.1:kind==="leather"?Math.sin(x*1.1)*Math.cos(y*1.21)*.08:Math.sin(x*.05)*Math.sin(y*.08)*.08;
+  const v=Math.round(128+255*(grain+noise*(kind==="stone"?.25:.12)));const i=(y*512+x)*4;
+  data.data[i]=data.data[i+1]=data.data[i+2]=v;data.data[i+3]=255;
+ }
+ ctx.putImageData(data,0,0);const t=new CanvasTexture(c);t.wrapS=t.wrapT=RepeatWrapping;t.anisotropy=8;surfaces.set(kind,t);return t;
 }
-export function Bevel({position,size,color="#32363b",metal=0,rough=.62,radius=.045}:{position:V;size:V;color?:string;metal?:number;rough?:number;radius?:number}){
- return <RoundedBox position={position} args={size} radius={radius} smoothness={3} castShadow receiveShadow><meshStandardMaterial color={color} metalness={metal} roughness={rough}/></RoundedBox>;
+
+export function Structure({position,size,color="#454341",metal=0,roughness=.65,rotation,cast=false,surface}:{position:V;size:V;color?:string;metal?:number;roughness?:number;rotation?:V;cast?:boolean;surface?:Surface}){
+ const texture=surfaceMap(surface??(metal>.3?"metal":"stone"));
+ return <mesh position={position} rotation={rotation} castShadow={cast} receiveShadow><boxGeometry args={size}/><meshStandardMaterial color={color} metalness={metal} roughness={roughness} bumpMap={texture} bumpScale={surface==="wood"?.025:metal>.3?.008:.017}/></mesh>;
+}
+export function Bevel({position,size,color="#32363b",metal=0,rough=.62,radius=.045,surface}:{position:V;size:V;color?:string;metal?:number;rough?:number;radius?:number;surface?:Surface}){
+ const texture=surfaceMap(surface??(metal>.3?"metal":"wood"));
+ return <RoundedBox position={position} args={size} radius={radius} smoothness={4} castShadow receiveShadow><meshStandardMaterial color={color} metalness={metal} roughness={rough} bumpMap={texture} bumpScale={surface==="leather"?.018:.012}/></RoundedBox>;
 }
 export function Strip({position,size,color="#dec89d"}:{position:V;size:V;color?:string}){
  return <mesh position={position}><boxGeometry args={size}/><meshStandardMaterial color={color} emissive={color} emissiveIntensity={2.6}/></mesh>;
@@ -28,7 +46,7 @@ export function Label({children,position,size=.16,color="#f5e4c2",rotation=[0,0,
 export function Floor({width,length,color="#4b4945",position=[0,-.07,0]}:{width:number;length:number;color?:string;position?:V}){
  const map=useMemo(()=>{const c=document.createElement("canvas");c.width=c.height=256;const ctx=c.getContext("2d")!;let n=42;ctx.fillStyle="#aaa8a3";ctx.fillRect(0,0,256,256);for(let i=0;i<9500;i++){n=(n*16807)%2147483647;const x=n%256;n=(n*16807)%2147483647;const y=n%256;ctx.fillStyle=i%2?"#ffffff11":"#11111113";ctx.fillRect(x,y,1+(i%3),1+(i%2));}ctx.strokeStyle="#36363833";ctx.lineWidth=2;ctx.strokeRect(0,0,256,256);const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;t.wrapS=t.wrapT=RepeatWrapping;t.repeat.set(width/1.4,length/1.4);t.anisotropy=8;return t;},[width,length]);
  useEffect(()=>()=>map.dispose(),[map]);
- return <mesh position={position} rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[width,length]}/><meshStandardMaterial color={color} map={map} metalness={.18} roughness={.43}/></mesh>;
+ return <mesh position={position} rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[width,length]}/><meshStandardMaterial color={color} map={map} bumpMap={map} bumpScale={.045} metalness={.09} roughness={.59}/></mesh>;
 }
 export function Glass(props:ThreeElements["mesh"]){return <mesh {...props}><boxGeometry args={[1,1,.02]}/><meshPhysicalMaterial color="#ccdde5" transparent opacity={.085} roughness={.09} metalness={.12} depthWrite={false}/></mesh>}
 export function WallPanel({position,size,color="#252b32"}:{position:V;size:V;color?:string}){return <><Structure position={position} size={size} color={color} roughness={.48}/><Strip position={[position[0],position[1]+size[1]/2-.035,position[2]+size[2]/2+.009]} size={[size[0]-.12,.018,.018]}/></>}

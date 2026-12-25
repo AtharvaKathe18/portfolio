@@ -35,6 +35,11 @@ function Locker({project,index,active,onSelect}:{project:ProjectEntry;index:numb
 }
 export default function LockerRoom({selected,onSelect}:{selected:string|null;onSelect:(id:string)=>void}){
  return <group><Floor width={14} length={14} color="#4f504b"/>
+ <Structure position={[0,1.9,7]} size={[14,3.8,.22]} color="#35393c"/>
+ {Array.from({length:14},(_,i)=><Structure key={i} surface="wood" position={[-6.5+i,1.9,6.86]} size={[.10,3.65,.11]} color="#796246"/>)}
+ <Strip position={[0,3.58,6.75]} size={[13,.04,.05]}/>
+ <Bevel position={[-3.7,.49,6.2]} size={[2.5,.19,.65]} color="#6e5039" radius={.06}/>
+ <Bevel position={[3.7,.49,6.2]} size={[2.5,.19,.65]} color="#6e5039" radius={.06}/>
  <Structure position={[0,3.8,0]} size={[14,.19,14]} color="#25292c"/><Structure position={[0,1.9,-4.05]} size={[14,3.8,.18]} color="#393c3c"/>
  {[-1,1].map(side=><group key={side}><Structure position={[side*6.95,1.9,0]} size={[.2,3.8,14]} color="#363839"/><Strip position={[side*6.83,3.57,0]} size={[.045,.055,13]}/></group>)}
  {[-1,1].map(side=><group key={side}>{Array.from({length:11},(_,i)=><Structure key={i} position={[side*6.82,1.9,-5.7+i*1.12]} size={[.06,3.55,.06]} color="#65615a" metal={.36}/>)}<Structure position={[side*6.80,.17,0]} size={[.12,.34,13.7]} color="#262a2c" metal={.4}/></group>)}

@@ -13,3 +13,21 @@ body:has(.xi-shell) .atmosphere-vignette,body:has(.xi-shell) .atmosphere-grain,b
 @media(max-width:700px){.xi-shell:not(.xi-mobile){height:100dvh}.xi-route{display:none}.xi-header{min-height:58px}.xi-scene-info{top:75px;max-width:280px}.xi-scene-info h1{font-size:28px}.xi-scene-info>p:last-of-type{font-size:11px}.xi-vignette{inset:58px 0 48px}.xi-bottom{flex-direction:column;align-items:stretch;bottom:61px}.xi-object-selector{max-width:none}.xi-advance{justify-content:flex-end}.xi-footer{flex-wrap:wrap;justify-content:center;font-size:10px}.xi-dialog{inset:auto 12px 12px;margin:0 auto;width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}.xi-challenge-menu{margin:15px;padding:17px}.xi-challenge-menu h1{font-size:29px}.xi-shot-controls{flex-wrap:wrap;gap:8px}.xi-shot-controls label{flex:1 1 35%}.xi-shot-controls>button{width:100%}}
 @media(prefers-reduced-motion:reduce){.xi-dialog,.xi-map{animation:none}}
 .xi-accessible{min-height:100dvh;background:#111b22;color:#e8e6de;padding:0 clamp(20px,6vw,90px) 80px;font-family:var(--font-inter),Arial,sans-serif}.xi-accessible header{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:25px 0;border-bottom:1px solid #e3c18b40;color:#e3c18b;font-size:12px;font-weight:800}.xi-accessible header nav{display:flex;flex-wrap:wrap;gap:15px}.xi-accessible section{max-width:1350px;margin:auto;padding:40px 0 20px;scroll-margin-top:16px}.xi-accessible h1{font-size:clamp(38px,7vw,75px);font-weight:850;letter-spacing:-.06em;line-height:1.1;margin:12px 0}.xi-accessible h2{font-size:27px;font-weight:800;margin:22px 0}.xi-accessible h3{font-size:17px;color:#e3c18b;font-weight:750;margin:9px 0}.xi-accessible p,.xi-accessible li{font-size:14px;color:#c0cbd1;line-height:1.7;margin:8px 0;max-width:900px}.xi-accessible .xi-accessible-lead{font-size:22px;color:#ebdabe}.xi-accessible-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:15px}.xi-accessible-grid article{background:#1d2b32;border:1px solid #e3c18b2e;padding:20px;border-radius:9px}.xi-accessible-grid article .xi-certificate-preview,.xi-accessible-grid article .xi-project-preview{margin:0 0 15px}.xi-accessible a:focus-visible{outline:2px solid #e3c18b;outline-offset:4px}
+
+/* Camera controls remain outside the canvas event surface. */
+.xi-transition{position:absolute;inset:70px 0 40px;background:#080d12;opacity:0;transition:opacity .48s cubic-bezier(.22,.61,.36,1);z-index:10;pointer-events:none}
+.xi-transition.covered{opacity:1;transition-duration:.24s;pointer-events:auto}
+.xi-camera-controls{position:absolute;z-index:9;top:96px;right:24px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;color:#e7e4dc;font-size:11px;text-shadow:0 1px 7px #000}
+.xi-camera-controls>span{display:flex;align-items:center;gap:7px}
+.xi-camera-controls>div{display:flex;padding:3px;background:#111b24e8;border:1px solid #d9b97a55;border-radius:6px;backdrop-filter:blur(9px)}
+.xi-camera-controls button{width:34px;height:34px;display:grid;place-items:center;color:#e9e1d1;border-radius:4px;transition:background .18s,color .18s}
+.xi-camera-controls button:hover,.xi-camera-controls button:focus-visible{background:#c8ab73;color:#131a1f}
+.xi-camera-controls small{color:#d0d7db;font-size:10px}
+.xi-camera-controls.pitch-menu{left:24px;right:auto;align-items:flex-start}
+.xi-pitch:has(.xi-back-match)~.xi-camera-controls{top:auto;bottom:54px;right:24px}
+.xi-stadium-backdrop>.xi-stage{height:100%;width:100%;position:absolute;inset:0}
+.xi-stadium-backdrop{background:#101820 url('/matchday/night-arena.webp') center/cover}
+.xi-challenge-menu{backdrop-filter:blur(12px);background:#101a21e6}
+@media(max-width:700px){.xi-camera-controls{top:78px;right:9px}.xi-camera-controls>span,.xi-camera-controls small{display:none}.xi-camera-controls button{width:30px;height:30px}.xi-transition{inset:58px 0 40px}.xi-camera-controls.pitch-menu{left:10px;top:65px}}
+@media(prefers-reduced-motion:reduce){.xi-transition,.xi-transition.covered{transition:none}}
+.xi-pitch:has(.xi-back-match)~.xi-camera-controls{bottom:auto;top:43%;right:18px}

@@ -6,12 +6,13 @@ import {useTexture} from "@react-three/drei";
 function Seat({x,z}:{x:number;z:number}){
  return <group position={[x,0,z]}>
  <Structure position={[0,.22,0]} size={[.55,.44,.65]} color="#292d31" metal={.65}/>
- <Bevel position={[0,.51,0]} size={[.81,.24,.84]} color="#24282b" rough={.42} radius={.11}/>
- <Bevel position={[0,.96,.32]} size={[.83,.98,.21]} color="#282c30" rough={.4} radius={.11}/>
- <Bevel position={[0,1.45,.33]} size={[.62,.31,.21]} color="#303337" rough={.38} radius={.09}/>
- <Bevel position={[-.43,.75,.04]} size={[.12,.13,.64]} color="#191d21" radius={.045}/>
- <Bevel position={[.43,.75,.04]} size={[.12,.13,.64]} color="#191d21" radius={.045}/>
+ <Bevel surface="leather" position={[0,.51,0]} size={[.81,.24,.84]} color="#24282b" rough={.42} radius={.11}/>
+ <Bevel surface="leather" position={[0,.96,.32]} size={[.83,.98,.21]} color="#282c30" rough={.4} radius={.11}/>
+ <Bevel surface="leather" position={[0,1.45,.33]} size={[.62,.31,.21]} color="#303337" rough={.38} radius={.09}/>
+ <Bevel surface="leather" position={[-.43,.75,.04]} size={[.12,.13,.64]} color="#191d21" radius={.045}/>
+ <Bevel surface="leather" position={[.43,.75,.04]} size={[.12,.13,.64]} color="#191d21" radius={.045}/>
  <Structure position={[0,.97,.438]} size={[.52,.28,.012]} color="#1d2428" metal={.3}/>
+ {[-1,1].map(side=><group key={side}><Bevel surface="leather" position={[side*.30,1.0,.20]} size={[.13,.76,.13]} color="#353c42" radius={.035}/><Structure position={[side*.31,.98,.274]} size={[.009,.64,.009]} color="#97846b"/><Structure position={[side*.36,.53,-.24]} size={[.055,.07,.33]} color="#24262a" metal={.5}/></group>)}
  <Label position={[0,1.4,.446]} size={.065}>XI</Label>
  </group>;
 }
@@ -21,6 +22,10 @@ export default function Bus({onOpen}:{onOpen:()=>void}){
  <Floor width={5} length={17} color="#303030" position={[0,-.02,-1]}/>
  <Structure position={[0,2.65,-1]} size={[5.15,.18,17]} color="#282a2c" />
  <Structure position={[0,1.35,-9.5]} size={[5.1,2.8,.16]} color="#20262b"/>
+ <Structure position={[0,1.35,7.52]} size={[5.1,2.8,.18]} color="#292e32"/>
+ <Bevel surface="leather" position={[0,1.27,7.38]} size={[4.4,1.62,.18]} color="#24272c" radius={.09}/>
+ <Label position={[0,2.24,7.23]} rotation={[0,Math.PI,0]} size={.13}>FINAL XI · TEAM TRANSPORT</Label>
+ {Array.from({length:9},(_,i)=><group key={i}><Structure position={[0,2.51,6-i*1.78]} size={[.73,.07,.26]} color="#444850" metal={.3}/>{Array.from({length:6},(_,j)=><Structure key={j} position={[0,2.461,6-i*1.78-.1+j*.04]} size={[.59,.012,.012]} color="#121619"/>)}</group>)}
  {[ -1,1].map(side=><group key={side}>
  <Structure position={[side*2.48,.38,-1]} size={[.16,.76,17]} color="#363533"/>
  <Structure position={[side*2.48,2.36,-1]} size={[.22,.47,17]} color="#353432"/>

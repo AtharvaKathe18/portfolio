@@ -35,6 +35,10 @@ function Exhibit({item,index,active,discovered,onSelect}:{item:TrophyEntry;index
 }
 export default function Museum({selected,discovered,onSelect}:{selected:string|null;discovered:string[];onSelect:(id:string)=>void}){
  return <group><Floor width={17} length={14} color="#4e4941"/>
+ <Structure position={[0,2.25,7]} size={[17,4.5,.22]} color="#303236"/>
+ {Array.from({length:15},(_,i)=><Structure key={i} surface="wood" position={[-7.7+i*1.1,2.22,6.86]} size={[.09,4.34,.10]} color="#64503d"/>)}
+ <Bevel position={[0,.5,5.95]} size={[4.4,.30,.73]} color="#282722" radius={.06}/>
+ <Strip position={[0,4.18,6.78]} size={[15.8,.05,.04]}/>
  <Structure position={[0,4.5,0]} size={[17,.2,14]} color="#282a2c"/>
  <Structure position={[0,2.25,-3.8]} size={[17,4.5,.18]} color="#242628" metal={.14}/>
  <Structure position={[0,.35,-3.1]} size={[15.5,.7,1.19]} color="#212325" metal={.25}/>

@@ -4,6 +4,10 @@ import {Floor,Structure,Strip,Label} from "./architecture";
 export default function Tunnel({onSelect}:{onSelect:(id:string)=>void}){
  const stadium=useTexture("/matchday/night-arena.webp");
  return <group><Floor width={7.4} length={24} color="#383b3d" position={[0,-.03,-4]}/>
+ <Structure position={[0,1.85,8]} size={[7.6,3.75,.22]} color="#31393e"/>
+ <Structure position={[0,1.46,7.86]} size={[3.3,2.9,.18]} color="#1b252b" metal={.35}/>
+ <Label position={[0,3.1,7.72]} rotation={[0,Math.PI,0]} size={.16}>DRESSING ROOM</Label>
+ <Strip position={[0,3.49,7.76]} size={[6.7,.04,.05]}/>
  <Structure position={[0,3.7,-4]} size={[7.6,.22,24]} color="#1c2327"/>
  {[-1,1].map(side=><group key={side}>
  <Structure position={[side*3.8,1.83,-4]} size={[.24,3.75,24]} color="#383e40"/>

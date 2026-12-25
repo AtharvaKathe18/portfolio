@@ -1,4 +1,6 @@
 "use client";
+import {useExploreCamera} from "./useExploreCamera";
+import AdaptiveDpr from "./AdaptiveDpr";
 import {Canvas,useFrame} from "@react-three/fiber";
 import {Physics,RigidBody,BallCollider,CuboidCollider,type RapierRigidBody} from "@react-three/rapier";
 import {useGLTF} from "@react-three/drei";
@@ -14,7 +16,7 @@ type Command={id:number;type:"shoot"|"reset"|"cross";settings:ShotSettings};
 type Result="GOAL"|"SAVED"|"MISSED"|"TACKLED"|"TIMING";
 type Runtime={player:FlightPosition;flight:boolean;cross:boolean;age:number;keeperX:number;defenders:FlightPosition[];kickAge:number;previous:FlightPosition;last:number;finished:boolean;moving:boolean;heading:boolean};
 function BodyActor({color,role,pose}:{color:string;role:"keeper"|"defender"|"player";pose:MutableRefObject<Runtime>}){
- const {scene}=useGLTF("/matchday/athlete.glb");const actor=useMemo(()=>{const model=clone(scene),bones:Record<string,Bone>={};model.traverse(o=>{if(o instanceof Bone)bones[o.name]=o;if(o instanceof Mesh){o.castShadow=true;if(o.name.startsWith("KeeperGlove"))o.visible=role==="keeper";if(o.material instanceof MeshStandardMaterial){o.material=o.material.clone();if(o.material.name==="MatchShirt"||o.material.name==="MatchShorts")o.material.color.set(color);}}});return {model,bones};},[scene,color,role]);
+ const {scene}=useGLTF("/matchday/athlete-opt-v1.glb",false,true);const actor=useMemo(()=>{const model=clone(scene),bones:Record<string,Bone>={};model.traverse(o=>{if(o instanceof Bone)bones[o.name]=o;if(o instanceof Mesh){o.castShadow=true;if(o.name.startsWith("KeeperGlove"))o.visible=role==="keeper";if(o.material instanceof MeshStandardMaterial){o.material=o.material.clone();if(o.material.name==="MatchShirt"||o.material.name==="MatchShorts")o.material.color.set(color);}}});return {model,bones};},[scene,color,role]);
  useEffect(()=>()=>actor.model.traverse(o=>{if(o instanceof Mesh&&o.material instanceof MeshStandardMaterial)o.material.dispose();}),[actor]);
  const q=useMemo(()=>new Quaternion(),[]);
  useFrame(({clock})=>{const r=pose.current;const kick=motion.kicks[0];const active=role==="player"&&!r.heading&&r.kickAge>=0&&r.kickAge<kick.duration;const run=role==="player"&&!active&&r.moving;const clip=active||run?kick:motion.saves.right;const i=active?Math.min(clip.frames.length-1,Math.floor(r.kickAge*clip.fps)):run?Math.floor(clock.elapsedTime*clip.fps)%Math.max(1,Math.floor(kick.contact*clip.fps*.83)):0;const frame=clip.frames[i];actor.bones.pelvis.position.fromArray(frame.p);actor.bones.pelvis.position.x=0;actor.bones.pelvis.position.z=0;motion.names.forEach((name,j)=>actor.bones[name]?.quaternion.copy(q.fromArray(frame.q,j*4).normalize()));if(role==="player"&&!active){actor.bones.spine.rotation.z+=Math.sin(clock.elapsedTime*3)*.018;if(r.heading&&r.kickAge>=0&&r.kickAge<.55){const lean=Math.sin(Math.PI*r.kickAge/.55);actor.bones.spine.rotateX(lean*.22);actor.bones.head.rotateX(lean*.16);}}});
@@ -33,6 +35,7 @@ function Simulation({mode,command,onResult,keys,attempt,high}:{mode:Mode;command
  const initial=useCallback(()=>({x:startX,y:.11,z:startZ}),[startX,startZ]);
  const r=useRef<Runtime>({player:{x:startX,y:0,z:startZ+.55},flight:false,cross:false,age:0,keeperX:0,defenders:[{x:-2,y:0,z:19},{x:2,y:0,z:15},{x:0,y:0,z:11}],kickAge:-1,previous:initial(),last:0,finished:false,moving:false,heading:false});
  const aim=useMemo(()=>new Vector3(),[]);
+ const {apply}=useExploreCamera(44,true);
  useFrame(({camera},dt)=>{
   const b=ball.current;if(!b)return;const s=r.current;dt=Math.min(dt,.045);
   const finish=(out:Result)=>{if(s.finished)return;s.finished=true;s.flight=false;s.cross=false;onResult(out);};
@@ -50,7 +53,7 @@ function Simulation({mode,command,onResult,keys,attempt,high}:{mode:Mode;command
   if(player.current)player.current.position.set(s.player.x,0,s.player.z);
   const cameraZ=mode==="breakaway"?s.player.z+6:mode==="final"?16:startZ+6;
   aim.set(mode==="breakaway"?s.player.x*.45:0,1.1,Math.max(0,Math.min(7,s.player.z-10)));
-  camera.position.lerp(new Vector3(mode==="breakaway"?s.player.x+2.1:2.8,3.2,cameraZ),1-Math.exp(-dt*5));camera.lookAt(aim);
+  camera.position.lerp(new Vector3(mode==="breakaway"?s.player.x+2.1:2.8,3.2,cameraZ),1-Math.exp(-dt*5));camera.lookAt(aim);apply(dt);
  });
  return <>
  <RigidBody type="fixed" colliders={false}><CuboidCollider position={[0,-.12,20]} args={[38,.12,50]} friction={.8}/></RigidBody>
@@ -65,7 +68,8 @@ function Simulation({mode,command,onResult,keys,attempt,high}:{mode:Mode;command
  <MatchLighting high={high}/><Stadium/><Pitch high={high}/><MatchPost high={high}/>
  </>;
 }
-export default function ChallengeMatch({mode,onComplete}:{mode:Mode;onComplete:()=>void}){
+function Ready({onReady}:{onReady?:()=>void}){useEffect(()=>{const id=requestAnimationFrame(()=>onReady?.());return()=>cancelAnimationFrame(id);},[onReady]);return null;}
+export default function ChallengeMatch({mode,onComplete,onGraphicsReady}:{mode:Mode;onComplete:()=>void;onGraphicsReady?:()=>void}){
  const high=useJourney(s=>s.quality)==="ultra",keys=useRef(new Set<string>()),serial=useRef(0);
  const [settings,setSettings]=useState<ShotSettings>({aim:2.8,power:mode==="freekick"?36:76,elevation:mode==="freekick"?20:mode==="final"?6:12,curve:0});
  const [command,setCommand]=useState<Command|null>(null),[attempt,setAttempt]=useState(0),[goals,setGoals]=useState(0),[result,setResult]=useState<Result|null>(null),[busy,setBusy]=useState(false),[cross,setCross]=useState(false);
@@ -76,7 +80,7 @@ export default function ChallengeMatch({mode,onComplete}:{mode:Mode;onComplete:(
  useEffect(()=>{if(goals>=target)onComplete();},[goals,target,onComplete]);
  useEffect(()=>{const down=(e:KeyboardEvent)=>{if((e.target as HTMLElement)?.matches("input,button,a"))return;keys.current.add(e.key.toLowerCase());if(e.code==="Space"){e.preventDefault();shoot(mode==="final"?"volley":undefined);}if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key))e.preventDefault();};const up=(e:KeyboardEvent)=>keys.current.delete(e.key.toLowerCase());const clear=()=>keys.current.clear();window.addEventListener("keydown",down);window.addEventListener("keyup",up);window.addEventListener("blur",clear);return()=>{window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",clear)}},[shoot,mode]);
  const next=()=>{issue("reset");setAttempt(a=>a+1);setResult(null);setCross(false);setBusy(false);};
- return <div className="xi-challenge"><Canvas shadows dpr={high?[1,1.6]:[1,1.2]} camera={{position:[2.8,3.2,26],fov:47}} gl={{antialias:false,powerPreference:"high-performance"}}><Suspense fallback={null}><Physics gravity={[0,-9.81,0]} timeStep={1/60}><Simulation key={attempt} mode={mode} attempt={attempt} command={command} keys={keys} onResult={onResult} high={high}/></Physics></Suspense></Canvas>
+ return <div className="xi-challenge"><Canvas shadows dpr={high?[1,2]:[1,1.25]} camera={{position:[2.8,3.2,26],fov:47}} gl={{antialias:false,powerPreference:"high-performance"}}><Suspense fallback={null}><Physics gravity={[0,-9.81,0]} timeStep={1/60}><Simulation key={attempt} mode={mode} attempt={attempt} command={command} keys={keys} onResult={onResult} high={high}/></Physics><Ready onReady={onGraphicsReady}/></Suspense><AdaptiveDpr high={high}/></Canvas>
  <div className="xi-challenge-status"><strong>{goals}/{target} goals</strong><span>{result??(mode==="breakaway"?"WASD / arrows — dribble past defenders, cross the gold line and shoot":mode==="final"?"Call the cross; header when the ball is high, volley when it is lower":"Aim, choose elevation and curve, then shoot")}</span></div>
  <div className="xi-shot-controls">
  {(["aim","power","elevation","curve"] as const).map(k=><label key={k}>{k}<b>{settings[k]}</b><input type="range" min={k==="aim"?-3.3:k==="curve"?-3:k==="elevation"?5:25} max={k==="aim"?3.3:k==="curve"?3:k==="elevation"?32:100} step={(k==="aim"||k==="curve")?.1:1} value={settings[k]} disabled={busy} onChange={e=>setSettings(s=>({...s,[k]:Number(e.target.value)}))}/></label>)}

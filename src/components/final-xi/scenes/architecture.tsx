@@ -1,8 +1,9 @@
 "use client";
 import {RoundedBox} from "@react-three/drei";
 import type {ThreeElements} from "@react-three/fiber";
-import {useMemo,useEffect} from "react";
-import {CanvasTexture,RepeatWrapping,SRGBColorSpace} from "three";
+import {useMemo,useEffect,useLayoutEffect,useRef} from "react";
+import {CanvasTexture,RepeatWrapping,SRGBColorSpace,BoxGeometry,InstancedMesh,Matrix4} from "three";
+import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
 type V=[number,number,number];
 type Surface="leather"|"wood"|"stone"|"metal";
 const surfaces=new Map<Surface,CanvasTexture>();
@@ -50,3 +51,13 @@ export function Floor({width,length,color="#4b4945",position=[0,-.07,0]}:{width:
 }
 export function Glass(props:ThreeElements["mesh"]){return <mesh {...props}><boxGeometry args={[1,1,.02]}/><meshPhysicalMaterial color="#ccdde5" transparent opacity={.085} roughness={.09} metalness={.12} depthWrite={false}/></mesh>}
 export function WallPanel({position,size,color="#252b32"}:{position:V;size:V;color?:string}){return <><Structure position={position} size={size} color={color} roughness={.48}/><Strip position={[position[0],position[1]+size[1]/2-.035,position[2]+size[2]/2+.009]} size={[size[0]-.12,.018,.018]}/></>}
+
+/** Repeated decorative parts share one draw call and geometry/material allocation. */
+export function BatchPart({positions,size,color,metal=0,rough=.58,surface="stone",radius=0,shadow=true}:{positions:V[];size:V;color:string;metal?:number;rough?:number;surface?:Surface;radius?:number;shadow?:boolean}){
+ const ref=useRef<InstancedMesh>(null);
+ const geo=useMemo(()=>radius>0?new RoundedBoxGeometry(...size,3,Math.min(radius,...size.map(v=>v/2))):new BoxGeometry(...size),[size,radius]);
+ const map=surfaceMap(surface);
+ useLayoutEffect(()=>{const m=ref.current;if(!m)return;const matrix=new Matrix4();positions.forEach((p,i)=>{matrix.makeTranslation(...p);m.setMatrixAt(i,matrix);});m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();},[positions]);
+ useEffect(()=>()=>geo.dispose(),[geo]);
+ return <instancedMesh ref={ref} args={[geo,undefined,positions.length]} castShadow={shadow} receiveShadow><meshStandardMaterial color={color} metalness={metal} roughness={rough} bumpMap={map} bumpScale={surface==="leather"?.018:.012}/></instancedMesh>;
+}

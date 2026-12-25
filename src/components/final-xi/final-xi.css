@@ -31,3 +31,7 @@ body:has(.xi-shell) .atmosphere-vignette,body:has(.xi-shell) .atmosphere-grain,b
 @media(max-width:700px){.xi-camera-controls{top:78px;right:9px}.xi-camera-controls>span,.xi-camera-controls small{display:none}.xi-camera-controls button{width:30px;height:30px}.xi-transition{inset:58px 0 40px}.xi-camera-controls.pitch-menu{left:10px;top:65px}}
 @media(prefers-reduced-motion:reduce){.xi-transition,.xi-transition.covered{transition:none}}
 .xi-pitch:has(.xi-back-match)~.xi-camera-controls{bottom:auto;top:43%;right:18px}
+
+.xi-locker-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.xi-locker-actions button{border:1px solid #c8ab735e;border-radius:5px;color:#e7d2a2;background:#15202be8;padding:8px 10px;font-size:11px}
+.xi-locker-actions button:hover,.xi-locker-actions button:focus-visible{background:#e3c18b;color:#172127}

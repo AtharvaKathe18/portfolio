@@ -1,6 +1,7 @@
 "use client";
 
 import { Component, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import AdaptiveDpr from "@/components/final-xi/AdaptiveDpr";
 import { Canvas } from "@react-three/fiber";
 import { ArrowRight, Award, BriefcaseBusiness, CircleHelp, Crosshair, Download, ExternalLink, Goal, Maximize, Minimize, RotateCcw, Shield, Trophy, UserRound, Zap, LockKeyhole, Sparkles, CheckCircle2 } from "lucide-react";
 import Image from "next/image";
@@ -256,7 +257,7 @@ export function FootballCareerGame({onMilestoneComplete,embedded=false,routePath
     {stage==="portfolio"&&<Portfolio section={section} onSection={openPortfolio} progress={reward}/>}
     {stage==="match"&&<div className="fc-match">
       <div className="fc-world">
-        {ready&&<GraphicsBoundary fallback={fallback}><Canvas shadows dpr={high?[1.15,2]:[1,1.25]} camera={{position:[1.9,2.05,17.25],fov:46,near:.05,far:180}} gl={{antialias:false,powerPreference:"high-performance"}} fallback={fallback}><Suspense fallback={null}><MatchWorld high={high} shot={shot} target={aim} onAim={setAim} onResult={onResult} onReady={onReady}/></Suspense></Canvas></GraphicsBoundary>}
+        {ready&&<GraphicsBoundary fallback={fallback}><Canvas shadows dpr={high?[1.15,2]:[1,1.25]} camera={{position:[1.9,2.05,17.25],fov:46,near:.05,far:180}} gl={{antialias:false,powerPreference:"high-performance"}} fallback={fallback}><Suspense fallback={null}><MatchWorld high={high} shot={shot} target={aim} onAim={setAim} onResult={onResult} onReady={onReady}/></Suspense><AdaptiveDpr high={high}/></Canvas></GraphicsBoundary>}
       </div>
       {!loaded&&<div className="fc-loading" role="status"><span className="fc-spinner"/><b>Preparing the stadium</b><button className="fc-link" onClick={()=>openPortfolio()}>Browse portfolio instead <ArrowRight size={15}/></button></div>}
       <div className="fc-match-shade" aria-hidden/>

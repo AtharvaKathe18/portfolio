@@ -5,7 +5,8 @@ import Link from "next/link";
 import {ArrowRight,ChevronLeft,ChevronRight,Monitor,Map,Menu,Check,LockKeyhole,Download,ExternalLink,X,ZoomIn,ZoomOut,RotateCcw,Move} from "lucide-react";
 import {route,profile,trophies,lockers,milestones,type SceneId,type MilestoneId} from "./content";
 import {useJourney} from "./store";
-import {cameraCommand} from "./useExploreCamera";
+import {preloadScene} from "./sceneLoaders";
+import {cameraCommand} from "./cameraCommand";
 import DetailPanel from "./DetailPanel";
 import "./final-xi.css";
 const SceneStage=dynamic(()=>import("./SceneStage"),{ssr:false,loading:()=> <div className="xi-loading">Entering stadium…</div>});
@@ -20,22 +21,24 @@ const controls:Partial<Record<SceneId,FocusOption[]>>={
  tunnel:[{id:"resume",title:"Resume"},{id:"github",title:"GitHub"},{id:"linkedin",title:"LinkedIn"},{id:"contact",title:"Contact"}]
 };
 const descriptions:Record<SceneId,string>={
- bus:"Night arrival. Take your place in the team bus.",entrance:"Explore the stadium's technical and professional displays.",museum:"Select any trophy to reveal the achievement it represents.",locker:"Open a locker to discover the engineering behind each project.",tunnel:"Connect with Atharva before heading onto the pitch.",pitch:"Four challenges. One shared stadium."
+ bus:"Explore the cabin, then click the illuminated door to step off the bus.",entrance:"Explore the stadium's technical and professional displays.",museum:"Select any trophy to reveal the achievement it represents.",locker:"Open a locker to discover the engineering behind each project.",tunnel:"Connect with Atharva before heading onto the pitch.",pitch:"Four challenges. One shared stadium."
 };
 export default function FinalXI(){
  const scene=useJourney(s=>s.scene),go=useJourney(s=>s.go),visited=useJourney(s=>s.visited),quality=useJourney(s=>s.quality),setQuality=useJourney(s=>s.setQuality),guided=useJourney(s=>s.guided),setGuided=useJourney(s=>s.setGuided),discovered=useJourney(s=>s.discovered),discover=useJourney(s=>s.discover),completed=useJourney(s=>s.completed),complete=useJourney(s=>s.complete);
  const [selected,setSelected]=useState<string|null>(null),[open,setOpen]=useState(false),[showMap,setShowMap]=useState(false),[mobile,setMobile]=useState(false),[ready,setReady]=useState(false),[challenge,setChallenge]=useState<MilestoneId|null>(null),[done,setDone]=useState<MilestoneId|null>(null);
  const timer=useRef<ReturnType<typeof setTimeout>|null>(null),navTimer=useRef<ReturnType<typeof setTimeout>|null>(null),coverTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
- const [covered,setCovered]=useState(false);const requestedScene=useRef<SceneId|null>(null);
+ const [covered,setCovered]=useState(false),[exiting,setExiting]=useState(false);const requestedScene=useRef<SceneId|null>(null);
  useEffect(()=>{setMobile(window.matchMedia("(max-width:700px)").matches);setReady(true);},[]);
  useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current);if(navTimer.current)clearTimeout(navTimer.current);if(coverTimer.current)clearTimeout(coverTimer.current)},[]);
  const move=useCallback((id:SceneId)=>{
   if(timer.current)clearTimeout(timer.current);if(navTimer.current)clearTimeout(navTimer.current);if(coverTimer.current)clearTimeout(coverTimer.current);
-  setOpen(false);setShowMap(false);requestedScene.current=id;setCovered(true);
+  preloadScene(id);setOpen(false);setShowMap(false);setExiting(false);requestedScene.current=id;setCovered(true);
   const same=id===useJourney.getState().scene&&!document.querySelector(".xi-back-match");
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   navTimer.current=setTimeout(()=>{setSelected(null);setChallenge(null);setDone(null);go(id);coverTimer.current=setTimeout(()=>{setCovered(false);requestedScene.current=null;},3200);if(same){setCovered(false);requestedScene.current=null;}},reduced?0:260);
  },[go]);
+ const beginExit=useCallback(()=>{if(timer.current)clearTimeout(timer.current);preloadScene("entrance");setOpen(false);setSelected(null);setExiting(true);},[]);
+ const finishExit=useCallback(()=>move("entrance"),[move]);
  const sceneReady=useCallback((id:SceneId)=>{if(requestedScene.current===id){requestedScene.current=null;if(coverTimer.current)clearTimeout(coverTimer.current);setCovered(false);}},[]);
  useEffect(()=>{if(!ready)return;const p=new URLSearchParams(window.location.search);if(p.get("view")==="portfolio"){const section=["profile","projects","awards","contact"].includes(p.get("section")??"")?p.get("section"):"profile";window.location.replace(`/portfolio#${section}`);return;}if(p.get("view")==="play"){move("pitch");return;}const requested=route.find(r=>r.id===p.get("scene"));if(requested)move(requested.id);},[ready,move]);
  const switchChallenge=useCallback((id:MilestoneId|null)=>{
@@ -45,7 +48,7 @@ export default function FinalXI(){
  },[]);
  const matchReady=useCallback(()=>sceneReady("pitch"),[sceneReady]);
  const select=useCallback((id:string)=>{if(timer.current)clearTimeout(timer.current);setSelected(id);setOpen(false);const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;timer.current=setTimeout(()=>{setOpen(true);if(scene==="museum")discover(id);},reduce?0:scene==="museum"||scene==="locker"?950:150);},[scene,discover]);
- const close=()=>{setOpen(false);setSelected(null);};
+ const close=()=>{setOpen(false);if(scene!=="locker")setSelected(null);};
  const index=route.findIndex(s=>s.id===scene);
  const finishPenalty=useCallback(()=>{complete("penalty");setDone("penalty")},[complete]);
  const finishChallenge=useCallback(()=>{if(challenge){complete(challenge);setDone(challenge)}},[challenge,complete]);
@@ -54,11 +57,11 @@ export default function FinalXI(){
  if(mobile)return <div className="xi-shell xi-mobile"><div className="xi-mobile-art"/><div className="xi-mobile-content"><p className="xi-eyebrow">THE FINAL XI</p><h1>{profile.name}</h1><p>{profile.degree} · 2028</p><p>This device is set to lightweight browsing. Explore the full portfolio without loading the 3D stadium.</p><div className="xi-mobile-links">{[["projects","Projects"],["awards","Certificates"],["profile","Profile"],["contact","Contact"]].map(([id,title])=><Link key={id} href={`/portfolio#${id}`}>{title}<ArrowRight size={17}/></Link>)}<a href={profile.resume} download>Download resume <Download size={17}/></a><button onClick={()=>{setMobile(false);setQuality("balanced")}}>Enter 3D stadium <ArrowRight size={17}/></button></div></div></div>;
  return <div className="xi-shell">
  <header className="xi-header"><button className="xi-brand" onClick={()=>move("bus")} aria-label="Return to team bus"><span className="xi-crest">XI</span><span>THE FINAL XI<small>ATHARVA KATHE</small></span></button>
- <nav aria-label="Journey navigation" className="xi-route">{route.map((s,i)=><button key={s.id} className={scene===s.id?"active":""} onClick={()=>move(s.id)} aria-current={scene===s.id?"step":undefined}><span>{visited.includes(s.id)&&scene!==s.id?<Check size={12}/>:String(i+1).padStart(2,"0")}</span>{s.name}</button>)}</nav>
+ <nav aria-label="Journey navigation" className="xi-route">{route.map((s,i)=><button key={s.id} className={scene===s.id?"active":""} onPointerEnter={()=>preloadScene(s.id)} onFocus={()=>preloadScene(s.id)} onClick={()=>move(s.id)} aria-current={scene===s.id?"step":undefined}><span>{visited.includes(s.id)&&scene!==s.id?<Check size={12}/>:String(i+1).padStart(2,"0")}</span>{s.name}</button>)}</nav>
  <div className="xi-header-actions"><button onClick={()=>setQuality(quality==="ultra"?"balanced":"ultra")} aria-label="Change graphics quality"><Monitor size={16}/>{quality==="ultra"?"Ultra":"Balanced"}</button><button onClick={()=>setShowMap(v=>!v)} aria-label="Open journey map"><Menu size={20}/></button></div></header>
- {scene!=="pitch"&&<><SceneStage scene={scene} selected={selected} onSelect={select} onFallback={()=>setMobile(true)} onReady={sceneReady}/><div className="xi-vignette"/><div className="xi-scene-info"><p className="xi-eyebrow">{String(index+1).padStart(2,"0")} / {String(route.length).padStart(2,"0")} · NIGHT ARRIVAL</p><h1>{route[index].name}</h1><p>{descriptions[scene]}</p>{scene==="museum"&&<span className="xi-discovered">{discovered.filter(id=>trophies.some(t=>t.id===id)).length} / {trophies.length} discovered</span>}</div>
- <div className="xi-bottom"><div className="xi-object-selector"><label htmlFor="xi-object">{scene==="museum"?"Choose trophy":scene==="locker"?"Choose locker":"Explore"}</label><select id="xi-object" value={selected??""} onChange={e=>{if(e.target.value)select(e.target.value)}}><option value="" disabled>Select an exhibit</option>{controls[scene]?.map(o=><option value={o.id} key={o.id}>{o.title}</option>)}</select></div>
- <div className="xi-advance">{index>0&&<button aria-label="Previous scene" onClick={()=>move(route[index-1].id)}><ChevronLeft size={20}/></button>}<button className="xi-primary" onClick={()=>move(next.id)}>{scene==="bus"?"Exit the bus":scene==="tunnel"?"Enter the pitch":`Continue to ${next.name.toLowerCase()}`} <ChevronRight size={20}/></button></div></div></>}
+ {scene!=="pitch"&&<><SceneStage scene={scene} selected={selected} onSelect={select} onFallback={()=>setMobile(true)} onReady={sceneReady} exiting={exiting} onExit={beginExit} onExitComplete={finishExit}/><div className="xi-vignette"/><div className="xi-scene-info"><p className="xi-eyebrow">{String(index+1).padStart(2,"0")} / {String(route.length).padStart(2,"0")} · NIGHT ARRIVAL</p><h1>{route[index].name}</h1><p>{descriptions[scene]}</p>{scene==="museum"&&<span className="xi-discovered">{discovered.filter(id=>trophies.some(t=>t.id===id)).length} / {trophies.length} discovered</span>}</div>
+ <div className="xi-bottom"><div className="xi-object-selector"><label htmlFor="xi-object">{scene==="museum"?"Choose trophy":scene==="locker"?"Choose locker":"Explore"}</label><select id="xi-object" value={selected??""} onChange={e=>{if(e.target.value)select(e.target.value)}}><option value="" disabled>Select an exhibit</option>{controls[scene]?.map(o=><option value={o.id} key={o.id}>{o.title}</option>)}</select>{scene==="locker"&&selected&&!open&&<div className="xi-locker-actions"><button onClick={()=>{setOpen(true)}}>View project</button><button onClick={()=>setSelected(null)}>Close locker</button></div>}</div>
+ <div className="xi-advance">{index>0&&<button aria-label="Previous scene" onClick={()=>move(route[index-1].id)}><ChevronLeft size={20}/></button>}<button className="xi-primary" disabled={exiting} onClick={()=>scene==="bus"?beginExit():move(next.id)}>{scene==="bus"?(exiting?"Stepping off the bus…":"Exit the bus"):scene==="tunnel"?"Enter the pitch":`Continue to ${next.name.toLowerCase()}`} <ChevronRight size={20}/></button></div></div></>}
  {scene==="pitch"&&<div className="xi-pitch">
  {challenge?<><button className="xi-back-match" onClick={()=>switchChallenge(null)}><ChevronLeft size={16}/> Challenge selection</button>{challenge==="penalty"?<Penalty onMilestoneComplete={finishPenalty} graphicsHigh={quality==="ultra"} onGraphicsReady={matchReady} embedded/>:<Challenge key={challenge} mode={challenge} onComplete={finishChallenge} onGraphicsReady={matchReady}/>}</>:<div className="xi-challenge-select"><div className="xi-stadium-backdrop"><SceneStage scene="pitch" selected={null} onSelect={select} onFallback={()=>setMobile(true)} onReady={sceneReady}/></div><div className="xi-challenge-menu"><p className="xi-eyebrow">THE PITCH</p><h1>Match milestones</h1><p>Complete each challenge to unlock the next.</p><div className="xi-milestones">{milestones.map((m,i)=>{const unlocked=i===0||completed.includes(milestones[i-1].id);return <button disabled={!unlocked} key={m.id} onClick={()=>switchChallenge(m.id)}><span className="xi-mile-number">{String(i+1).padStart(2,"0")}</span><div><b>{m.name}</b><small>{m.description}</small></div>{completed.includes(m.id)?<Check size={22}/>:unlocked?<ArrowRight size={22}/>:<LockKeyhole size={18}/>}</button>})}</div><Link href="/portfolio#profile">Skip gameplay — view portfolio <ExternalLink size={15}/></Link></div></div>}
  {done&&<div className="xi-milestone-complete" role="status"><Check size={20}/><div><strong>{milestones.find(m=>m.id===done)?.name} complete</strong><span>{done==="final"?"All four milestones completed.":"Next milestone unlocked."}</span></div><button onClick={()=>switchChallenge(null)}>Continue <ArrowRight size={16}/></button></div>}</div>}

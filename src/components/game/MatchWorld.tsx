@@ -118,7 +118,7 @@ function refineFace(source:BufferGeometry,keeper:boolean){
   p.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();return g;
 }
 function Actors({state}:{state:MutableRefObject<MatchState>}) {
-  const {scene}=useGLTF("/matchday/athlete.glb");
+  const {scene}=useGLTF("/matchday/athlete-opt-v1.glb",false,true);
   const shirtMark=useMemo(()=>texture((ctx,w,h)=>{
     ctx.clearRect(0,0,w,h);ctx.fillStyle="#182d51";ctx.font="bold 31px Arial";ctx.textAlign="center";
     ctx.fillText("KATHE",w/2,48,w-18);ctx.font="bold 164px Arial";ctx.fillText("7",w/2,207);
@@ -293,7 +293,7 @@ function BallMesh({ state }: { state: MutableRefObject<MatchState> }) {
 
 function MatchDirector({state,shot,onResult}:{state:MutableRefObject<MatchState>;shot:Shot|null;onResult:(o:Outcome)=>void}){
   const {camera,size}=useThree();
-  const {apply}=useExploreCamera(46,true);
+  const {apply}=useExploreCamera(43,true);
   const reduced=useRef(false);
   const look=useMemo(()=>new Vector3(),[]),cam=useMemo(()=>new Vector3(),[]),cinema=useMemo(()=>new Vector3(),[]),cinemaLook=useMemo(()=>new Vector3(),[]);
   useEffect(()=>{reduced.current=window.matchMedia("(prefers-reduced-motion: reduce)").matches;},[]);

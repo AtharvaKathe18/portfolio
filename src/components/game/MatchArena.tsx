@@ -1,19 +1,13 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
-import { Environment, Lightformer, useTexture } from "@react-three/drei";
+import { useEffect, useMemo,Component,type ReactNode } from "react";
+
+import { Environment, Lightformer, useTexture,useKTX2 } from "@react-three/drei";
 import {
   BoxGeometry, BufferGeometry, CanvasTexture, Color, DoubleSide, Float32BufferAttribute,
   InstancedMesh, Matrix4, MeshBasicMaterial, MeshStandardMaterial, Quaternion, RepeatWrapping,
-  SRGBColorSpace, Vector2, Vector3,
+  SRGBColorSpace, Vector2, Vector3,type Texture,
 } from "three";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
-import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
 
 const rnd = (n:number) => { const r=Math.sin(n*12.9898+78.233)*43758.5453123;return r-Math.floor(r); };
 const pitchMark=(x:number,z:number)=>{
@@ -23,8 +17,21 @@ const pitchMark=(x:number,z:number)=>{
   return h(0,34)||h(16.5,20.16)||h(5.5,9.16)||v(34,0,100)||v(20.16,0,16.5)||v(9.16,0,5.5)||d<.11||(z>16.5&&Math.abs(d-9.15)<.055);
 };
 
-export function Pitch({high}:{high:boolean}) {
-  const [diffuse,normal,roughness]=useTexture(["/matchday/turf-color.webp","/matchday/turf-normal.webp","/matchday/turf-roughness.webp"]);
+const webpTurf=["/matchday/turf-color.webp","/matchday/turf-normal.webp","/matchday/turf-roughness.webp"];
+const ktxTurf=["/matchday/turf-color-v1.ktx2","/matchday/turf-normal-v1.ktx2","/matchday/turf-roughness-v1.ktx2"];
+type PitchOptions={high:boolean;preview?:boolean};
+class TextureFallback extends Component<{children:ReactNode;fallback:ReactNode},{failed:boolean}>{
+ state={failed:false};static getDerivedStateFromError(){return {failed:true};}
+ render(){return this.state.failed?this.props.fallback:this.props.children;}
+}
+function WebpPitch(props:PitchOptions){const maps=useTexture(webpTurf);return <PitchSurface {...props} maps={maps}/>;}
+function KtxPitch(props:PitchOptions){const maps=useKTX2(ktxTurf,"/matchday/basis-v1/");return <PitchSurface {...props} maps={maps}/>;}
+export function Pitch(props:PitchOptions){
+ // Keep original full-resolution maps for Ultra. Balanced uses GPU-compressed
+ // mipmaps, with a standard WebP fallback for unsupported/failed transcodes.
+ return props.high?<WebpPitch {...props}/>:<TextureFallback fallback={<WebpPitch {...props}/>}><KtxPitch {...props}/></TextureFallback>;
+}
+function PitchSurface({high,preview=false,maps:[diffuse,normal,roughness]}:PitchOptions & {maps:Texture[]}) {
   const turf=useMemo(()=>{
     const maps=[diffuse,normal,roughness].map((source,i)=>{
       const t=source.clone();t.wrapS=t.wrapT=RepeatWrapping;t.repeat.set(78/1.05,114/1.05);t.anisotropy=high?12:4;
@@ -65,7 +72,7 @@ export function Pitch({high}:{high:boolean}) {
     }
     const g=new BufferGeometry();g.setAttribute("position",new Float32BufferAttribute(positions,3));g.computeVertexNormals();
     const mat=new MeshStandardMaterial({color:"#ffffff",side:DoubleSide,roughness:.88,emissive:"#41612c",emissiveIntensity:.38,vertexColors:false});
-    const count=high?24000:6500,m=new InstancedMesh(g,mat,count),mx=new Matrix4(),q=new Quaternion(),pos=new Vector3(),scale=new Vector3();
+    const count=preview?3500:high?24000:6500,m=new InstancedMesh(g,mat,count),mx=new Matrix4(),q=new Quaternion(),pos=new Vector3(),scale=new Vector3();
     const palette=["#5b8637","#729a43","#638f39","#507f35","#83a748"].map(c=>new Color(c));
     const white=new Color("#cbd0ad");
     for(let i=0;i<count;i++){
@@ -76,7 +83,7 @@ export function Pitch({high}:{high:boolean}) {
     }
     m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;
     m.receiveShadow=false;m.computeBoundingSphere();return m;
-  },[high]);
+  },[high,preview]);
   useEffect(()=>()=>{blades.geometry.dispose();(blades.material as MeshStandardMaterial).dispose();blades.dispose();},[blades]);
   return <group><mesh rotation={[-Math.PI/2,0,0]} position={[0,0,48]} receiveShadow material={turf.mat}><planeGeometry args={[78,114]}/></mesh><primitive object={blades}/></group>;
 }
@@ -219,40 +226,4 @@ export function MatchLighting({high}:{high:boolean}){
 
 // GPU HDR render pipeline: scene, high-intensity lamp bloom, subtle photographic
 // finishing, anti-aliasing and display transform. One render per animation frame.
-export function MatchPost({high}:{high:boolean}){
-  const {gl,scene,camera,size,viewport}=useThree();
-  const post=useMemo(()=>{
-    const composer=new EffectComposer(gl);const render=new RenderPass(scene,camera);composer.addPass(render);
-    const bloom=new UnrealBloomPass(new Vector2(1,1),.24,.45,1.15);if(high)composer.addPass(bloom);
-    const style=new ShaderPass({
-      uniforms:{tDiffuse:{value:null}},
-      vertexShader:"varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
-      fragmentShader:`uniform sampler2D tDiffuse;varying vec2 vUv;
-      void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 p=vUv-.5;float vignette=1.0-.12*smoothstep(.26,.72,length(p));c.rgb*=vignette;gl_FragColor=c;}`
-    });composer.addPass(style);
-    const output=new OutputPass();composer.addPass(output);
-    const aa=new SMAAPass();if(high)composer.addPass(aa);
-    // Edge-aware detail enhancement after tone mapping and AA. Keep highlights
-    // and strong silhouettes free of the halos produced by an aggressive filter.
-    const sharpen=new ShaderPass({
-      uniforms:{tDiffuse:{value:null},pixel:{value:new Vector2(1,1)}},
-      vertexShader:"varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
-      fragmentShader:`uniform sampler2D tDiffuse; uniform vec2 pixel; varying vec2 vUv;
-      void main(){
-        vec4 c=texture2D(tDiffuse,vUv);
-        vec3 a=texture2D(tDiffuse,vUv+vec2(pixel.x,0.)).rgb,b=texture2D(tDiffuse,vUv-vec2(pixel.x,0.)).rgb;
-        vec3 d=texture2D(tDiffuse,vUv+vec2(0.,pixel.y)).rgb,e=texture2D(tDiffuse,vUv-vec2(0.,pixel.y)).rgb;
-        vec3 lo=min(c.rgb,min(min(a,b),min(d,e))),hi=max(c.rgb,max(max(a,b),max(d,e)));
-        float contrast=max(hi.r-lo.r,max(hi.g-lo.g,hi.b-lo.b));
-        vec3 detail=(c.rgb-(a+b+d+e)*.25)*.35*(1.-smoothstep(.15,.6,contrast));
-        gl_FragColor=vec4(clamp(c.rgb+detail,lo-.015,hi+.015),c.a);
-      }`
-    });if(high)composer.addPass(sharpen);
-    return {composer,render,bloom,style,output,aa,sharpen};
-  },[gl,scene,camera,high]);
-  useEffect(()=>{const dpr=Math.min(viewport.dpr,high?2:1.25);post.composer.setPixelRatio(dpr);post.composer.setSize(size.width,size.height);post.sharpen.uniforms.pixel.value.set(1/Math.max(1,size.width*dpr),1/Math.max(1,size.height*dpr));},[post,viewport.dpr,size.width,size.height,high]);
-  useEffect(()=>()=>{post.composer.dispose();post.render.dispose();post.bloom.dispose();post.style.dispose();post.output.dispose();post.aa.dispose();post.sharpen.dispose();},[post]);
-  useFrame((_,dt)=>post.composer.render(dt),1);
-  return null;
-}
-
+export {MatchPost} from "./MatchPost";

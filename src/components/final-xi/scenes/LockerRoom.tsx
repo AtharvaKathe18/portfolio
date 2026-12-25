@@ -7,9 +7,9 @@ import {Floor,Structure,Bevel,Label,Strip} from "./architecture";
 import {lockers,type ProjectEntry} from "../content";
 export function lockerPosition(i:number):[number,number,number]{return [(i-(lockers.length-1)/2)*2.65,1.48,-3.25];}
 function Locker({project,index,active,onSelect}:{project:ProjectEntry;index:number;active:boolean;onSelect:()=>void}){
- const door=useRef<Group>(null),[hover,setHover]=useState(false);useCursor(hover);
- const {scene}=useGLTF("/matchday/athlete.glb");const jersey=scene.getObjectByName("Jersey");
- useFrame((_,dt)=>{if(door.current)door.current.rotation.y=MathUtils.damp(door.current.rotation.y,active?-1.15:0,5,dt)});
+ const door=useRef<Group>(null),drawer=useRef<Group>(null),[drawerOpen,setDrawerOpen]=useState(false),[hover,setHover]=useState(false);useCursor(hover);
+ const {scene}=useGLTF("/matchday/athlete-opt-v1.glb",false,true);const jersey=scene.getObjectByName("Jersey");
+ useFrame((_,dt)=>{if(door.current)door.current.rotation.y=MathUtils.damp(door.current.rotation.y,active?-1.45:0,5,dt);if(drawer.current)drawer.current.position.z=MathUtils.damp(drawer.current.position.z,drawerOpen?1.46:.87,7,dt);});
  return <group position={lockerPosition(index)} onClick={e=>{e.stopPropagation();onSelect()}} onPointerOver={()=>setHover(true)} onPointerOut={()=>setHover(false)}>
  <Structure position={[0,0,-.37]} size={[2.47,2.87,.13]} color="#252628"/>
  {[-1,1].map(s=><Structure key={s} position={[s*1.2,0,0]} size={[.14,2.88,.90]} color="#6e5237"/>)}
@@ -19,6 +19,14 @@ function Locker({project,index,active,onSelect}:{project:ProjectEntry;index:numb
  <Structure position={[0,.95,0]} size={[2.26,.06,.72]} color="#41392e"/>
  <mesh position={[0,.90,-.14]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.018,.018,1.9,16]}/><meshStandardMaterial color="#bda77a" metalness={.8} roughness={.25}/></mesh>
  {jersey instanceof Mesh&&<mesh geometry={jersey.geometry} position={[0,-.75,-.13]} scale={[1.12,1.12,1.12]} castShadow receiveShadow><meshStandardMaterial color={index%2?"#bfc5c2":"#eee7d9"} roughness={.8}/></mesh>}
+ <group position={[-.68,1.05,-.13]}>
+ {Array.from({length:3},(_,i)=><Bevel key={i} position={[0,i*.07,0]} size={[.49,.075,.38]} color={i===1?"#a7977b":"#d8d4cb"} surface="leather" radius={.022}/>)}
+ </group>
+ <Bevel position={[.63,1.09,-.13]} size={[.55,.23,.36]} color="#132733" surface="leather" radius={.042}/>
+ <mesh position={[.96,.68,-.08]} castShadow><cylinderGeometry args={[.055,.068,.36,16]}/><meshStandardMaterial color="#526b75" metalness={.45} roughness={.31}/></mesh>
+ <mesh position={[.96,.88,-.08]}><cylinderGeometry args={[.055,.055,.035,16]}/><meshStandardMaterial color="#c6c7b9" metalness={.8} roughness={.25}/></mesh>
+ <Structure position={[0,-1.06,-.04]} size={[2.25,.055,.73]} color="#594535" surface="wood"/>
+ {[-.82,.82].map((x,i)=><group key={x} position={[x,-1.24,.08]} rotation={[0,i?-.25:.25,0]}><Bevel position={[0,.035,0]} size={[.31,.10,.52]} color="#1c2127" radius={.045} surface="leather"/><Bevel position={[0,.13,-.07]} size={[.25,.16,.34]} color={index%2?"#a7a9a4":"#ece2d1"} radius={.065} surface="leather"/>{Array.from({length:4},(_,j)=><Structure key={j} position={[0,.215,-.17+j*.053]} size={[.15,.009,.014]} color="#77716a"/>)}</group>)}
  <Label position={[0,.69,.07]} size={.105} width={.6} color="#303e49">XI</Label>
  <Bevel position={[0,-.65,-.12]} size={[1.83,.75,.17]} color="#132734" metal={.25}/>
  <Label position={[0,-.45,-.02]} size={.15} width={1.7}>{project.title}</Label><Label position={[0,-.85,-.02]} size={.09} width={1.7} color="#cbb686">{project.tech.slice(0,3).join(" · ")}</Label>
@@ -30,7 +38,17 @@ function Locker({project,index,active,onSelect}:{project:ProjectEntry;index:numb
  <Label position={[1.16,-.25,.077]} size={.15} width={1.95}>{project.title}</Label>
  </group>
  <Bevel position={[0,-1.25,1.03]} size={[2.38,.18,1.13]} color="#6f5239" radius={.04}/>
- <Structure position={[0,-1.39,1.15]} size={[2.25,.26,.74]} color="#39302a"/>
+ <Structure position={[0,-1.38,.64]} size={[2.25,.28,.14]} color="#39302a"/>
+ <group ref={drawer} position={[0,-1.40,.87]} onClick={e=>{e.stopPropagation();setDrawerOpen(v=>!v);}} onPointerOver={e=>{e.stopPropagation();setHover(true);}} onPointerOut={()=>setHover(false)}>
+ <Structure position={[0,.07,.11]} size={[2.11,.065,.70]} color="#2d302f" surface="wood"/>
+ {[-1,1].map(side=><Structure key={side} position={[side*1.03,.18,.11]} size={[.065,.18,.70]} color="#665342" surface="wood"/>)}
+ <Bevel position={[0,.17,.48]} size={[2.20,.22,.10]} color="#75583a" surface="wood" radius={.023}/>
+ <Bevel position={[0,.19,.55]} size={[.42,.06,.075]} color={drawerOpen?"#f5d18a":"#c6ab77"} metal={.8} radius={.02}/>
+ <Bevel position={[-.57,.17,.12]} size={[.55,.13,.4]} color="#c9c3b6" surface="leather" radius={.04}/>
+ <Bevel position={[.03,.17,.12]} size={[.45,.10,.35]} color="#152b3d" surface="leather" radius={.025}/>
+ <mesh position={[.64,.22,.12]} rotation={[Math.PI/2,0,0]} castShadow><cylinderGeometry args={[.09,.09,.40,24]}/><meshStandardMaterial color="#9faeac" metalness={.5} roughness={.4}/></mesh>
+ </group>
+ 
  </group>;
 }
 export default function LockerRoom({selected,onSelect}:{selected:string|null;onSelect:(id:string)=>void}){
@@ -47,6 +65,12 @@ export default function LockerRoom({selected,onSelect}:{selected:string|null;onS
  {lockers.map((p,i)=><Locker key={p.id} project={p} index={i} active={selected===p.id} onSelect={()=>onSelect(p.id)}/>)}
  <Bevel position={[0,.47,2.9]} size={[7.8,.18,1.05]} color="#756045" radius={.065}/>
  {[-3,0,3].map(x=><Structure key={x} position={[x,.20,2.9]} size={[.15,.4,.78]} color="#22272a" metal={.5}/>)}
+ {[-1,1].map(side=><group key={side} position={[side*5.55,0,1.3]}><Bevel position={[0,.48,0]} size={[.88,.16,3.0]} color="#634b37" surface="wood" radius={.04}/>{[-1,1].map(z=><Structure key={z} position={[0,.22,z*1.15]} size={[.62,.44,.16]} color="#293239" metal={.5}/>)}
+ <Bevel position={[0,.65,-.9]} size={[.62,.22,.79]} color="#1d2931" surface="leather" radius={.07}/>
+ <Bevel position={[0,.66,.6]} size={[.62,.22,.74]} color="#514a43" surface="leather" radius={.07}/>
+ </group>)}
+ <mesh position={[-5.68,.25,3.3]} castShadow><icosahedronGeometry args={[.23,2]}/><meshStandardMaterial color="#e2dfce" roughness={.67}/></mesh>
+ <mesh position={[-5.68,.25,3.3]}><icosahedronGeometry args={[.231,0]}/><meshStandardMaterial color="#263139" wireframe roughness={.7}/></mesh>
  <Strip position={[0,3.65,1.8]} size={[10,.045,.09]}/><Strip position={[0,3.65,-2.3]} size={[10,.045,.09]}/>
  <pointLight position={[0,3.4,3]} color="#eddfbf" intensity={34} distance={14}/>
  <pointLight position={[0,3.35,-2.7]} color="#e9cda5" intensity={24} distance={12}/>

@@ -3,8 +3,7 @@ import {useCallback,useEffect,useMemo,useRef} from "react";
 import {useThree} from "@react-three/fiber";
 import {Euler,MathUtils,PerspectiveCamera,Quaternion} from "three";
 
-export type CameraCommand="in"|"out"|"reset"|"left"|"right"|"up"|"down";
-export function cameraCommand(command:CameraCommand){window.dispatchEvent(new CustomEvent<CameraCommand>("xi-camera",{detail:command}));}
+import type {CameraCommand} from "./cameraCommand";
 const limitPitch=(p:number)=>MathUtils.clamp(p,-Math.PI*.47,Math.PI*.47);
 export function useExploreCamera(baseFov:number, gameplay=false){
  const {camera,gl}=useThree();

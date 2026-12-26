@@ -9,7 +9,7 @@ import {DetailedFootball,DetailedGoal} from "@/components/game/MatchEquipment";
 import {useDetailedAthlete,type ActorRole} from "@/components/game/DetailedAthlete";
 import motion from "@/components/game/soccer-pack-motion.json";
 import {useExploreCamera} from "./useExploreCamera";
-import {canFinish,crossedGoal,shotVelocity,type FlightPosition,type ShotSettings} from "./challenge-physics";
+import {canFinish,crossedGoal,shotVelocity,previewFreeKick,freeKickOrigin,type FlightPosition,type ShotSettings} from "./challenge-physics";
 
 export type Mode="freekick"|"breakaway"|"final";
 export type Command={id:number;type:"shoot"|"cross";settings:ShotSettings};
@@ -80,17 +80,19 @@ function GoalColliders({onPost}:{onPost:()=>void}){
 }
 function AimGuide({settings,mode,origin,r}:{settings:ShotSettings;mode:Mode;origin:FlightPosition;r:MutableRefObject<Runtime>}){
  const marker=useRef<Group>(null),line=useRef<Group>(null);
- const points=useMemo(()=>{
-  const v=shotVelocity(origin,settings),end=Math.min(1.7,origin.z/Math.abs(v.z)),p:[number,number,number][]=[];
-  for(let i=0;i<=40;i++){const t=end*i/40,y=origin.y+v.y*t-4.905*t*t;if(y<.09&&i>0)break;p.push([origin.x+v.x*t+settings.curve*1.25*t*t,Math.max(.12,y),origin.z+v.z*t]);}
-  return p.length>1?p:[p[0],[origin.x,.12,origin.z-.1] as [number,number,number]];
- },[origin,settings]);
- useFrame(()=>{if(marker.current)marker.current.visible=r.current.phase==="ready"||r.current.phase==="cross";if(line.current)line.current.visible=r.current.phase==="ready"&&mode==="freekick";});
- return <><group ref={marker} position={[settings.aim,1.25,.16]}><mesh><ringGeometry args={[.17,.20,40]}/><meshBasicMaterial color="#f5d58a" transparent opacity={.92} depthTest={false}/></mesh><mesh><circleGeometry args={[.025,12]}/><meshBasicMaterial color="#f5d58a" depthTest={false}/></mesh></group><group ref={line}><Line points={points} color="#efcb89" lineWidth={1.3} dashed dashSize={.17} gapSize={.15} transparent opacity={.58}/></group></>;
+ const preview=useMemo(()=>previewFreeKick(origin,settings),[origin,settings]);
+ const points=preview.points,goal=preview.goal,tint=preview.onTarget&&!preview.wallRisk?"#a4ffdd":"#ffcf78";
+ useFrame(()=>{if(marker.current)marker.current.visible=(r.current.phase==="ready"||r.current.phase==="cross")&&(mode!=="freekick"||!!goal);if(line.current)line.current.visible=r.current.phase==="ready"&&mode==="freekick";});
+ return <><group ref={marker} position={mode==="freekick"&&goal?[goal.x,goal.y,.19]:[settings.aim,1.25,.16]} renderOrder={90}>
+ <mesh renderOrder={90}><ringGeometry args={[.23,.37,48]}/><meshBasicMaterial color="#08131c" depthTest={false} depthWrite={false} toneMapped={false}/></mesh>
+ <mesh renderOrder={91}><ringGeometry args={[.26,.32,48]}/><meshBasicMaterial color={mode==="freekick"?tint:"#f5d58a"} depthTest={false} depthWrite={false} toneMapped={false}/></mesh>
+ {[[.39,0,.13,.044],[-.39,0,.13,.044],[0,.39,.044,.13],[0,-.39,.044,.13]].map(([x,y,w,h],i)=><mesh key={i} position={[x,y,0]} renderOrder={92}><planeGeometry args={[w,h]}/><meshBasicMaterial color="#f2f8e9" depthTest={false} depthWrite={false} toneMapped={false}/></mesh>)}
+ <mesh renderOrder={92}><circleGeometry args={[.05,24]}/><meshBasicMaterial color="#ffffff" depthTest={false} depthWrite={false} toneMapped={false}/></mesh></group>
+ <group ref={line}>{points.length>1&&<><Line points={points} color="#0b1720" lineWidth={7} depthTest={false} depthWrite={false} renderOrder={85} toneMapped={false}/><Line points={points} color={tint} lineWidth={3.6} dashed dashSize={.42} gapSize={.18} depthTest={false} depthWrite={false} renderOrder={86} toneMapped={false}/></>}</group></>;
 }
 export default function ChallengeSimulation({mode,command,settings,onResult,onNotice,keys,attempt,high}:{mode:Mode;command:Command|null;settings:ShotSettings;onResult:(r:Result)=>void;onNotice:(message:string)=>void;keys:MutableRefObject<Set<string>>;attempt:number;high:boolean}){
- const startZ=mode==="freekick"?Math.min(26,20+attempt*1.1):mode==="breakaway"?25:10;
- const startX=mode==="freekick"?(attempt%2?-3:2):0;
+ const startZ=mode==="freekick"?freeKickOrigin(attempt).z:mode==="breakaway"?25:10;
+ const startX=mode==="freekick"?freeKickOrigin(attempt).x:0;
  const origin=useMemo(()=>({x:startX,y:ballRadius,z:startZ}),[startX,startZ]);
  const initialPlayer=useMemo(()=>({x:startX,y:0,z:mode==="freekick"?startZ:startZ+.65}),[startX,startZ,mode]);
  const ball=useRef<RapierRigidBody>(null),keeper=useRef<RapierRigidBody>(null),player=useRef<Group>(null),defenders=useRef<(RapierRigidBody|null)[]>([]),defenderGroups=useRef<(Group|null)[]>([]),wall=useRef<(RapierRigidBody|null)[]>([]);
@@ -99,7 +101,7 @@ export default function ChallengeSimulation({mode,command,settings,onResult,onNo
  const cam=useMemo(()=>({position:new Vector3(),look:new Vector3(),target:new Vector3()}),[]);
  const reduced=useRef(false);
  useEffect(()=>{reduced.current=window.matchMedia("(prefers-reduced-motion: reduce)").matches;},[]);
- const {apply}=useExploreCamera(mode==="freekick"?42:43,true);
+ const {apply}=useExploreCamera(mode==="freekick"?38:43,true);
  useFrame(({camera},delta)=>{
   const b=ball.current;if(!b)return;const s=r.current,dt=Math.min(delta,.08);
   const finish=(out:Result)=>{if(s.phase==="result")return;s.phase="result";s.result=out;s.resultAge=0;s.moving=false;if(out==="GOAL"){s.impact={position:copy(b.translation()),age:0};impact.current=s.impact;}if(out==="SAVED")b.setLinvel({x:s.keeperX>.1?1.5:-1.5,y:1.1,z:4},true);};
@@ -163,7 +165,7 @@ export default function ChallengeSimulation({mode,command,settings,onResult,onNo
   if(player.current){player.current.position.set(s.player.x,0,s.player.z);player.current.rotation.y=s.heading;}
   // Cinematic over-the-shoulder framing, then a smooth tracking camera down the ball's flight.
   const bpos=b.translation(),pz=s.player.z,px=s.player.x;
-  if(mode==="freekick"){cam.position.set(startX+2.2,2.18,startZ+4.65);cam.target.set(0,1.32,startZ*.46);}
+  if(mode==="freekick"){cam.position.set(startX+(startX>0?2.0:-2.0),3.5,startZ+7.2);cam.target.set(0,.85,startZ*.42);}
   else if(mode==="breakaway"){cam.position.set(px+1.1,2.65,pz+5.6);cam.target.set(px*.68,1.05,Math.max(0,pz-6.5));}
   else{cam.position.set(2.15,2.15,15.5);cam.target.set(s.phase==="cross"?clamp(bpos.x*.23,-1.7,1.7):0,1.22,6.2);}
   if(!reduced.current&&(s.phase==="flight"||s.phase==="result")&&(!s.result||s.resultAge<1.2)){

@@ -9,7 +9,7 @@ export default function FreeKickAim({attempt,settings,disabled,onChange}:{attemp
  const label=p.ground?"Lands before goal":p.wallRisk?"Wall in projected path":p.onTarget?"Projected on target":"Projected outside goal";
  return <section className="xi-aim-panel" aria-label="Free kick targeting">
  <header><Crosshair size={20}/><div><strong>Goal target</strong><small>{origin.z.toFixed(1)} m · Select a zone</small></div></header>
- <div className="xi-aim-goal" aria-label="Choose a goal target">{presets.map(([name,x,y])=><button type="button" aria-label={"Aim "+name.toLowerCase()} key={name} disabled={disabled} onClick={()=>onChange(targetFreeKick(origin,settings,x,y))}><span>{name}</span></button>)}
+ <div className="xi-aim-goal" data-match-aim aria-label="Choose a goal target">{presets.map(([name,x,y])=><button type="button" aria-label={"Aim "+name.toLowerCase()} key={name} disabled={disabled} onClick={()=>onChange(targetFreeKick(origin,settings,x,y))}><span>{name}</span></button>)}
  {p.goal&&<span className={`xi-goal-marker ${p.onTarget&&!p.wallRisk?"on-target":"off-target"}`} style={{left:clamp((p.goal.x/goalWidth+.5)*100)+"%",top:clamp((1-p.goal.y/goalHeight)*100)+"%"}} aria-hidden="true"><Crosshair size={26}/></span>}
  </div>
  <div className={`xi-aim-feedback ${p.onTarget&&!p.wallRisk?"good":"warn"}`} role="status"><span/>{label}</div>

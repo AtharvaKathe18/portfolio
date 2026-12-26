@@ -69,3 +69,7 @@ body:has(.fc-shell) .atmosphere-vignette,body:has(.fc-shell) .atmosphere-grain,b
 .fc-shell .fc-shoot-button{background:#f4d595;color:#101923;border:1px solid #ffedc8;min-height:48px;font-weight:850}
 @media(max-height:690px){.fc-reward-dialog .fc-reward-art{height:110px}.fc-reward-dialog .fc-reward-image{height:82px}.fc-reward-dialog .fc-reward-info{padding:12px 18px 18px}.fc-reward-dialog .fc-reward-info h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.fc-reward-dialog{animation:none}}
+
+/* Real keyboard shortcuts, visible without covering the pitch. */
+.fc-shoot-panel .fc-key-hint{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:5px;font-size:10px;color:#f3e1bd}
+.fc-key-hint kbd{font-size:10px;font-weight:700;line-height:1.2;font-family:inherit;background:#26384b;border:1px solid #9fabb7;border-bottom-width:2px;border-radius:4px;padding:2px 6px;color:#fff}

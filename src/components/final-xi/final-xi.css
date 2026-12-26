@@ -137,3 +137,9 @@ body:has(.xi-shell) .atmosphere-vignette,body:has(.xi-shell) .atmosphere-grain,b
 .xi-free-kick-side,.xi-aim-panel,.xi-aim-goal{min-width:0}
 .xi-aim-hint{overflow-wrap:anywhere}
 .xi-shell .xi-free-kick .xi-shot-controls{min-width:0;width:100%;max-width:100%;bottom:auto}
+
+.xi-shell .xi-kick-actions kbd{display:inline-flex;align-items:center;justify-content:center;padding:3px 5px;border:1px solid currentColor;border-bottom-width:2px;border-radius:4px;font-family:inherit;font-size:10px;font-weight:700;line-height:1.15;white-space:nowrap;opacity:.9}
+.xi-shell .xi-kick-primary kbd{background:#00000012;color:#26313b}
+.xi-shell .xi-kick-secondary kbd{background:#101a23;color:#ebdbb8}
+@media(max-width:850px){.xi-shell .xi-kick-actions kbd{font-size:9px;padding:2px 4px}.xi-kick-actions{max-width:245px}}
+@media(max-width:700px){.xi-kick-actions{max-width:none;flex-wrap:wrap}.xi-shell .xi-kick-actions button{min-width:0;padding:8px 9px}.xi-shell .xi-kick-actions button svg{width:15px}}

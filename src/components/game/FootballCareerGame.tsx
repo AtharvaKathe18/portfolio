@@ -1,4 +1,5 @@
 "use client";
+import {matchKeyboard,markMatchPointer,clearMatchPointer} from "./keyboard-controls";
 
 import { Component, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import AdaptiveDpr from "@/components/final-xi/AdaptiveDpr";
@@ -173,7 +174,7 @@ export function FootballCareerGame({onMilestoneComplete,onMilestoneContinue,onGr
   const [localHigh,setHigh]=useState(true);
   const high=graphicsHigh??localHigh;
   const [fullscreen,setFullscreen]=useState(false);
-  const shell=useRef<HTMLElement>(null);
+  const shell=useRef<HTMLElement>(null),matchRoot=useRef<HTMLDivElement>(null);
   useEffect(()=>{
     try{const saved=localStorage.getItem("ak-matchday-quality");setHigh(saved?saved==="ultra":!window.matchMedia("(max-width: 760px)").matches);}catch{/* Optional preference */}
     const change=()=>setFullscreen(Boolean(document.fullscreenElement));document.addEventListener("fullscreenchange",change);
@@ -238,9 +239,10 @@ export function FootballCareerGame({onMilestoneComplete,onMilestoneContinue,onGr
   };
   useEffect(()=>{
     const handle=(e:KeyboardEvent)=>{
-      if(stage!=="match"||showHelp||e.altKey||e.ctrlKey||e.metaKey||e.repeat||["INPUT","BUTTON","TEXTAREA","SELECT","A"].includes((e.target as HTMLElement|null)?.tagName??""))return;
-      if(e.code==="Space"){e.preventDefault();if(result)advance();else shoot();return;}
-      if(shot)return;
+      if(stage!=="match"||showHelp)return;
+      const input=matchKeyboard(e,matchRoot.current);if(!input)return;
+      if(input.shoot){e.preventDefault();if(result)advance();else shoot();return;}
+      if(shot||!input.movement)return;
       const steps:Record<string,[number,number]>={ArrowLeft:[-.19,0],ArrowRight:[.19,0],ArrowUp:[0,.13],ArrowDown:[0,-.13]};
       const step=steps[e.key];if(step){e.preventDefault();setAim(a=>({x:Math.max(-4.05,Math.min(4.05,a.x+step[0])),y:Math.max(.18,Math.min(2.85,a.y+step[1]))}));}
     };
@@ -259,7 +261,7 @@ export function FootballCareerGame({onMilestoneComplete,onMilestoneContinue,onGr
       <a className="fc-cv" href="/resume/Atharva_RESUME.pdf" target="_blank" rel="noreferrer"><Download size={16}/> <span>Resume</span></a>
     </header>
     {stage==="portfolio"&&<Portfolio section={section} onSection={openPortfolio} progress={reward}/>}
-    {stage==="match"&&<div className="fc-match">
+    {stage==="match"&&<div ref={matchRoot} onPointerDownCapture={e=>markMatchPointer(e.target)} onBlurCapture={e=>clearMatchPointer(e.target)} className="fc-match">
       <div className="fc-world">
         {ready&&<GraphicsBoundary fallback={fallback}><Canvas shadows dpr={high?[1.15,2]:[1,1.25]} camera={{position:[1.9,2.05,17.25],fov:46,near:.05,far:180}} gl={{antialias:false,powerPreference:"high-performance"}} fallback={fallback}><Suspense fallback={null}><MatchWorld high={high} shot={shot} target={aim} onAim={setAim} onResult={onResult} onReady={onReady}/></Suspense><AdaptiveDpr high={high}/></Canvas></GraphicsBoundary>}
       </div>
@@ -281,18 +283,18 @@ export function FootballCareerGame({onMilestoneComplete,onMilestoneContinue,onGr
       <div className="fc-match-controls">
         <div className="fc-controls-left">
           <div className="fc-control-heading"><span><Crosshair size={16}/> AIM</span><small>Click net or use arrows</small></div>
-          <div className="fc-aim-buttons" aria-label="Aim controls">
+          <div className="fc-aim-buttons" data-match-aim aria-label="Aim controls">
             <button disabled={!!shot||!loaded} aria-label="Aim left" onClick={()=>setAim(a=>({...a,x:Math.max(-4.05,a.x-.35)}))}>←</button>
             <button disabled={!!shot||!loaded} aria-label="Aim up" onClick={()=>setAim(a=>({...a,y:Math.min(2.85,a.y+.24)}))}>↑</button>
             <button disabled={!!shot||!loaded} aria-label="Aim down" onClick={()=>setAim(a=>({...a,y:Math.max(.18,a.y-.24)}))}>↓</button>
             <button disabled={!!shot||!loaded} aria-label="Aim right" onClick={()=>setAim(a=>({...a,x:Math.min(4.05,a.x+.35)}))}>→</button>
           </div>
         </div>
-        <div className="fc-power-panel"><label htmlFor="shot-power">POWER <b>{power}%</b></label><input id="shot-power" type="range" min="20" max="100" value={power} disabled={!!shot||!loaded} onChange={e=>setPower(Number(e.target.value))}/><small>High power reduces accuracy</small></div>
-        <div className="fc-shoot-panel"><button className="fc-button fc-shoot-button" disabled={busy||!loaded} onClick={result?advance:shoot}>{busy?"IN PLAY":result?attempts.length===5?<><RotateCcw size={19}/> Retry</>:<>Next kick <ArrowRight size={18}/></>:<><Goal size={21}/> SHOOT</>}</button><small>Space · {result?"Continue":"Shoot"}</small></div>
+        <div className="fc-power-panel" data-match-aim><label htmlFor="shot-power">POWER <b>{power}%</b></label><input id="shot-power" type="range" min="20" max="100" value={power} disabled={!!shot||!loaded} onChange={e=>setPower(Number(e.target.value))}/><small>High power reduces accuracy</small></div>
+        <div className="fc-shoot-panel" data-match-action><button aria-keyshortcuts="Space F" className="fc-button fc-shoot-button" disabled={busy||!loaded} onClick={result?advance:shoot}>{busy?"IN PLAY":result?attempts.length===5?<><RotateCcw size={19}/> Retry</>:<>Next kick <ArrowRight size={18}/></>:<><Goal size={21}/> SHOOT</>}</button><small className="fc-key-hint"><kbd>Space</kbd><span>or</span><kbd>F</kbd><span>{result?"Continue":"Shoot"}</span></small></div>
       </div>
       <button onClick={()=>openPortfolio(lastReward?.section??"profile")} className="fc-progress"><Trophy size={16}/> <span>{reward}/{rewards.length} career cards · View portfolio</span><ArrowRight size={15}/></button>
-      {showHelp&&<div className="fc-help-backdrop"><div className="fc-help-dialog" role="dialog" aria-modal="true" aria-label="How to play"><h2>Penalty challenge</h2><ul><li>Click or tap inside the goal to aim, or use arrow keys.</li><li>Set power and press Shoot or Space. Very high power reduces accuracy.</li><li>Score as many goals as you can in five attempts.</li><li>Each goal unlocks one new career reward that appears immediately. The full portfolio is always available.</li></ul><button className="fc-button fc-button-gold" onClick={()=>setShowHelp(false)}>Continue <ArrowRight size={16}/></button><button className="fc-link" onClick={()=>openPortfolio()}>View portfolio instead</button></div></div>}
+      {showHelp&&<div className="fc-help-backdrop"><div className="fc-help-dialog" role="dialog" aria-modal="true" aria-label="How to play"><h2>Penalty challenge</h2><ul><li>Click or tap inside the goal to aim, or use arrow keys.</li><li>Set power and press Shoot, Space or F. Very high power reduces accuracy.</li><li>Score as many goals as you can in five attempts.</li><li>Each goal unlocks one new career reward that appears immediately. The full portfolio is always available.</li></ul><button className="fc-button fc-button-gold" onClick={()=>setShowHelp(false)}>Continue <ArrowRight size={16}/></button><button className="fc-link" onClick={()=>openPortfolio()}>View portfolio instead</button></div></div>}
     </div>}
   </section>;
 }

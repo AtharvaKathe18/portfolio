@@ -1,4 +1,5 @@
 "use client";
+import {portfolioHref} from "@/components/final-xi/portfolio-routes";
 import {matchKeyboard,markMatchPointer,clearMatchPointer} from "./keyboard-controls";
 
 import { Component, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -227,7 +228,7 @@ export function FootballCareerGame({onMilestoneComplete,onMilestoneContinue,onGr
   const advance=advanceMilestone?onMilestoneContinue!:nextKick;
   const continueLabel=advanceMilestone?"Continue to Free Kick":attempts.length>=5?"Retry challenge":"Next kick";
   const openPortfolio=(id:Section="profile")=>{
-    if(embedded){window.location.assign(`/portfolio#${id}`);return;}
+    if(embedded){window.location.assign(portfolioHref(id));return;}
     if(stage==="portfolio"&&section===id)return;
     if(stage==="match"){pendingShot.current=false;setShot(null);setResult(null);setLoaded(false);}
     setSection(id);setStage("portfolio");setShowHelp(false);

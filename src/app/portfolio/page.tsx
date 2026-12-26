@@ -1,4 +1,9 @@
 import type {Metadata} from "next";
 import AccessiblePortfolio from "@/components/final-xi/AccessiblePortfolio";
-export const metadata:Metadata={title:"Accessible developer portfolio",description:"Atharva Kathe — education, projects, skills and certificates."};
+
+export const metadata:Metadata={
+  title:"Atharva Kathe | Software Engineering Portfolio",
+  description:"Computer science engineering student focused on software engineering, cloud infrastructure and open-source development.",
+};
+
 export default function PortfolioPage(){return <AccessiblePortfolio/>}

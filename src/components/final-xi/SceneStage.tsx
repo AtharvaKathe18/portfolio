@@ -31,18 +31,18 @@ function useScenePrefetch(scene:SceneId,ready:boolean){
 }
 type V=[number,number,number];
 const path:Record<SceneId,{start:V;end:V;look:V}>={
- bus:{start:[.06,1.65,4.59],end:[0,1.65,.34],look:[.16,1.55,-6.55]},
+ bus:{start:[.04,1.65,3.20],end:[0,1.65,-1.75],look:[.08,1.66,-7.45]},
  entrance:{start:[0,1.7,6.4],end:[0,1.84,1.75],look:[0,1.8,-12]},
  museum:{start:[0,2.3,5.6],end:[0,2.4,3.35],look:[0,2.22,-3]},
  locker:{start:[0,1.85,6.1],end:[0,1.98,4.9],look:[0,1.65,-3.2]},
  tunnel:{start:[0,1.7,6.4],end:[0,1.70,-.6],look:[0,1.7,-15.8]},
  pitch:{start:[-12,7,34],end:[-7,4.2,26],look:[0,1.7,0]}
 };
-const fov=(scene:SceneId)=>scene==="pitch"?46:scene==="museum"?50:scene==="locker"?47:scene==="bus"?53:45;
+const fov=(scene:SceneId)=>scene==="pitch"?46:scene==="museum"?50:scene==="locker"?47:scene==="bus"?43:45;
 function CameraMotion({scene,selected,exiting,onExitComplete}:{scene:SceneId;selected:string|null;exiting:boolean;onExitComplete?:()=>void}){
  const {camera}=useThree();const guided=useJourney(s=>s.guided);
  const aim=useMemo(()=>new Vector3(),[]),base=useMemo(()=>new Vector3(),[]),lastScene=useRef<SceneId|null>(null);
- const {apply,reset}=useExploreCamera(fov(scene));
+ const {apply,reset}=useExploreCamera(scene==="bus"&&exiting?53:fov(scene));
  useFrame((_,dt)=>{camera.position.copy(base);camera.lookAt(aim);apply(dt);});
  useEffect(()=>{
   const spec=path[scene],reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -101,7 +101,7 @@ export default function ChallengeSimulation({mode,command,settings,onResult,onNo
  const cam=useMemo(()=>({position:new Vector3(),look:new Vector3(),target:new Vector3()}),[]);
  const reduced=useRef(false);
  useEffect(()=>{reduced.current=window.matchMedia("(prefers-reduced-motion: reduce)").matches;},[]);
- const {apply}=useExploreCamera(mode==="freekick"?34:43,true);
+ const {apply}=useExploreCamera(mode==="freekick"?38:43,true);
  useFrame(({camera},delta)=>{
   const b=ball.current;if(!b)return;const s=r.current,dt=Math.min(delta,.08);
   const finish=(out:Result)=>{if(s.phase==="result")return;s.phase="result";s.result=out;s.resultAge=0;s.moving=false;if(out==="GOAL"){s.impact={position:copy(b.translation()),age:0};impact.current=s.impact;}if(out==="SAVED")b.setLinvel({x:s.keeperX>.1?1.5:-1.5,y:1.1,z:4},true);};
@@ -165,7 +165,7 @@ export default function ChallengeSimulation({mode,command,settings,onResult,onNo
   if(player.current){player.current.position.set(s.player.x,0,s.player.z);player.current.rotation.y=s.heading;}
   // Cinematic over-the-shoulder framing, then a smooth tracking camera down the ball's flight.
   const bpos=b.translation(),pz=s.player.z,px=s.player.x;
-  if(mode==="freekick"){cam.position.set(startX+(startX>0?2.0:-2.0),3.15,startZ+4.2);cam.target.set(0,1.05,startZ*.34);}
+  if(mode==="freekick"){cam.position.set(startX+(startX>0?2.0:-2.0),3.5,startZ+7.2);cam.target.set(0,.85,startZ*.42);}
   else if(mode==="breakaway"){cam.position.set(px+1.1,2.65,pz+5.6);cam.target.set(px*.68,1.05,Math.max(0,pz-6.5));}
   else{cam.position.set(2.15,2.15,15.5);cam.target.set(s.phase==="cross"?clamp(bpos.x*.23,-1.7,1.7):0,1.22,6.2);}
   if(!reduced.current&&(s.phase==="flight"||s.phase==="result")&&(!s.result||s.resultAge<1.2)){

@@ -131,3 +131,9 @@ body:has(.xi-shell) .atmosphere-vignette,body:has(.xi-shell) .atmosphere-grain,b
 .xi-shell .xi-aim-back{display:flex;align-items:center;justify-content:center;gap:5px;min-height:36px;border:1px solid #a9b8c468;border-radius:6px;background:#233746;color:#f5eee1;font-size:11px;font-weight:650;flex-shrink:0}
 .xi-shell .xi-aim-back:hover{background:#374e5d}
 @media(max-width:700px){.xi-shell .xi-aim-back{min-height:27px;margin-top:5px;width:100%}}
+
+/* Fit the target and action areas even without a global box-sizing reset. */
+.xi-free-kick-side,.xi-free-kick-side *,.xi-shell .xi-free-kick .xi-shot-controls,.xi-shell .xi-free-kick .xi-shot-controls *{box-sizing:border-box}
+.xi-free-kick-side,.xi-aim-panel,.xi-aim-goal{min-width:0}
+.xi-aim-hint{overflow-wrap:anywhere}
+.xi-shell .xi-free-kick .xi-shot-controls{min-width:0;width:100%;max-width:100%;bottom:auto}

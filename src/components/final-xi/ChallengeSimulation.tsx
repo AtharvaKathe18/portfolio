@@ -1,5 +1,5 @@
 "use client";
-import {useFrame} from "@react-three/fiber";
+import {useFrame,useThree} from "@react-three/fiber";
 import {RigidBody,BallCollider,CuboidCollider,type RapierRigidBody} from "@react-three/rapier";
 import {Line} from "@react-three/drei";
 import {useMemo,useRef,useEffect,type MutableRefObject} from "react";
@@ -11,8 +11,11 @@ import motion from "@/components/game/soccer-pack-motion.json";
 import {useExploreCamera} from "./useExploreCamera";
 import {canFinish,crossedGoal,shotVelocity,previewFreeKick,freeKickOrigin,type FlightPosition,type ShotSettings} from "./challenge-physics";
 
+import {combineMovement,type TouchMovement} from "./touch-movement";
+
+export type FinalTiming="wait"|"header"|"volley"|"both"|"closed";
 export type Mode="freekick"|"breakaway"|"final";
-export type Command={id:number;type:"shoot"|"cross";settings:ShotSettings};
+export type Command={id:number;type:"shoot"|"cross";settings:ShotSettings;touchBuffer?:boolean};
 export type Result="GOAL"|"SAVED"|"MISSED"|"TACKLED"|"TIMING"|"POST"|"BLOCKED";
 type Phase="ready"|"cross"|"runup"|"flight"|"result";
 type Clip=typeof motion.kicks[number];
@@ -21,7 +24,7 @@ type Runtime={
  phase:Phase;player:FlightPosition;heading:number;moving:boolean;defenders:Defender[];
  age:number;kickAge:number;kickIndex:number;keeperX:number;keeperTarget:number;saveAge:number;saveClip:keyof typeof motion.saves;
  impact:{position:FlightPosition;age:number}|null;result:Result|null;resultAge:number;reported:boolean;
- previous:FlightPosition;shot:ShotSettings|null;last:number;wallAge:number;goalContact:boolean;keeperContact:boolean;
+ previous:FlightPosition;shot:ShotSettings|null;buffered:{settings:ShotSettings;expires:number}|null;last:number;wallAge:number;goalContact:boolean;keeperContact:boolean;
 };
 const clamp=MathUtils.clamp;
 const ballRadius=.11;
@@ -90,21 +93,23 @@ function AimGuide({settings,mode,origin,r}:{settings:ShotSettings;mode:Mode;orig
  <mesh renderOrder={92}><circleGeometry args={[.05,24]}/><meshBasicMaterial color="#ffffff" depthTest={false} depthWrite={false} toneMapped={false}/></mesh></group>
  <group ref={line}>{points.length>1&&<><Line points={points} color="#0b1720" lineWidth={7} depthTest={false} depthWrite={false} renderOrder={85} toneMapped={false}/><Line points={points} color={tint} lineWidth={3.6} dashed dashSize={.42} gapSize={.18} depthTest={false} depthWrite={false} renderOrder={86} toneMapped={false}/></>}</group></>;
 }
-export default function ChallengeSimulation({mode,command,settings,onResult,onNotice,keys,attempt,high}:{mode:Mode;command:Command|null;settings:ShotSettings;onResult:(r:Result)=>void;onNotice:(message:string)=>void;keys:MutableRefObject<Set<string>>;attempt:number;high:boolean}){
+export default function ChallengeSimulation({mode,command,settings,onResult,onNotice,onTiming,keys,touch,attempt,high}:{mode:Mode;command:Command|null;settings:ShotSettings;onResult:(r:Result)=>void;onNotice:(message:string)=>void;onTiming:(timing:FinalTiming)=>void;keys:MutableRefObject<Set<string>>;touch:MutableRefObject<TouchMovement>;attempt:number;high:boolean}){
  const startZ=mode==="freekick"?freeKickOrigin(attempt).z:mode==="breakaway"?25:10;
  const startX=mode==="freekick"?freeKickOrigin(attempt).x:0;
  const origin=useMemo(()=>({x:startX,y:ballRadius,z:startZ}),[startX,startZ]);
  const initialPlayer=useMemo(()=>({x:startX,y:0,z:mode==="freekick"?startZ:startZ+.65}),[startX,startZ,mode]);
  const ball=useRef<RapierRigidBody>(null),keeper=useRef<RapierRigidBody>(null),player=useRef<Group>(null),defenders=useRef<(RapierRigidBody|null)[]>([]),defenderGroups=useRef<(Group|null)[]>([]),wall=useRef<(RapierRigidBody|null)[]>([]);
- const r=useRef<Runtime>({phase:"ready",player:copy(initialPlayer),heading:Math.PI,moving:false,defenders:[{x:-2,y:0,z:19,heading:0,moving:false},{x:2,y:0,z:15,heading:0,moving:false},{x:0,y:0,z:11,heading:0,moving:false}],age:0,kickAge:-1,kickIndex:attempt%motion.kicks.length,keeperX:0,keeperTarget:0,saveAge:-1,saveClip:"centre",impact:null,result:null,resultAge:0,reported:false,previous:copy(origin),shot:null,last:0,wallAge:-1,goalContact:false,keeperContact:false});
+ const r=useRef<Runtime>({phase:"ready",player:copy(initialPlayer),heading:Math.PI,moving:false,defenders:[{x:-2,y:0,z:19,heading:0,moving:false},{x:2,y:0,z:15,heading:0,moving:false},{x:0,y:0,z:11,heading:0,moving:false}],age:0,kickAge:-1,kickIndex:attempt%motion.kicks.length,keeperX:0,keeperTarget:0,saveAge:-1,saveClip:"centre",impact:null,result:null,resultAge:0,reported:false,previous:copy(origin),shot:null,buffered:null,last:0,wallAge:-1,goalContact:false,keeperContact:false});
  const impact=useRef<{position:FlightPosition;age:number}|null>(null);
  const cam=useMemo(()=>({position:new Vector3(),look:new Vector3(),target:new Vector3()}),[]);
  const reduced=useRef(false);
  useEffect(()=>{reduced.current=window.matchMedia("(prefers-reduced-motion: reduce)").matches;},[]);
- const {apply}=useExploreCamera(mode==="freekick"?38:43,true);
+ const {size}=useThree(),portrait=size.width/Math.max(1,size.height)<1.12;
+ const timing=useRef<FinalTiming>("closed");
+ const {apply}=useExploreCamera(mode==="freekick"?38:portrait?60:43,true);
  useFrame(({camera},delta)=>{
   const b=ball.current;if(!b)return;const s=r.current,dt=Math.min(delta,.08);
-  const finish=(out:Result)=>{if(s.phase==="result")return;s.phase="result";s.result=out;s.resultAge=0;s.moving=false;if(out==="GOAL"){s.impact={position:copy(b.translation()),age:0};impact.current=s.impact;}if(out==="SAVED")b.setLinvel({x:s.keeperX>.1?1.5:-1.5,y:1.1,z:4},true);};
+  const finish=(out:Result)=>{if(s.phase==="result")return;s.phase="result";s.buffered=null;s.result=out;s.resultAge=0;s.moving=false;if(out==="GOAL"){s.impact={position:copy(b.translation()),age:0};impact.current=s.impact;}if(out==="SAVED")b.setLinvel({x:s.keeperX>.1?1.5:-1.5,y:1.1,z:4},true);};
   const launch=()=>{
    if(!s.shot)return; const current=b.translation(),v=shotVelocity(current,s.shot);
    s.phase="flight";s.age=0;s.previous=copy(current);s.keeperContact=false;s.goalContact=false;
@@ -116,26 +121,31 @@ export default function ChallengeSimulation({mode,command,settings,onResult,onNo
    s.saveClip=Math.abs(side)<.5?"centre":low?(side<0?"lowLeft":"lowRight"):(side<0?"left":"right");s.saveAge=-1;
    b.setLinvel(v,true);b.setAngvel({x:-v.z/ballRadius*.28,y:s.shot.curve*7,z:-2},true);
   };
+  const takeShot=(shot:ShotSettings,current:FlightPosition)=>{
+   s.buffered=null;s.shot={...shot};s.kickAge=0;s.moving=false;
+   if(mode==="final"){s.heading=Math.PI;launch();}
+   else{s.player={x:current.x,y:0,z:current.z};s.heading=Math.PI;s.phase="runup";b.setLinvel({x:0,y:0,z:0},true);b.setAngvel({x:0,y:0,z:0},true);}
+  };
   if(command&&command.id!==s.last){
    s.last=command.id;
    if(command.type==="cross"&&mode==="final"&&s.phase==="ready"){s.phase="cross";s.age=0;b.setTranslation({x:-8,y:1.65,z:10},true);b.setLinvel({x:8.6,y:4.1,z:-.25},true);b.setAngvel({x:1,y:3,z:8},true);}
    else if(command.type==="shoot"&&(s.phase==="ready"||s.phase==="cross")){
     const current=b.translation();
-    if(!canFinish(mode,current,s.player,command.settings.technique)){if(mode==="final")finish("TIMING");else onNotice("Dribble beyond the gold shooting line before shooting.");}
-    else{
-     s.shot={...command.settings};s.kickAge=0;s.moving=false;
-     if(mode==="final"){s.heading=Math.PI;launch();}
-     else{s.player={x:current.x,y:0,z:current.z};s.heading=Math.PI;s.phase="runup";b.setLinvel({x:0,y:0,z:0},true);b.setAngvel({x:0,y:0,z:0},true);}
-    }
+    if(!canFinish(mode,current,s.player,command.settings.technique)){
+     // A slightly early touch can be buffered; contact must still be physically reachable.
+     if(mode==="final"&&s.phase==="cross"&&command.touchBuffer)s.buffered={settings:command.settings,expires:s.age+.20};
+     else if(mode==="final")finish("TIMING");
+     else onNotice("Dribble beyond the gold shooting line before shooting.");
+    }else takeShot(command.settings,current);
    }
   }
   if(s.kickAge>=0)s.kickAge+=dt;
   if(s.phase==="runup"&&s.kickAge>=motion.kicks[s.kickIndex].contact)launch();
   if(mode==="breakaway"&&s.phase==="ready"){
-   const k=keys.current,dx=Number(k.has("d")||k.has("arrowright"))-Number(k.has("a")||k.has("arrowleft")),dz=Number(k.has("s")||k.has("arrowdown"))-Number(k.has("w")||k.has("arrowup"));
-   const len=Math.max(1,Math.hypot(dx,dz)),pace=k.has("shift")?6.9:5.35;s.moving=dx!==0||dz!==0;
+   const {x:dx,z:dz,sprint}=combineMovement(keys.current,touch.current);
+   const pace=sprint?6.9:5.35;s.moving=Math.hypot(dx,dz)>.001;
    if(s.moving){const want=Math.atan2(dx,dz);s.heading+=Math.atan2(Math.sin(want-s.heading),Math.cos(want-s.heading))*(1-Math.exp(-dt*12));}
-   s.player.x=clamp(s.player.x+dx/len*pace*dt,-12,12);s.player.z=clamp(s.player.z+dz/len*pace*dt,6,29);
+   s.player.x=clamp(s.player.x+dx*pace*dt,-12,12);s.player.z=clamp(s.player.z+dz*pace*dt,6,29);
    b.setTranslation({x:s.player.x+Math.sin(s.heading)*.62,y:.12,z:s.player.z+Math.cos(s.heading)*.62},true);
    b.setLinvel({x:0,y:0,z:0},true);b.setAngvel({x:s.moving?dz*pace/ballRadius*.35:0,y:0,z:s.moving?-dx*pace/ballRadius*.35:0},true);
    s.defenders.forEach((d,i)=>{
@@ -144,7 +154,22 @@ export default function ChallengeSimulation({mode,command,settings,onResult,onNo
     defenders.current[i]?.setNextKinematicTranslation({x:d.x,y:.88,z:d.z});if(defenderGroups.current[i])defenderGroups.current[i]!.rotation.y=d.heading;if(dist<.68)finish("TACKLED");
    });
   }
-  if(s.phase==="cross"){s.age+=dt;const p=b.translation();if(s.age>2.7||p.x>7)finish("TIMING");}
+  if(s.phase==="cross"){
+   s.age+=dt;const p=b.translation(),queued=s.buffered;
+   if(s.age>2.7||p.x>7)finish("TIMING");
+   else if(queued){
+    if(s.age<=queued.expires&&canFinish(mode,p,s.player,queued.settings.technique))takeShot(queued.settings,p);
+    else if(s.age>=queued.expires)finish("TIMING");
+   }
+  }
+  if(mode==="final"){
+   let next:FinalTiming="closed";
+   if(s.phase==="cross"){
+    const p=b.translation(),header=canFinish(mode,p,s.player,"header"),volley=canFinish(mode,p,s.player,"volley");
+    next=header&&volley?"both":header?"header":volley?"volley":"wait";
+   }
+   if(next!==timing.current){timing.current=next;onTiming(next);}
+  }
   if(s.phase==="flight"){
    s.age+=dt;const p=b.translation(),v=b.linvel(),curve=s.shot?.curve??0;
    b.applyImpulse({x:curve*b.mass()*dt*2.5,y:0,z:0},true);
@@ -166,8 +191,8 @@ export default function ChallengeSimulation({mode,command,settings,onResult,onNo
   // Cinematic over-the-shoulder framing, then a smooth tracking camera down the ball's flight.
   const bpos=b.translation(),pz=s.player.z,px=s.player.x;
   if(mode==="freekick"){cam.position.set(startX+(startX>0?2.0:-2.0),3.5,startZ+7.2);cam.target.set(0,.85,startZ*.42);}
-  else if(mode==="breakaway"){cam.position.set(px+1.1,2.65,pz+5.6);cam.target.set(px*.68,1.05,Math.max(0,pz-6.5));}
-  else{cam.position.set(2.15,2.15,15.5);cam.target.set(s.phase==="cross"?clamp(bpos.x*.23,-1.7,1.7):0,1.22,6.2);}
+  else if(mode==="breakaway"){cam.position.set(px+(portrait?.35:1.1),portrait?3.4:2.65,pz+(portrait?7.8:5.6));cam.target.set(px*.68,1.05,Math.max(0,pz-6.5));}
+  else{cam.position.set(portrait?.65:2.15,portrait?3.2:2.15,portrait?19.5:15.5);cam.target.set(s.phase==="cross"?clamp(bpos.x*(portrait?.32:.23),-2.2,2.2):0,portrait?1.5:1.22,portrait?7.2:6.2);}
   if(!reduced.current&&(s.phase==="flight"||s.phase==="result")&&(!s.result||s.resultAge<1.2)){
    const follow=clamp(s.age*.95,0,.95);cam.position.lerp(cam.look.set(clamp(bpos.x*.24,-1.2,1.2)+1.6,1.93,Math.max(7,bpos.z+4.6)),follow);
    cam.target.lerp(cam.look.set(clamp(bpos.x*.5,-2.5,2.5),clamp(bpos.y,.95,1.8),Math.max(0,bpos.z-3.3)),follow);

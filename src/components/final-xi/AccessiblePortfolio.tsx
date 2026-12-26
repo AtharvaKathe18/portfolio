@@ -1,8 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
-import {ArrowRight,ArrowUpRight,BookOpen,Braces,Cloud,Code2,Database,Download,GitBranch,GitPullRequest,GraduationCap,Mail,MapPin,Server,ShieldCheck,Terminal,Trophy,BriefcaseBusiness,UserRound} from "lucide-react";
+import {ArrowRight,ArrowUpRight,BookOpen,Braces,Cloud,Code2,Database,Download,GitPullRequest,GraduationCap,Mail,MapPin,ShieldCheck,Terminal,Trophy,UserRound} from "lucide-react";
 import {profile,trophies,lockers,skillNames,contributions} from "./content";
 import PortfolioMotion from "./PortfolioMotion";
+import PortfolioTheme from "./PortfolioTheme";
 import CertificateGallery from "./CertificateGallery";
 import "./accessible-portfolio.css";
 import {portfolioHref,type PortfolioPageId} from "./portfolio-routes";
@@ -14,32 +15,54 @@ const skillGroups=[
  {title:"Engineering foundations",icon:Terminal,names:["Git","GitHub","GitHub Actions","CI/CD","Operating Systems","DBMS","Computer Networks","HTTP"]},
 ];
 const nav: {id:PortfolioPageId; label:string}[] = [
- {id:"profile",label:"About"},
+ {id:"profile",label:"Home"},
  {id:"projects",label:"Projects"},
  {id:"skills",label:"Skills"},
  {id:"experience",label:"Experience"},
  {id:"certifications",label:"Certifications"},
  {id:"contact",label:"Contact"},
 ];
-const overview = [
- {id:"projects",title:"Projects",description:"Software projects, architecture, contributions and live demos.",icon:Braces},
- {id:"skills",title:"Technical skills",description:"Programming, cloud infrastructure, backend and computer science.",icon:Code2},
- {id:"experience",title:"Experience & education",description:"Open-source contributions and academic background.",icon:BriefcaseBusiness},
- {id:"certifications",title:"Certifications",description:"Original certificates, achievements and downloadable documents.",icon:ShieldCheck},
- {id:"contact",title:"Contact",description:"Resume, professional profiles and internship enquiries.",icon:Mail},
-] as const;
-
 function ProfilePage(){
+ const featured=lockers.slice(0,2);
  return <>
- <section className="ap-hero" id="profile">
- <div className="ap-hero-copy"><p className="ap-kicker"><span className="ap-available"/> Open to internship opportunities</p><h1>Atharva<span> Kathe.</span></h1><p className="ap-hero-role">Software engineering <span>·</span> Cloud infrastructure <span>·</span> Open source</p><p className="ap-intro">{profile.bio}</p><div className="ap-actions"><Link className="ap-primary" href="/portfolio/projects">View projects <ArrowRight size={19}/></Link><a className="ap-outline" href={profile.resume} download>Download resume <Download size={17}/></a></div><div className="ap-socials">{profile.socials.map(s=><a key={s.label} href={s.href} target="_blank" rel="noreferrer">{s.label}<ArrowUpRight size={14}/></a>)}<a href={"mailto:"+profile.email}>Email <Mail size={14}/></a><Link href="/journey">Interactive stadium <ArrowUpRight size={14}/></Link></div></div>
- <aside className="ap-hero-card" aria-label="Education and professional focus"><div className="ap-hero-card-top"><div className="ap-mark"><Server size={26}/></div><span>PCU / B.TECH</span></div><p className="ap-hero-card-label">Computer Science & Engineering</p><div className="ap-grad">{profile.graduation}<span>Expected graduation</span></div><div className="ap-divider"/><div className="ap-hero-facts"><span><MapPin size={17}/> Pune, Maharashtra, India</span><span><GraduationCap size={18}/> Pimpri Chinchwad University</span><span><GitBranch size={18}/> Open-source contributor</span></div><div className="ap-focus"><span>Current focus</span><strong>C++ · Cloud · Distributed Systems</strong></div></aside>
- </section>
- <section className="ap-overview" aria-labelledby="ap-overview-heading">
-  <h2 id="ap-overview-heading">Explore my portfolio</h2>
-  <div className="ap-overview-grid">{overview.map(item=><Link className="ap-card ap-overview-card" href={portfolioHref(item.id)} key={item.id} data-reveal><item.icon size={24} strokeWidth={1.7}/><div><h3>{item.title}</h3><p>{item.description}</p></div><ArrowUpRight size={18} className="ap-overview-arrow"/></Link>)}</div>
- </section>
- <section className="ap-profile-highlights" aria-labelledby="ap-highlights-heading"><h2 id="ap-highlights-heading">Highlights</h2><ul>{profile.highlights.map(highlight=><li key={highlight}>{highlight}</li>)}</ul></section>
+  <section className="ap-hero" id="profile">
+   <div className="ap-hero-copy">
+    <p className="ap-availability"><span className="ap-available"/> Available for internships</p>
+    <h1>{profile.name}</h1>
+    <p className="ap-hero-role">Computer science engineering student <span>·</span> Software engineering &amp; cloud infrastructure</p>
+    <p className="ap-intro">{profile.bio}</p>
+    <div className="ap-actions"><Link className="ap-primary" href="/portfolio/projects">Explore projects <ArrowRight size={17}/></Link><a className="ap-outline" href={profile.resume} download><Download size={16}/> Resume</a></div>
+    <div className="ap-socials">{profile.socials.map(s=><a key={s.label} href={s.href} target="_blank" rel="noreferrer">{s.label}<ArrowUpRight size={14}/></a>)}<Link href="/portfolio/contact">Contact <ArrowRight size={14}/></Link></div>
+   </div>
+   <aside className="ap-profile-facts" aria-label="Academic and professional background">
+    <p className="ap-facts-label">At a glance</p>
+    <dl>
+     <div><dt>Education</dt><dd>B.Tech Computer Science &amp; Engineering</dd><dd className="ap-secondary">Pimpri Chinchwad University</dd></div>
+     <div><dt>Graduation</dt><dd>{profile.graduation}</dd><dd className="ap-secondary">8.51 / 10 CGPA</dd></div>
+     <div><dt>Focus</dt><dd>C++ · Cloud · Distributed Systems</dd></div>
+     <div><dt>Location</dt><dd>Pune, Maharashtra, India</dd></div>
+    </dl>
+   </aside>
+  </section>
+  <section className="ap-home-section" aria-labelledby="ap-work-heading">
+   <div className="ap-home-heading"><h2 id="ap-work-heading">Selected engineering work</h2><Link className="ap-text-link" href="/portfolio/projects">All projects <ArrowRight size={16}/></Link></div>
+   <div className="ap-featured-grid">{featured.map(p=><article className="ap-card ap-featured" key={p.id} data-reveal>
+    {p.image&&<Link className="ap-featured-image" href={`/portfolio/projects#${p.id}`}><Image src={p.image} alt={p.title+" application screenshot"} fill sizes="(max-width: 700px) 90vw, 460px" style={{objectFit:"contain"}}/></Link>}
+    <div><h3>{p.title}</h3><p>{p.description}</p><div className="ap-tags">{p.tech.slice(0,4).map(t=><span key={t}>{t}</span>)}</div><Link className="ap-text-link" href={`/portfolio/projects#${p.id}`}>Project details <ArrowRight size={15}/></Link></div>
+   </article>)}</div>
+  </section>
+  <section className="ap-home-section" aria-labelledby="ap-background-heading">
+   <div className="ap-home-heading"><h2 id="ap-background-heading">Experience &amp; achievements</h2><Link className="ap-text-link" href="/portfolio/experience">Full experience <ArrowRight size={16}/></Link></div>
+   <div className="ap-home-background">
+    <article className="ap-home-summary"><h3>Open-source contributions</h3>{contributions.map(e=><div key={e.id}><p className="ap-accent">{e.company}</p><p>{e.description}</p></div>)}</article>
+    <article className="ap-home-summary"><h3>Academic &amp; technical credentials</h3><ul>{profile.highlights.filter(h=>h.startsWith("Runner-up")).map(h=><li key={h}>{h}</li>)}</ul><Link className="ap-text-link" href="/portfolio/certifications">View certificates &amp; achievements <ArrowRight size={16}/></Link></article>
+   </div>
+  </section>
+  <section className="ap-home-section ap-home-last" aria-labelledby="ap-skills-heading">
+   <div className="ap-home-heading"><h2 id="ap-skills-heading">Technical skills</h2><Link className="ap-text-link" href="/portfolio/skills">Full toolkit <ArrowRight size={16}/></Link></div>
+   <div className="ap-home-skills">{skillGroups.map(g=><div key={g.title}><h3>{g.title}</h3><p>{g.names.filter(n=>skillNames.includes(n)).slice(0,4).join(" · ")}</p></div>)}</div>
+  </section>
+  <div className="ap-home-contact"><div><h2>Let’s connect</h2><p>Open to internship opportunities in software engineering and cloud infrastructure.</p></div><Link className="ap-primary" href="/portfolio/contact">Contact me <ArrowRight size={16}/></Link></div>
  </>;
 }
 
@@ -47,7 +70,7 @@ function ProjectsPage(){
  const projectIcons=[Braces,Database,ShieldCheck,GitPullRequest];
  return (
  <section className="ap-section" id="projects"><div className="ap-section-heading" data-reveal><div><h1>Engineering projects</h1></div><p>Explore the systems, implementation and contributions behind each project.</p></div>
- <div className="ap-project-grid">{lockers.map((p,i)=>{const Icon=projectIcons[i%projectIcons.length];return <article className="ap-project ap-card" key={p.id} data-reveal>
+ <div className="ap-project-grid">{lockers.map((p,i)=>{const Icon=projectIcons[i%projectIcons.length];return <article className="ap-project ap-card" id={p.id} key={p.id} data-reveal>
  {p.image?<div className="ap-project-image"><Image src={p.image} alt={p.title+" application screenshot"} fill sizes="(max-width: 700px) 92vw, (max-width: 1250px) 46vw, 560px" style={{objectFit:"contain"}}/></div>:<div className="ap-project-image ap-project-technical"><div className="ap-tech-pattern"/><div className="ap-project-emblem"><Icon size={43} strokeWidth={1.45}/></div><span>{p.id==="ai-qa"?"Work in progress":"Open-source contribution"}</span><div className="ap-tech-line">{p.tech.slice(0,3).map(t=><b key={t}>{t}</b>)}</div></div>}
  <div className="ap-project-body"><h2>{p.title}</h2><p>{p.description}</p><div className="ap-tags">{p.tech.map(t=><span key={t}>{t}</span>)}</div><details className="ap-project-details"><summary>Implementation & architecture <span aria-hidden>+</span></summary><p>{p.contribution}</p><div className="ap-architecture"><Terminal size={15}/><span>{p.architecture}</span></div></details><div className="ap-project-actions">{p.repo&&<a className="ap-outline" href={p.repo} target="_blank" rel="noreferrer">Repository <ArrowUpRight size={16}/></a>}{p.demo&&<a className="ap-primary" href={p.demo} target="_blank" rel="noreferrer">Live project <ArrowUpRight size={16}/></a>}</div></div>
  </article>;})}</div></section>
@@ -91,9 +114,9 @@ export default function AccessiblePortfolio({page="profile"}:{page?:PortfolioPag
   <PortfolioMotion key={page}/>
   <a className="ap-skip" href="#main-content">Skip to content</a>
   <header className="ap-header"><div className="ap-header-inner">
-   <Link className="ap-brand" href="/portfolio"><span className="ap-monogram">AK</span><span>Atharva Kathe<small>Engineering portfolio</small></span></Link>
+   <Link className="ap-brand" href="/portfolio"><span className="ap-monogram">AK</span><span>Atharva Kathe</span></Link>
    <nav aria-label="Portfolio navigation" className="ap-nav">{nav.map(item=><Link key={item.id} href={portfolioHref(item.id)} aria-current={page===item.id?"page":undefined}>{item.label}</Link>)}</nav>
-   <a className="ap-outline ap-header-resume" href={profile.resume} download><Download size={16}/> Resume</a>
+   <div className="ap-header-actions"><a className="ap-outline ap-header-resume" href={profile.resume} download><Download size={15}/> Resume</a><PortfolioTheme key={page}/></div>
   </div></header>
   <div className="ap-container ap-page-container">
    <div className="ap-page-main" id="main-content" tabIndex={-1}><Page/></div>

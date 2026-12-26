@@ -23,7 +23,7 @@ const controls:Partial<Record<SceneId,FocusOption[]>>={
 const descriptions:Record<SceneId,string>={
  bus:"Software engineering · Cloud infrastructure · Open source",entrance:"Explore the stadium's technical and professional displays.",museum:"Select any trophy to reveal the achievement it represents.",locker:"Open a locker to discover the engineering behind each project.",tunnel:"Connect with Atharva before heading onto the pitch.",pitch:"Four challenges. One shared stadium."
 };
-export default function FinalXI(){
+export default function FinalXI({startInStadium=false}:{startInStadium?:boolean}){
  const scene=useJourney(s=>s.scene),go=useJourney(s=>s.go),visited=useJourney(s=>s.visited),quality=useJourney(s=>s.quality),setQuality=useJourney(s=>s.setQuality),guided=useJourney(s=>s.guided),setGuided=useJourney(s=>s.setGuided),discovered=useJourney(s=>s.discovered),discover=useJourney(s=>s.discover),completed=useJourney(s=>s.completed),complete=useJourney(s=>s.complete);
  const [selected,setSelected]=useState<string|null>(null),[open,setOpen]=useState(false),[showMap,setShowMap]=useState(false),[mobile,setMobile]=useState(false),[webGL,setWebGL]=useState(true),[ready,setReady]=useState(false),[challenge,setChallenge]=useState<MilestoneId|null>(null);
  const timer=useRef<ReturnType<typeof setTimeout>|null>(null),navTimer=useRef<ReturnType<typeof setTimeout>|null>(null),coverTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -33,8 +33,16 @@ export default function FinalXI(){
   // creation errors can otherwise leave a blank canvas before R3F's fallback.
   let supported=false;
   try{const probe=document.createElement("canvas").getContext("webgl2");supported=Boolean(probe);probe?.getExtension("WEBGL_lose_context")?.loseContext();}catch{/* WebGL is blocked or unavailable. */}
-  setWebGL(supported);setMobile(!supported||window.matchMedia("(max-width:700px), (pointer:coarse) and (max-width:1024px)").matches);setReady(true);
- },[]);
+  const smallScreen=window.matchMedia("(max-width:700px), (pointer:coarse) and (max-width:1024px)").matches;
+  const params=new URLSearchParams(window.location.search);
+  const directEntry=startInStadium||params.get("view")==="play"||route.some(r=>r.id===params.get("scene"));
+  // An explicit stadium link is an opt-in to 3D, even on touch devices.
+  if(supported&&directEntry){
+   go("bus");
+   if(smallScreen)setQuality("balanced");
+  }
+  setWebGL(supported);setMobile(!supported||(smallScreen&&!directEntry));setReady(true);
+ },[startInStadium,go,setQuality]);
  useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current);if(navTimer.current)clearTimeout(navTimer.current);if(coverTimer.current)clearTimeout(coverTimer.current)},[]);
  const move=useCallback((id:SceneId)=>{
   if(timer.current)clearTimeout(timer.current);if(navTimer.current)clearTimeout(navTimer.current);if(coverTimer.current)clearTimeout(coverTimer.current);

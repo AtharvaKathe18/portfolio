@@ -8,11 +8,11 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
-export function MatchPost({high}:{high:boolean}){
+export function MatchPost({high,interior=false}:{high:boolean;interior?:boolean}){
   const {gl,scene,camera,size,viewport}=useThree();
   const post=useMemo(()=>{
     const composer=new EffectComposer(gl);const render=new RenderPass(scene,camera);composer.addPass(render);
-    const bloom=high?new UnrealBloomPass(new Vector2(1,1),.24,.45,1.15):null;if(bloom)composer.addPass(bloom);
+    const bloom=high?new UnrealBloomPass(new Vector2(1,1),interior?.13:.24,interior?.26:.45,interior?1.60:1.15):null;if(bloom)composer.addPass(bloom);
     const style=new ShaderPass({
       uniforms:{tDiffuse:{value:null}},
       vertexShader:"varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
@@ -38,7 +38,7 @@ export function MatchPost({high}:{high:boolean}){
       }`
     }):null;if(sharpen)composer.addPass(sharpen);
     return {composer,render,bloom,style,output,aa,sharpen};
-  },[gl,scene,camera,high]);
+  },[gl,scene,camera,high,interior]);
   useEffect(()=>{const dpr=Math.min(viewport.dpr,high?2:1.25);post.composer.setPixelRatio(dpr);post.composer.setSize(size.width,size.height);post.sharpen?.uniforms.pixel.value.set(1/Math.max(1,size.width*dpr),1/Math.max(1,size.height*dpr));},[post,viewport.dpr,size.width,size.height,high]);
   useEffect(()=>()=>{post.composer.dispose();post.render.dispose();post.bloom?.dispose();post.style.dispose();post.output.dispose();post.aa?.dispose();post.sharpen?.dispose();},[post]);
   useFrame((_,dt)=>post.composer.render(dt),1);

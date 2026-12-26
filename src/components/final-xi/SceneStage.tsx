@@ -90,7 +90,7 @@ export default function SceneStage({scene,selected,onSelect,onFallback,onReady,e
  const fallback=<div className="xi-graphics-fallback"><p>3D graphics are unavailable on this device.</p><button onClick={onFallback}>Open accessible portfolio</button></div>;
  return <div className="xi-stage"><Boundary fallback={fallback} scene={scene}><Canvas shadows dpr={quality==="ultra"?[1,2]:[1,1.25]} gl={{antialias:quality!=="ultra",powerPreference:"high-performance"}} camera={{position:path[scene].start,fov:fov(scene),near:.05,far:180}} fallback={fallback}>
  {scene!=="pitch"&&<><color attach="background" args={["#0d151b"]}/><ambientLight intensity={.25}/><hemisphereLight args={["#d8e1f0","#3c332b",.55]}/>
- <Environment resolution={quality==="ultra"?256:64} frames={1} environmentIntensity={.92}><Lightformer form="rect" position={[0,5,2]} rotation={[Math.PI/2,0,0]} scale={[9,6]} intensity={3} color="#f8dec2"/><Lightformer form="rect" position={[-5,2,1]} scale={[3,5]} intensity={2} color="#a9c7e4"/><Lightformer form="rect" position={[5,3,-4]} scale={[3,4]} intensity={2} color="#f2c98d"/></Environment>
+ <Environment resolution={quality==="ultra"?256:64} frames={1} environmentIntensity={1.0}><Lightformer form="rect" position={[0,5,2]} rotation={[Math.PI/2,0,0]} scale={[9,6]} intensity={3} color="#f8dec2"/><Lightformer form="rect" position={[-5,2,1]} scale={[3,5]} intensity={2} color="#a9c7e4"/><Lightformer form="rect" position={[5,3,-4]} scale={[3,4]} intensity={2} color="#f2c98d"/><Lightformer form="rect" position={[0,1.5,-6]} scale={[7,1]} intensity={1.6} color="#f9e7c3"/></Environment>
  <directionalLight position={[2,6,4]} color="#e7d9c1" intensity={1.4} castShadow shadow-mapSize-width={quality==="ultra"?3072:1024} shadow-mapSize-height={quality==="ultra"?3072:1024} shadow-camera-left={-13} shadow-camera-right={13} shadow-camera-top={14} shadow-camera-bottom={-14} shadow-bias={-.0002} shadow-normalBias={.012} shadow-camera-far={55} shadow-radius={3}/></>}
  <Suspense fallback={null}>
  {scene==="bus"&&<Bus onOpen={()=>onSelect("identity")} exiting={exiting} onExit={onExit}/>}
@@ -100,5 +100,5 @@ export default function SceneStage({scene,selected,onSelect,onFallback,onReady,e
  {scene==="tunnel"&&<Tunnel onSelect={onSelect}/>}
  {scene==="pitch"&&<PitchVista high={quality==="ultra"}/>}
  <CameraMotion scene={scene} selected={selected} exiting={exiting} onExitComplete={onExitComplete}/><SceneReady scene={scene} onReady={stageReady}/>
- </Suspense><AdaptiveDpr high={quality==="ultra"} supersample={scene!=="pitch"}/>{quality==="ultra"&&postReady&&<Suspense fallback={null}><MatchPost high/></Suspense>}</Canvas></Boundary><Loading/></div>;
+ </Suspense><AdaptiveDpr high={quality==="ultra"} supersample={scene!=="pitch"}/>{quality==="ultra"&&postReady&&<Suspense fallback={null}><MatchPost high interior={scene!=="pitch"}/></Suspense>}</Canvas></Boundary><Loading/></div>;
 }

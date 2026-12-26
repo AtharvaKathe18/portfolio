@@ -40,15 +40,19 @@ export function Bevel({position,size,color="#32363b",metal=0,rough=.62,radius=.0
 export function Strip({position,size,color="#dec89d"}:{position:V;size:V;color?:string}){
  return <mesh position={position}><boxGeometry args={size}/><meshStandardMaterial color={color} emissive={color} emissiveIntensity={2.6}/></mesh>;
 }
-export function Label({children,position,size=.16,color="#f5e4c2",rotation=[0,0,0],width=3}:{children:string;position:V;size?:number;color?:string;rotation?:V;width?:number}){
+export function Label({children,position,size=.16,color="#f5e4c2",rotation=[0,0,0],width=3,maxHeight,maxLines=3}:{children:string;position:V;size?:number;color?:string;rotation?:V;width?:number;maxHeight?:number;maxLines?:number}){
  const label=useMemo(()=>{
   const c=document.createElement("canvas");c.width=1024;c.height=512;const ctx=c.getContext("2d")!;
-  const font=Math.min(115,Math.max(30,size/width*1024));ctx.font=`600 ${font}px Arial`;ctx.fillStyle=color;ctx.textAlign="center";ctx.textBaseline="middle";
-  const words=children.split(" "),lines:string[]=[];let line="";
-  for(const w of words){const next=line?line+" "+w:w;if(ctx.measureText(next).width>990&&line){lines.push(line);line=w;}else line=next;}
-  if(line)lines.push(line);const h=Math.min(500,Math.max(font*1.3,lines.length*font*1.25));c.height=Math.ceil(h);ctx.font=`600 ${font}px Arial`;ctx.fillStyle=color;ctx.textAlign="center";ctx.textBaseline="middle";lines.forEach((l,i)=>ctx.fillText(l,512,h/2+(i-(lines.length-1)/2)*font*1.18,1000));
+  const limit=maxHeight?Math.min(510,maxHeight/width*1024):510;
+  const wrap=(font:number)=>{ctx.font=`600 ${font}px Arial`;const rows:string[]=[],words=children.split(" ");let row="";for(const w of words){const next=row?row+" "+w:w;if(ctx.measureText(next).width>970&&row){rows.push(row);row=w;}else row=next;}if(row)rows.push(row);return rows;};
+  let font=Math.min(150,Math.max(15,size/width*1024)),lines=wrap(font);
+  while(font>15&&(lines.length>maxLines||lines.length*font*1.24>limit)){font-=2;lines=wrap(font);}
+  if(lines.length>maxLines){lines=lines.slice(0,maxLines);lines[maxLines-1]+="…";}
+  const h=Math.ceil(Math.min(510,limit,Math.max(font*1.25,lines.length*font*1.24)));
+  c.height=Math.max(1,h);ctx.font=`600 ${font}px Arial`;ctx.fillStyle=color;ctx.textAlign="center";ctx.textBaseline="middle";
+  lines.forEach((l,i)=>ctx.fillText(l,512,h/2+(i-(lines.length-1)/2)*font*1.16,970));
   const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;t.anisotropy=8;return {t,height:width*c.height/c.width};
- },[children,color,size,width]);
+ },[children,color,size,width,maxHeight,maxLines]);
  useEffect(()=>()=>label.t.dispose(),[label]);
  return <mesh position={position} rotation={rotation}><planeGeometry args={[width,label.height]}/><meshBasicMaterial map={label.t} transparent depthWrite={false} toneMapped={false}/></mesh>;
 }

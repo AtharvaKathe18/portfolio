@@ -63,6 +63,7 @@ export default function Bus({onOpen,exiting,onExit}:{onOpen:()=>void;exiting:boo
  <Structure position={[side*2.48,.38,side===1?.19:-1]} size={[.16,.76,side===1?14.62:17]} color="#363533"/>{side===1&&<Structure position={[2.48,.38,-9.25]} size={[.16,.76,.5]} color="#363533"/>}
  <Structure position={[side*2.48,2.36,-1]} size={[.22,.47,17]} color="#353432"/>
  <Structure position={[side*2.02,2.13,side===1?.19:-1]} size={[.8,.1,side===1?14.62:16]} color="#303135" metal={.4}/>
+ {Array.from({length:8},(_,i)=>{if(side===1&&i===7)return null;const z=5.85-i*1.83;return <group key={i}><Bevel position={[side*2.08,2.29,z]} size={[.71,.24,1.67]} color="#353b40" metal={.27} rough={.42} radius={.045}/><Structure position={[side*1.704,2.25,z]} size={[.035,.07,.29]} color="#9a9e9b" metal={.75}/></group>})}
  <Strip position={[side*1.63,2.5,-1]} size={[.055,.035,16.4]}/>
  {Array.from({length:8},(_,i)=>{const z=5.9-i*1.83;if(side===1&&i===7)return null;return <group key={i}>
  <Structure position={[side*2.48,1.47,z-.92]} size={[.18,1.55,.15]} color="#292b2f" metal={.3}/>
@@ -84,11 +85,11 @@ export default function Bus({onOpen,exiting,onExit}:{onOpen:()=>void;exiting:boo
  <Strip position={[-.58,.02,-1]} size={[.024,.012,16.6]} color="#ad9b73"/>
  <Strip position={[.58,.02,-1]} size={[.024,.012,16.6]} color="#ad9b73"/>
  <group position={[0,1.58,-8.95]} onClick={onOpen}>
- <Bevel position={[0,0,0]} size={[2.1,1.36,.13]} color="#111c25" metal={.25}/>
- <Label position={[0,.45,.077]} size={.12} color="#d7b877">FINAL XI · PLAYER ID</Label>
- <Label position={[0,.13,.077]} size={.25}>{profile.name}</Label>
+ <Bevel position={[0,0,0]} size={[2.1,1.36,.13]} color="#111c25" metal={.25}/><Bevel position={[0,0,.045]} size={[2.0,1.25,.055]} color="#182d3b" metal={.25} radius={.026}/>
+ <Label position={[0,.45,.077]} size={.12} width={1.95} maxHeight={.17} maxLines={1} color="#d7b877">FINAL XI · PLAYER ID</Label>
+ <Label position={[0,.13,.077]} size={.25} width={1.95} maxHeight={.28} maxLines={1}>{profile.name}</Label>
  <Label position={[0,-.18,.077]} size={.12} width={1.95}>B.Tech CSE · 2028</Label>
- <Label position={[0,-.43,.077]} size={.1} color="#b3c1c7" width={1.95}>Software engineering · C++ · Cloud</Label>
+ <Label position={[0,-.43,.077]} size={.10} color="#b3c1c7" width={1.95} maxHeight={.18} maxLines={2}>Software engineering · C++ · Cloud</Label>
  </group>
  <Label position={[1.55,2.21,-9.37]} width={1.6} size={.12} color="#b9e5b3">EXIT →</Label>
  <pointLight position={[1.7,2.25,-7.8]} color="#d0e7e6" intensity={5} distance={4}/>

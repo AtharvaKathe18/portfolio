@@ -1,4 +1,5 @@
 "use client";
+import {TrackLights,CeilingBaffles,WallBase,FloorRunner,PhotoFrame,EquipmentCase} from "./InteriorDetails";
 import {ClubCrest,Pennant,TacticsBoard,FramedKit} from "./FootballDecor";
 import {Structure,Strip,Label,Floor,WallPanel} from "./architecture";
 import {skillNames,contributions,profile} from "../content";
@@ -25,6 +26,10 @@ export default function Entrance({onSelect}:{onSelect:(id:string)=>void}){
  <Label position={[0,2.6,-13.01]} size={.15} color="#9ab0bd">{profile.name.toUpperCase()}</Label>
  <pointLight position={[0,3.1,-5]} intensity={18} color="#edd2aa" distance={15}/>
  <group>{[-1,1].map(side=><group key={side} rotation={[0,-side*Math.PI/2,0]} position={[side*4.56,2.05,0]}><Pennant position={[-side*5,0,0]}/><TacticsBoard position={[side*8.5,0,0]}/></group>)}<ClubCrest position={[-3.2,2.2,-13.15]} scale={1.15}/><FramedKit position={[3.2,2.1,-13.15]} scale={.95}/></group>
+ <CeilingBaffles width={8.7} length={19.1} y={3.49} z={-3} rows={16}/><TrackLights width={8.1} length={18.4} y={3.30} z={-3} rows={7}/>
+ <WallBase halfWidth={4.64} length={20.2} z={-3} height={.68}/><FloorRunner width={2.7} length={18.5} z={-2.45} color="#28363b"/>
+ {[-1,1].map(side=><group key={side}><PhotoFrame position={[side*4.55,2.25,-10.8]} rotation={[0,-side*Math.PI/2,0]} width={1.9} height={1.09}/><EquipmentCase position={[side*3.7,0,-11.8]} rotation={[0,-side*Math.PI/2,0]} scale={.85}/></group>)}
+ <Structure position={[0,3.05,-12.92]} size={[3.5,.16,.38]} color="#34454d" metal={.6}/><Structure position={[-1.77,1.52,-12.91]} size={[.18,3.06,.38]} color="#34454d" metal={.6}/><Structure position={[1.77,1.52,-12.91]} size={[.18,3.06,.38]} color="#34454d" metal={.6}/>
  <pointLight position={[0,3.1,4]} intensity={16} color="#c1d8f2" distance={14}/>
  </group>;
 }

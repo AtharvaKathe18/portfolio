@@ -188,9 +188,23 @@ export function Stadium(){
       const c=b.clone().add(new Vector3(0,-.65,0));const d=new Vector3(inner[(i+1)%inner.length][0],25.55,inner[(i+1)%inner.length][1]);
       lightbars.push({a:c,b:d,width:.36,depth:.50});
     }
-    const meshes=[beams(rail,steel),beams(rafters,steel),beams(lightbars,lamps),beams(warmbars,warmLamps),beams(steps,concrete)];
+    // Model the near goal-end seating in geometry instead of relying entirely on the crowd ribbon.
+    // Instancing keeps the hundreds of individual seats to just two extra draw calls.
+    const seatMaterial=new MeshStandardMaterial({color:"#ffffff",roughness:.68,metalness:.05});
+    const rows=6,columns=88,seatBase=new InstancedMesh(new BoxGeometry(.49,.1,.46),seatMaterial,rows*columns),seatBack=new InstancedMesh(new BoxGeometry(.49,.39,.11),seatMaterial,rows*columns);
+    const seatMatrix=new Matrix4(),seatColors=["#25394d","#384c61","#182c40","#4a5c70","#23394b"].map(c=>new Color(c));
+    for(let row=0;row<rows;row++)for(let col=0;col<columns;col++){
+      const i=row*columns+col,x=(col-(columns-1)/2)*.62,y=1.55+row*.61,z=-10.38-row*.91;
+      // Leave the centre and side access stairs open.
+      const skip=[-23,-12,0,12,23].some(n=>Math.abs(x-n)<.75);
+      const c=seatColors[Math.floor(rnd(i+89)*seatColors.length)];
+      seatMatrix.makeTranslation(x,skip?-50:y,z);seatBase.setMatrixAt(i,seatMatrix);seatBase.setColorAt(i,c);
+      seatMatrix.makeTranslation(x,skip?-50:y+.24,z-.20);seatBack.setMatrixAt(i,seatMatrix);seatBack.setColorAt(i,c);
+    }
+    for(const m of [seatBase,seatBack]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.computeBoundingSphere();}
+    const meshes=[beams(rail,steel),beams(rafters,steel),beams(lightbars,lamps),beams(warmbars,warmLamps),beams(steps,concrete),seatBase,seatBack];
     const leds=[makeLED("ATHARVA KATHE  •  FOOTBALL PORTFOLIO"),makeLED("ROAD TO THE TOP   /   NO. 7"),makeLED("AK 07   •   MATCHDAY")];
-    return {parts,meshes,materials:[dark,concrete,steel,fascia,crowd,lamps,warmLamps],tex,leds};
+    return {parts,meshes,materials:[dark,concrete,steel,fascia,crowd,lamps,warmLamps,seatMaterial],tex,leds};
   },[photo]);
   useEffect(()=>()=>{stadium.parts.forEach(p=>p.g.dispose());stadium.meshes.forEach(m=>{m.geometry.dispose();m.dispose()});stadium.materials.forEach(m=>m.dispose());stadium.tex.dispose();stadium.leds.forEach(t=>t.dispose());},[stadium]);
   return <group>

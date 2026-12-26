@@ -7,6 +7,7 @@ import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js"
 type V=[number,number,number];
 type Surface="leather"|"wood"|"stone"|"metal";
 const surfaces=new Map<Surface,CanvasTexture>();
+const tiledSurfaces=new Map<string,CanvasTexture>();
 // Small, shared linear-data maps: micro-relief responds to real lighting at close range.
 function surfaceMap(kind:Surface){
  const existing=surfaces.get(kind);if(existing)return existing;
@@ -21,12 +22,19 @@ function surfaceMap(kind:Surface){
  ctx.putImageData(data,0,0);const t=new CanvasTexture(c);t.wrapS=t.wrapT=RepeatWrapping;t.anisotropy=8;surfaces.set(kind,t);return t;
 }
 
+// World-scale relief avoids stretching a single grain across an entire corridor wall.
+function tiledSurface(kind:Surface,size:V){
+ const dims=[...size].sort((a,b)=>b-a),u=Math.max(1,Math.round(dims[0]*1.3)),v=Math.max(1,Math.round(dims[1]*1.3));
+ const key=kind+":"+u+":"+v;const existing=tiledSurfaces.get(key);if(existing)return existing;
+ const t=surfaceMap(kind).clone();t.repeat.set(Math.min(u,30),Math.min(v,30));t.needsUpdate=true;tiledSurfaces.set(key,t);return t;
+}
+
 export function Structure({position,size,color="#454341",metal=0,roughness=.65,rotation,cast=false,surface}:{position:V;size:V;color?:string;metal?:number;roughness?:number;rotation?:V;cast?:boolean;surface?:Surface}){
- const texture=surfaceMap(surface??(metal>.3?"metal":"stone"));
+ const texture=tiledSurface(surface??(metal>.3?"metal":"stone"),size);
  return <mesh position={position} rotation={rotation} castShadow={cast} receiveShadow><boxGeometry args={size}/><meshStandardMaterial color={color} metalness={metal} roughness={roughness} bumpMap={texture} bumpScale={surface==="wood"?.025:metal>.3?.008:.017}/></mesh>;
 }
 export function Bevel({position,size,color="#32363b",metal=0,rough=.62,radius=.045,surface}:{position:V;size:V;color?:string;metal?:number;rough?:number;radius?:number;surface?:Surface}){
- const texture=surfaceMap(surface??(metal>.3?"metal":"wood"));
+ const texture=tiledSurface(surface??(metal>.3?"metal":"wood"),size);
  return <RoundedBox position={position} args={size} radius={radius} smoothness={4} castShadow receiveShadow><meshStandardMaterial color={color} metalness={metal} roughness={rough} bumpMap={texture} bumpScale={surface==="leather"?.018:.012}/></RoundedBox>;
 }
 export function Strip({position,size,color="#dec89d"}:{position:V;size:V;color?:string}){
@@ -56,7 +64,7 @@ export function WallPanel({position,size,color="#252b32"}:{position:V;size:V;col
 export function BatchPart({positions,size,color,metal=0,rough=.58,surface="stone",radius=0,shadow=true}:{positions:V[];size:V;color:string;metal?:number;rough?:number;surface?:Surface;radius?:number;shadow?:boolean}){
  const ref=useRef<InstancedMesh>(null);
  const geo=useMemo(()=>radius>0?new RoundedBoxGeometry(...size,3,Math.min(radius,...size.map(v=>v/2))):new BoxGeometry(...size),[size,radius]);
- const map=surfaceMap(surface);
+ const map=tiledSurface(surface,size);
  useLayoutEffect(()=>{const m=ref.current;if(!m)return;const matrix=new Matrix4();positions.forEach((p,i)=>{matrix.makeTranslation(...p);m.setMatrixAt(i,matrix);});m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();},[positions]);
  useEffect(()=>()=>geo.dispose(),[geo]);
  return <instancedMesh ref={ref} args={[geo,undefined,positions.length]} castShadow={shadow} receiveShadow><meshStandardMaterial color={color} metalness={metal} roughness={rough} bumpMap={map} bumpScale={surface==="leather"?.018:.012}/></instancedMesh>;

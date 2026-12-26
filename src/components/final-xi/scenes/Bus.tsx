@@ -1,4 +1,5 @@
 "use client";
+import {TrackLights,PhotoFrame,EquipmentCase} from "./InteriorDetails";
 import {ClubCrest,Scarf} from "./FootballDecor";
 import {Structure,Bevel,Strip,Label,Floor,Glass,BatchPart} from "./architecture";
 import {profile} from "../content";
@@ -93,6 +94,9 @@ export default function Bus({onOpen,exiting,onExit}:{onOpen:()=>void;exiting:boo
  <pointLight position={[1.7,2.25,-7.8]} color="#d0e7e6" intensity={5} distance={4}/>
  <pointLight position={[0,2.2,-7]} color="#ffa95e" intensity={13} distance={8}/>
  <Scarf position={[0,2.34,-9.28]} scale={.70}/><ClubCrest position={[0,1.78,7.36]} rotation={[0,Math.PI,0]} scale={.74}/>
+ <TrackLights width={3.8} length={14.5} y={2.43} z={-.9} rows={8}/>
+ <PhotoFrame position={[-1.65,1.40,-9.24]} width={.92} height={.55}/><EquipmentCase position={[-1.45,0,-8.1]} scale={.65}/>
+ <Structure position={[0,2.36,-9.25]} size={[1.6,.06,.10]} color="#9da7a7" metal={.6}/>
  <pointLight position={[0,2.2,2]} color="#eacfa4" intensity={14} distance={9}/>
  </group>;
 }

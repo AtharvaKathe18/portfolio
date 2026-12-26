@@ -344,12 +344,12 @@ function MatchDirector({state,shot,onResult}:{state:MutableRefObject<MatchState>
     if(!reduced.current&&s.outcome==="GOAL"&&s.phase==="result"&&s.kickTime>kick.duration){
       const celebration=clamp((s.kickTime-kick.duration)/.65,0,1);
       const frame=kick.frames[kick.frames.length-1];
-      // Move around to a three-quarter, front-facing celebration broadcast angle.
-      const t=clamp((s.kickTime-kick.duration)/1.8,0,1),arc=MathUtils.lerp(1.08,.34,t);
+      // Mid-distance broadcast replay keeps the pitch and goal in frame without an artificial face close-up.
+      const t=clamp((s.kickTime-kick.duration)/1.8,0,1),arc=MathUtils.lerp(1.35,1.02,t);
       const c=soccer.celebration,cf=c.frames[Math.min(c.frames.length-1,Math.floor(Math.max(0,s.kickTime-kick.duration)*c.fps))];
       const px=-(frame.p[0]+cf.p[0]),pz=DISTANCE-frame.p[2]-cf.p[2];
-      const radius=portrait?5.2:3.6;
-      cinema.set(px+Math.sin(arc)*radius,1.54,pz-Math.cos(arc)*radius);
+      const radius=portrait?7.1:6.0;
+      cinema.set(px+Math.sin(arc)*radius,2.35,pz-Math.cos(arc)*radius);
       cinemaLook.set(px+.05,1.29,pz);
       cam.lerp(cinema,celebration);look.lerp(cinemaLook,celebration);
     }

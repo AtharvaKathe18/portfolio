@@ -13,13 +13,13 @@ function Exhibit({item,index,active,discovered,onSelect}:{item:TrophyEntry;index
  <Bevel position={[0,-.1,0]} size={[1.82,.2,.99]} color="#27292b" metal={.25} radius={.04}/>
  <Bevel position={[0,.67,-.54]} size={[1.82,1.35,.075]} color="#182a35" metal={.24} rough={.39} radius={.025}/>
  <Bevel position={[0,.04,0]} size={[1.62,.08,.86]} color="#3e3830" metal={.16} rough={.24} radius={.025} surface="stone"/>
- <Structure position={[0,1.27,.48]} size={[1.78,.05,.07]} color="#b39861" metal={.86} roughness={.25}/>
- <Structure position={[0,.03,.49]} size={[1.78,.045,.06]} color="#ac905c" metal={.8}/>
- {[-1,1].map(side=><Strip key={side} position={[side*.76,.65,-.48]} size={[.014,1.08,.024]} color="#c7a972"/>)}
+ <Structure position={[0,1.27,.48]} size={[1.78,.05,.07]} color="#777d81" metal={.86} roughness={.25}/>
+ <Structure position={[0,.03,.49]} size={[1.78,.045,.06]} color="#777d81" metal={.8}/>
+ {[-1,1].map(side=><Strip key={side} position={[side*.76,.65,-.48]} size={[.014,1.08,.024]} color="#e6e2d8"/>)}
  <Structure position={[0,1.34,0]} size={[1.82,.08,1.05]} color="#29292b" metal={.35}/>
- {[-1,1].map(side=><group key={side}><Structure position={[side*.91,.64,.49]} size={[.055,1.35,.055]} color="#a68c58" metal={.77}/><Glass position={[side*.92,.64,0]} rotation={[0,Math.PI/2,0]} scale={[1.04,1.3,1]}/></group>)}
+ {[-1,1].map(side=><group key={side}><Structure position={[side*.91,.64,.49]} size={[.055,1.35,.055]} color="#858c8e" metal={.77}/><Glass position={[side*.92,.64,0]} rotation={[0,Math.PI/2,0]} scale={[1.04,1.3,1]}/></group>)}
  <Glass position={[0,.66,.54]} scale={[1.78,1.3,1]}/>
- <Strip position={[0,1.28,.05]} size={[1.57,.025,.055]} color={active||hover?"#fff0b3":"#cbb78e"}/>
+ <Strip position={[0,1.28,.05]} size={[1.57,.025,.055]} color={active||hover?"#fff9dc":"#e6e3dc"}/>
  <group position={[0,.09,0]}><TrophyModel index={index} active={active||hover}/></group>
  <Bevel position={[0,-.067,.575]} size={[1.76,.205,.06]} color="#131c23" metal={.36} radius={.015}/>
  <Label position={[0,-.067,.614]} size={.095} width={1.64} maxHeight={.16} maxLines={2} color={discovered?"#e9d08b":"#e6e3db"}>{item.title}</Label>
@@ -38,14 +38,14 @@ export default function Museum({selected,discovered,onSelect}:{selected:string|n
  {[-1,1].map(s=><group key={s}><Structure position={[s*8.45,2.25,0]} size={[.2,4.6,14]} color="#363533"/><Strip position={[s*8.3,4.31,0]} size={[.06,.045,13]}/></group>)}
  <Strip position={[0,4.36,-3.18]} size={[15.1,.035,.08]}/>
  {trophies.map((t,i)=><Exhibit key={t.id} item={t} index={i} active={selected===t.id} discovered={discovered.includes(t.id)} onSelect={()=>onSelect(t.id)}/>)}
- {[-1,1].map(side=><group key={side}>{Array.from({length:6},(_,i)=><Structure key={i} position={[side*8.31,2.25,-5+i*2.12]} size={[.11,4.35,.10]} color="#78623e" metal={.62} roughness={.4}/>)}<Strip position={[side*8.27,.3,0]} size={[.045,.028,13]} color="#d2b27c"/></group>)}
- <pointLight position={[0,3.75,1.2]} color="#fff3d2" intensity={20} distance={13}/>
- <pointLight position={[-5,3.85,1]} color="#fff0ce" intensity={20} distance={14}/>
+ {[-1,1].map(side=><group key={side}>{Array.from({length:6},(_,i)=><Structure key={i} position={[side*8.31,2.25,-5+i*2.12]} size={[.11,4.35,.10]} color="#888882" metal={.62} roughness={.4}/>)}<Strip position={[side*8.27,.3,0]} size={[.045,.028,13]} color="#d2b27c"/></group>)}
+ <pointLight position={[0,3.75,1.2]} color="#f3efe5" intensity={20} distance={13}/>
+ <pointLight position={[-5,3.85,1]} color="#f3efe5" intensity={20} distance={14}/>
  <ClubCrest position={[0,3.02,6.72]} rotation={[0,Math.PI,0]} scale={1.45}/>{[-1,1].map(side=><group key={side}><FramedKit position={[side*8.25,2.25,2.2]} rotation={[0,-side*Math.PI/2,0]} scale={1.14}/><Pennant position={[side*8.25,2.3,-2.1]} rotation={[0,-side*Math.PI/2,0]} scale={1.1}/><Scarf position={[side*5,2.5,6.71]} rotation={[0,Math.PI,0]}/></group>)}
  <CeilingBaffles width={15.4} length={11.8} y={4.30} z={.3} rows={13}/><TrackLights width={13.8} length={9.4} y={4.17} z={.2} rows={5}/>
  <FloorRunner width={3.5} length={6.2} z={2.25} color="#24333a" trim="#a68b5a"/>
  {[-1,1].map(s=><group key={s}><PhotoFrame position={[s*8.23,2.47,4.6]} rotation={[0,-s*Math.PI/2,0]} width={2.35} height={1.27}/><BallStand position={[s*7.07,0,4.2]} scale={1.03}/></group>)}
- <pointLight position={[0,3.75,-1.8]} color="#f8e1b4" intensity={18} distance={10}/>
- <pointLight position={[5,3.85,1]} color="#fff0ce" intensity={20} distance={14}/>
+ <pointLight position={[0,3.75,-1.8]} color="#eeeae0" intensity={18} distance={10}/>
+ <pointLight position={[5,3.85,1]} color="#f3efe5" intensity={20} distance={14}/>
  </group>;
 }

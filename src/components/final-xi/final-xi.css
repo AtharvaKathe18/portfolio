@@ -143,3 +143,20 @@ body:has(.xi-shell) .atmosphere-vignette,body:has(.xi-shell) .atmosphere-grain,b
 .xi-shell .xi-kick-secondary kbd{background:#101a23;color:#ebdbb8}
 @media(max-width:850px){.xi-shell .xi-kick-actions kbd{font-size:9px;padding:2px 4px}.xi-kick-actions{max-width:245px}}
 @media(max-width:700px){.xi-kick-actions{max-width:none;flex-wrap:wrap}.xi-shell .xi-kick-actions button{min-width:0;padding:8px 9px}.xi-shell .xi-kick-actions button svg{width:15px}}
+
+/* A restrained club wayfinding system instead of a metallic game-template HUD. */
+.xi-shell{--xi-gold:#d6d7cd;--xi-muted:#aab4bc}
+.xi-header,.xi-footer,.xi-scene-toolbar,.xi-interior>.xi-bottom{background:#182023;border-color:#525c5e}
+.xi-brand{letter-spacing:.07em}
+.xi-crest{background:#d8dbd4;color:#24342e;font-family:Arial,sans-serif}
+.xi-route button.active{color:#f6f7f2;border-color:#c3dcc8}
+.xi-route button>span,.xi-scene-toolbar .xi-eyebrow{color:#aabbb5}
+.xi-scene-toolbar .xi-eyebrow{letter-spacing:.08em;text-transform:none}
+.xi-shell .xi-header-actions .xi-recruiter-link{display:flex;align-items:center;gap:6px;border:1px solid #9faba5;border-radius:4px;background:#e9eee9;color:#25312b;padding:8px 10px;white-space:nowrap;font-size:12px;font-weight:700;text-decoration:none}
+.xi-shell .xi-header-actions .xi-recruiter-link:hover{background:white}
+.xi-shell .xi-advance .xi-primary{background:#e9eee9;border-color:#c6d6c9;color:#25342c}
+.xi-shell .xi-interior .xi-object-selector label{color:#c3cfc6;letter-spacing:.04em}
+.xi-shell .xi-interior .xi-object-selector select,.xi-shell .xi-camera-controls>div{background:#242e31;border-color:#526264}
+.xi-dialog,.xi-map,.xi-challenge-menu{background:#202b2d;border-color:#5a6866;border-radius:6px;backdrop-filter:none}
+.xi-dialog-body h2{color:#f0f2ed}
+@media(max-width:1000px){.xi-header-actions{gap:6px}.xi-shell .xi-header-actions .xi-recruiter-link{padding:7px;font-size:11px}}

@@ -12,12 +12,12 @@ export function MatchPost({high,interior=false}:{high:boolean;interior?:boolean}
   const {gl,scene,camera,size,viewport}=useThree();
   const post=useMemo(()=>{
     const composer=new EffectComposer(gl);const render=new RenderPass(scene,camera);composer.addPass(render);
-    const bloom=high?new UnrealBloomPass(new Vector2(1,1),interior?.13:.24,interior?.26:.45,interior?1.60:1.15):null;if(bloom)composer.addPass(bloom);
+    const bloom=high?new UnrealBloomPass(new Vector2(1,1),interior?.035:.12,interior?.20:.35,interior?2.1:1.75):null;if(bloom)composer.addPass(bloom);
     const style=new ShaderPass({
       uniforms:{tDiffuse:{value:null}},
       vertexShader:"varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
       fragmentShader:`uniform sampler2D tDiffuse;varying vec2 vUv;
-      void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 p=vUv-.5;float vignette=1.0-.12*smoothstep(.26,.72,length(p));c.rgb*=vignette;gl_FragColor=c;}`
+      void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 p=vUv-.5;float vignette=1.0-.045*smoothstep(.26,.72,length(p));c.rgb*=vignette;gl_FragColor=c;}`
     });composer.addPass(style);
     const output=new OutputPass();composer.addPass(output);
     const aa=high?new SMAAPass():null;if(aa)composer.addPass(aa);
@@ -33,7 +33,7 @@ export function MatchPost({high,interior=false}:{high:boolean;interior?:boolean}
         vec3 d=texture2D(tDiffuse,vUv+vec2(0.,pixel.y)).rgb,e=texture2D(tDiffuse,vUv-vec2(0.,pixel.y)).rgb;
         vec3 lo=min(c.rgb,min(min(a,b),min(d,e))),hi=max(c.rgb,max(max(a,b),max(d,e)));
         float contrast=max(hi.r-lo.r,max(hi.g-lo.g,hi.b-lo.b));
-        vec3 detail=(c.rgb-(a+b+d+e)*.25)*.35*(1.-smoothstep(.15,.6,contrast));
+        vec3 detail=(c.rgb-(a+b+d+e)*.25)*.12*(1.-smoothstep(.15,.6,contrast));
         gl_FragColor=vec4(clamp(c.rgb+detail,lo-.015,hi+.015),c.a);
       }`
     }):null;if(sharpen)composer.addPass(sharpen);

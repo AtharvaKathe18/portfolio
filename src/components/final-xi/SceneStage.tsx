@@ -10,11 +10,14 @@ import gsap from "gsap";
 import type {SceneId} from "./content";
 import {trophies,lockers} from "./content";
 import {useJourney} from "./store";
+import {InteriorMaterials,materialUrls} from "./scenes/architecture";
 import {sceneLoaders,preloadScene} from "./sceneLoaders";
 const MatchPost=lazy(()=>import("@/components/game/MatchPost").then(m=>({default:m.MatchPost})));
 const Bus=lazy(sceneLoaders.bus),Entrance=lazy(sceneLoaders.entrance),Museum=lazy(sceneLoaders.museum),LockerRoom=lazy(sceneLoaders.locker),Tunnel=lazy(sceneLoaders.tunnel),PitchVista=lazy(sceneLoaders.pitch);
 const sequence:SceneId[]=["bus","entrance","museum","locker","tunnel","pitch"];
 const preloaded=new Set<SceneId>();
+// One small shared scan pack is cached across all rooms.
+if(typeof window!=="undefined")useTexture.preload(materialUrls);
 function preloadNext(scene:SceneId){
  const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection;
  if(connection?.saveData||connection?.effectiveType==="2g"||connection?.effectiveType==="slow-2g")return;
@@ -28,14 +31,14 @@ function useScenePrefetch(scene:SceneId,ready:boolean){
 }
 type V=[number,number,number];
 const path:Record<SceneId,{start:V;end:V;look:V}>={
- bus:{start:[.1,1.65,5.4],end:[0,1.65,.4],look:[.7,1.55,-7.7]},
+ bus:{start:[.06,1.65,4.59],end:[0,1.65,.34],look:[.16,1.55,-6.55]},
  entrance:{start:[0,1.7,6.4],end:[0,1.84,1.75],look:[0,1.8,-12]},
  museum:{start:[0,2.3,5.6],end:[0,2.4,3.35],look:[0,2.22,-3]},
  locker:{start:[0,1.85,6.1],end:[0,1.98,4.9],look:[0,1.65,-3.2]},
  tunnel:{start:[0,1.7,6.4],end:[0,1.70,-.6],look:[0,1.7,-15.8]},
  pitch:{start:[-12,7,34],end:[-7,4.2,26],look:[0,1.7,0]}
 };
-const fov=(scene:SceneId)=>scene==="pitch"?46:scene==="museum"?50:scene==="locker"?47:45;
+const fov=(scene:SceneId)=>scene==="pitch"?46:scene==="museum"?50:scene==="locker"?47:scene==="bus"?53:45;
 function CameraMotion({scene,selected,exiting,onExitComplete}:{scene:SceneId;selected:string|null;exiting:boolean;onExitComplete?:()=>void}){
  const {camera}=useThree();const guided=useJourney(s=>s.guided);
  const aim=useMemo(()=>new Vector3(),[]),base=useMemo(()=>new Vector3(),[]),lastScene=useRef<SceneId|null>(null);
@@ -47,13 +50,13 @@ function CameraMotion({scene,selected,exiting,onExitComplete}:{scene:SceneId;sel
   reset();
   if(scene==="bus"&&exiting){
    const tl=gsap.timeline({onComplete:onExitComplete});
-   if(reduced){tl.to(base,{x:4.3,y:1.15,z:-8.1,duration:0});}
+   if(reduced){tl.to(base,{x:2.84,y:1.15,z:-6.885,duration:0});}
    else{
-    tl.to(base,{x:0,y:1.65,z:-7.85,duration:1.5,ease:"power2.inOut"},0)
-      .to(aim,{x:2.6,y:1.5,z:-8.1,duration:1.5,ease:"power2.inOut"},0)
-      .to(base,{x:3.1,y:1.20,z:-8.04,duration:1.05,ease:"power1.inOut"})
-      .to(aim,{x:8.8,y:1.8,z:-8.1,duration:1.05,ease:"power1.inOut"},"<")
-      .to(base,{x:4.7,y:1.05,z:-8.04,duration:.55,ease:"power2.out"});
+    tl.to(base,{x:0,y:1.65,z:-6.6725,duration:1.5,ease:"power2.inOut"},0)
+      .to(aim,{x:1.716,y:1.5,z:-6.885,duration:1.5,ease:"power2.inOut"},0)
+      .to(base,{x:2.046,y:1.20,z:-6.834,duration:1.05,ease:"power1.inOut"})
+      .to(aim,{x:5.808,y:1.8,z:-6.885,duration:1.05,ease:"power1.inOut"},"<")
+      .to(base,{x:3.102,y:1.05,z:-6.834,duration:.55,ease:"power2.out"});
    }
    return()=>{tl.kill()};
   }
@@ -89,15 +92,17 @@ export default function SceneStage({scene,selected,onSelect,onFallback,onReady,e
  useScenePrefetch(scene,readyScene===scene);
  const fallback=<div className="xi-graphics-fallback"><p>3D graphics are unavailable on this device.</p><button onClick={onFallback}>Open accessible portfolio</button></div>;
  return <div className="xi-stage"><Boundary fallback={fallback} scene={scene}><Canvas shadows dpr={quality==="ultra"?[1,2]:[1,1.25]} gl={{antialias:quality!=="ultra",powerPreference:"high-performance"}} camera={{position:path[scene].start,fov:fov(scene),near:.05,far:180}} fallback={fallback}>
- {scene!=="pitch"&&<><color attach="background" args={["#0d151b"]}/><ambientLight intensity={.25}/><hemisphereLight args={["#d8e1f0","#3c332b",.55]}/>
- <Environment resolution={quality==="ultra"?256:64} frames={1} environmentIntensity={1.0}><Lightformer form="rect" position={[0,5,2]} rotation={[Math.PI/2,0,0]} scale={[9,6]} intensity={3} color="#f8dec2"/><Lightformer form="rect" position={[-5,2,1]} scale={[3,5]} intensity={2} color="#a9c7e4"/><Lightformer form="rect" position={[5,3,-4]} scale={[3,4]} intensity={2} color="#f2c98d"/><Lightformer form="rect" position={[0,1.5,-6]} scale={[7,1]} intensity={1.6} color="#f9e7c3"/></Environment>
- <directionalLight position={[2,6,4]} color="#e7d9c1" intensity={1.4} castShadow shadow-mapSize-width={quality==="ultra"?3072:1024} shadow-mapSize-height={quality==="ultra"?3072:1024} shadow-camera-left={-13} shadow-camera-right={13} shadow-camera-top={14} shadow-camera-bottom={-14} shadow-bias={-.0002} shadow-normalBias={.012} shadow-camera-far={55} shadow-radius={3}/></>}
+ {scene!=="pitch"&&<><color attach="background" args={["#151b20"]}/><ambientLight intensity={.15}/><hemisphereLight args={["#edf1f6","#77736b",.47]}/>
+ <Environment resolution={quality==="ultra"?256:64} frames={1} environmentIntensity={.65}><Lightformer form="rect" position={[0,5,2]} rotation={[Math.PI/2,0,0]} scale={[9,6]} intensity={2.4} color="#f0ede5"/><Lightformer form="rect" position={[-5,2,1]} scale={[3,5]} intensity={1.4} color="#d9e1e7"/><Lightformer form="rect" position={[5,3,-4]} scale={[3,4]} intensity={1.2} color="#eeeae2"/><Lightformer form="rect" position={[0,1.5,-6]} scale={[7,1]} intensity={.9} color="#f4f1e7"/></Environment>
+ <directionalLight position={[2,6,4]} color="#f2f0e8" intensity={1.1} castShadow shadow-mapSize-width={quality==="ultra"?3072:1024} shadow-mapSize-height={quality==="ultra"?3072:1024} shadow-camera-left={-13} shadow-camera-right={13} shadow-camera-top={14} shadow-camera-bottom={-14} shadow-bias={-.0002} shadow-normalBias={.012} shadow-camera-far={55} shadow-radius={3}/></>}
  <Suspense fallback={null}>
+ {scene!=="pitch"&&<InteriorMaterials>
  {scene==="bus"&&<Bus onOpen={()=>onSelect("identity")} exiting={exiting} onExit={onExit}/>}
  {scene==="entrance"&&<Entrance onSelect={onSelect}/>}
  {scene==="museum"&&<Museum selected={selected} discovered={discovered} onSelect={onSelect}/>}
  {scene==="locker"&&<LockerRoom selected={selected} onSelect={onSelect}/>}
  {scene==="tunnel"&&<Tunnel onSelect={onSelect}/>}
+ </InteriorMaterials>}
  {scene==="pitch"&&<PitchVista high={quality==="ultra"}/>}
  <CameraMotion scene={scene} selected={selected} exiting={exiting} onExitComplete={onExitComplete}/><SceneReady scene={scene} onReady={stageReady}/>
  </Suspense><AdaptiveDpr high={quality==="ultra"} supersample={scene!=="pitch"}/>{quality==="ultra"&&postReady&&<Suspense fallback={null}><MatchPost high interior={scene!=="pitch"}/></Suspense>}</Canvas></Boundary><Loading/></div>;

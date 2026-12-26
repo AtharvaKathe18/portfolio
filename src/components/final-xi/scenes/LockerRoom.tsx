@@ -37,12 +37,12 @@ function Locker({project,index,active,onSelect}:{project:ProjectEntry;index:numb
  <Label position={[0,-1.06,.414]} size={.12} width={1.5} maxHeight={.15} maxLines={1}>{title}</Label>
  <Bevel position={[0,-1.07,-.16]} size={[.44,.13,.29]} color="#d8d4c7" surface="leather" radius={.035}/>
  <group ref={door} position={[-1.18,0,.49]}>
- <Bevel position={[1.16,0,0]} size={[2.30,2.77,.115]} color="#55422d" surface="wood" rough={.35} radius={.035}/>
- <Bevel position={[1.16,0,.065]} size={[2.08,2.42,.045]} color="#66513a" surface="wood" rough={.35} radius={.018}/>
- {[-1,1].map(side=><Structure key={side} position={[1.16+side*.98,0,.098]} size={[.025,2.35,.025]} color="#b8a178" metal={.72}/>)}
+ <Bevel position={[1.16,0,0]} size={[2.30,2.77,.115]} color="#7b5d42" surface="wood" rough={.35} radius={.035}/>
+ <Bevel position={[1.16,0,.065]} size={[2.08,2.42,.045]} color="#896a4e" surface="wood" rough={.35} radius={.018}/>
+ {[-1,1].map(side=><Structure key={side} position={[1.16+side*.98,0,.098]} size={[.025,2.35,.025]} color="#929799" metal={.72}/>)}
  {[-.92,.92].map(y=><Bevel key={y} position={[.1,y,.10]} size={[.13,.23,.05]} color="#aaa69a" metal={.78} radius={.018}/>)}
  {Array.from({length:8},(_,i)=><Structure key={i} position={[1.16,1.08-i*.09,.102]} size={[1.45,.025,.017]} color="#241f1c" />)}
- <Structure position={[2.08,-.05,.13]} size={[.045,.39,.06]} color="#c5aa76" metal={.8}/>
+ <Structure position={[2.08,-.05,.13]} size={[.045,.39,.06]} color="#aeb4b5" metal={.8}/>
  <Bevel position={[1.16,.12,.11]} size={[1.72,.73,.08]} color="#182c35" metal={.45} radius={.03}/>
  <Label position={[1.16,.28,.174]} width={1.2} maxHeight={.23} maxLines={1} size={.22} color="#d8bb80">{String(index+1).padStart(2,"0")}</Label>
  <Label position={[1.16,-.07,.174]} size={.135} width={1.60} maxHeight={.24} maxLines={2}>{title}</Label>
@@ -84,11 +84,11 @@ export default function LockerRoom({selected,onSelect}:{selected:string|null;onS
  <Bevel position={[0,.66,.6]} size={[.62,.22,.74]} color="#514a43" surface="leather" radius={.07}/>
  </group>)}
  <Strip position={[0,3.65,1.8]} size={[10,.045,.09]}/><Strip position={[0,3.65,-2.3]} size={[10,.045,.09]}/>
- <pointLight position={[0,3.4,3]} color="#eddfbf" intensity={34} distance={14}/>
+ <pointLight position={[0,3.4,3]} color="#f1eee5" intensity={26} distance={14}/>
  {[-1,1].map(side=><group key={side}><TacticsBoard position={[side*6.72,2.35,1.4]} rotation={[0,-side*Math.PI/2,0]} scale={1.05}/><Pennant position={[side*6.72,2.15,-2.1]} rotation={[0,-side*Math.PI/2,0]}/><FramedKit position={[side*4.6,2.0,6.72]} rotation={[0,Math.PI,0]}/></group>)}<Scarf position={[0,2.9,6.72]} rotation={[0,Math.PI,0]}/>
  <CeilingBaffles width={12.5} length={11.6} y={3.58} z={1.1} rows={12}/><TrackLights width={11.7} length={10.1} y={3.45} z={1} rows={6}/>
  <FloorRunner width={7.6} length={4.1} z={.35} color="#25383c" trim="#9e845a"/>
  <GearBench position={[-4.8,0,5.1]} rotation={[0,Math.PI,0]}/><EquipmentCase position={[4.85,0,4.8]} rotation={[0,.3,0]}/><BallStand position={[5.8,0,-2.3]} scale={.8}/>
- <pointLight position={[0,3.35,-2.7]} color="#e9cda5" intensity={24} distance={12}/>
+ <pointLight position={[0,3.35,-2.7]} color="#eae7dd" intensity={18} distance={12}/>
  </group>
 }

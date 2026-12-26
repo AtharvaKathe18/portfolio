@@ -37,7 +37,7 @@ function PitchSurface({high,preview=false,extended=false,maps:[diffuse,normal,ro
       const t=source.clone();t.wrapS=t.wrapT=RepeatWrapping;t.repeat.set(78/1.05,114/1.05);t.anisotropy=high?12:4;
       if(i===0)t.colorSpace=SRGBColorSpace;return t;
     });
-    const mat=new MeshStandardMaterial({map:maps[0],normalMap:maps[1],roughnessMap:maps[2],normalScale:new Vector2(.85,.85),roughness:.95,color:"#b6c2ae"});
+    const mat=new MeshStandardMaterial({map:maps[0],normalMap:maps[1],roughnessMap:maps[2],normalScale:new Vector2(.85,.85),roughness:.95,color:"#a6b1a2"});
     mat.onBeforeCompile=shader=>{
       shader.vertexShader=shader.vertexShader.replace("#include <common>","#include <common>\nvarying vec2 matchPitch;").replace("#include <begin_vertex>","#include <begin_vertex>\nmatchPitch=vec2(position.x,48.0-position.y);");
       shader.fragmentShader=shader.fragmentShader.replace("#include <common>",`#include <common>
@@ -71,9 +71,9 @@ function PitchSurface({high,preview=false,extended=false,maps:[diffuse,normal,ro
       positions.push(-dx*.45,0,-dz*.45,dx*.18,.025,dz*.18,-dx*.27,.014,-dz*.27);
     }
     const g=new BufferGeometry();g.setAttribute("position",new Float32BufferAttribute(positions,3));g.computeVertexNormals();
-    const mat=new MeshStandardMaterial({color:"#ffffff",side:DoubleSide,roughness:.88,emissive:"#41612c",emissiveIntensity:.38,vertexColors:false});
+    const mat=new MeshStandardMaterial({color:"#ffffff",side:DoubleSide,roughness:.88,emissive:"#273e21",emissiveIntensity:.07,vertexColors:false});
     const count=preview?3500:high?(extended?36000:24000):(extended?9000:6500),m=new InstancedMesh(g,mat,count),mx=new Matrix4(),q=new Quaternion(),pos=new Vector3(),scale=new Vector3();
-    const palette=["#5b8637","#729a43","#638f39","#507f35","#83a748"].map(c=>new Color(c));
+    const palette=["#4f7442","#64834e","#5d7945","#45643a","#768956"].map(c=>new Color(c));
     const white=new Color("#cbd0ad");
     for(let i=0;i<count;i++){
       const x=(rnd(i*7+1)-.5)*22,z=rnd(i*7+2)*(extended?33:20)-1;
@@ -223,18 +223,18 @@ export function MatchLighting({high,wide=false}:{high:boolean;wide?:boolean}){
   return <>
     <color attach="background" args={["#080e19"]}/>
     <fogExp2 attach="fog" args={["#17202c",.0038]}/>
-    <Environment resolution={128} frames={1} environmentIntensity={.44}>
+    <Environment resolution={128} frames={1} environmentIntensity={.42}>
       <Lightformer form="rect" color="#e8f0ff" intensity={4} position={[-8,8,4]} scale={[8,3]} target={[0,0,0]}/>
       <Lightformer form="rect" color="#fff3db" intensity={3} position={[8,7,-5]} scale={[7,3]} target={[0,0,0]}/>
       <Lightformer form="rect" color="#527b42" intensity={.55} position={[0,-4,0]} scale={[15,15]} target={[0,0,0]}/>
     </Environment>
-    <hemisphereLight args={["#c0d8ff","#526846",.70]}/>
-    <directionalLight position={[-9,18,9]} intensity={2.65} color="#fff1d7" castShadow
+    <hemisphereLight args={["#e4ecfa","#59644b",.52]}/>
+    <directionalLight position={[-9,18,9]} intensity={2.3} color="#fff7ed" castShadow
       shadow-mapSize-width={high?3072:1024} shadow-mapSize-height={high?3072:1024}
       shadow-camera-left={wide?-22:-8} shadow-camera-right={wide?22:8} shadow-camera-top={wide?24:12} shadow-camera-bottom={wide?-25:-11}
       shadow-camera-near={.5} shadow-camera-far={wide?85:55} shadow-bias={-.00008} shadow-normalBias={.012} shadow-radius={3}/>
-    <directionalLight position={[13,19,-13]} intensity={1.85} color="#c4dcff"/>
-    <directionalLight position={[0,8,18]} intensity={.62} color="#e4eeff"/>
+    <directionalLight position={[13,19,-13]} intensity={1.55} color="#e0eaff"/>
+    <directionalLight position={[0,8,18]} intensity={.38} color="#e4eeff"/>
   </>;
 }
 

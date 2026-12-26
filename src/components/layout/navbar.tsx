@@ -25,8 +25,8 @@ export function Navbar() {
   const pathname = usePathname();
   const navigation = useDisclosure();
 
-  // The match experience has its own accessible, full-screen navigation.
-  if (["/", "/journey", "/final-xi", "/matchday", "/portfolio"].includes(pathname)) return null;
+  // The stadium and every professional portfolio page have their own navigation.
+  if (["/", "/journey", "/final-xi", "/matchday", "/portfolio"].includes(pathname) || pathname.startsWith("/portfolio/")) return null;
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/5 bg-background/80 backdrop-blur-md">

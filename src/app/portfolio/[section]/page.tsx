@@ -12,7 +12,7 @@ export function generateStaticParams(){
 export async function generateMetadata({params}:Props):Promise<Metadata>{
   const {section}=await params;
   if(!isPortfolioSection(section))notFound();
-  return {title:`${portfolioPageTitles[section]} | Atharva Kathe`,description:`Explore ${portfolioPageTitles[section].toLowerCase()} in Atharva Kathe's engineering portfolio.`};
+  return {title:{absolute:`${portfolioPageTitles[section]} | Atharva Kathe`},description:`Explore ${portfolioPageTitles[section].toLowerCase()} in Atharva Kathe's engineering portfolio.`};
 }
 export default async function PortfolioSectionPage({params}:Props){
   const {section}=await params;

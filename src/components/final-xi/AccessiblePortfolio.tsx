@@ -96,7 +96,7 @@ export default function AccessiblePortfolio({page="profile"}:{page?:PortfolioPag
    <a className="ap-outline ap-header-resume" href={profile.resume} download><Download size={16}/> Resume</a>
   </div></header>
   <div className="ap-container ap-page-container">
-   <main className="ap-page-main" id="main-content" tabIndex={-1}><Page/></main>
+   <div className="ap-page-main" id="main-content" tabIndex={-1}><Page/></div>
    <footer className="ap-footer"><span>© {profile.name}</span><Link href="/journey" className="ap-stadium-link"><Trophy size={15}/> Interactive stadium <ArrowUpRight size={14}/></Link><a href="#top">Back to top ↑</a></footer>
   </div>
  </div>;

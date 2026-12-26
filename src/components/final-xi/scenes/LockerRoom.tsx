@@ -5,7 +5,7 @@ import {useFrame} from "@react-three/fiber";
 import {useRef,useState,useMemo,useEffect} from "react";
 import {Group,MathUtils,Mesh,Vector3,CatmullRomCurve3,TubeGeometry} from "three";
 import {useCursor,useGLTF} from "@react-three/drei";
-import {Floor,Structure,Bevel,Label,Strip} from "./architecture";
+import {Floor,Structure,Bevel,Label,Strip,Signboard} from "./architecture";
 import {lockers,type ProjectEntry} from "../content";
 export function lockerPosition(i:number):[number,number,number]{return [(i-(lockers.length-1)/2)*2.65,1.48,-3.25];}
 function Locker({project,index,active,onSelect}:{project:ProjectEntry;index:number;active:boolean;onSelect:()=>void}){
@@ -33,8 +33,8 @@ function Locker({project,index,active,onSelect}:{project:ProjectEntry;index:numb
  <mesh position={[.96,.88,-.08]}><cylinderGeometry args={[.055,.055,.035,16]}/><meshStandardMaterial color="#c6c7b9" metalness={.8} roughness={.25}/></mesh>
  <Structure position={[0,-1.06,-.04]} size={[2.25,.055,.73]} color="#594535" surface="wood"/>
  {[-.82,.82].map((x,i)=><group key={x} position={[x,-1.24,.08]} rotation={[0,i?-.25:.25,0]}><Bevel position={[0,.035,0]} size={[.31,.10,.52]} color="#1c2127" radius={.045} surface="leather"/><Bevel position={[0,.13,-.07]} size={[.25,.16,.34]} color={index%2?"#a7a9a4":"#ece2d1"} radius={.065} surface="leather"/>{Array.from({length:4},(_,j)=><Structure key={j} position={[0,.215,-.17+j*.053]} size={[.15,.009,.014]} color="#77716a"/>)}</group>)}
- <Bevel position={[0,-.85,-.14]} size={[1.68,.28,.10]} color="#14262e" metal={.38} radius={.025}/>
- <Label position={[0,-.85,-.079]} size={.115} width={1.55} maxHeight={.20} maxLines={1}>{title}</Label>
+ <Bevel position={[0,-1.06,.36]} size={[1.63,.19,.09]} color="#14262e" metal={.38} radius={.025}/>
+ <Label position={[0,-1.06,.414]} size={.12} width={1.5} maxHeight={.15} maxLines={1}>{title}</Label>
  <Bevel position={[0,-1.07,-.16]} size={[.44,.13,.29]} color="#d8d4c7" surface="leather" radius={.035}/>
  <group ref={door} position={[-1.18,0,.49]}>
  <Bevel position={[1.16,0,0]} size={[2.30,2.77,.115]} color="#55422d" surface="wood" rough={.35} radius={.035}/>
@@ -44,8 +44,8 @@ function Locker({project,index,active,onSelect}:{project:ProjectEntry;index:numb
  {Array.from({length:8},(_,i)=><Structure key={i} position={[1.16,1.08-i*.09,.102]} size={[1.45,.025,.017]} color="#241f1c" />)}
  <Structure position={[2.08,-.05,.13]} size={[.045,.39,.06]} color="#c5aa76" metal={.8}/>
  <Bevel position={[1.16,.12,.11]} size={[1.72,.73,.08]} color="#182c35" metal={.45} radius={.03}/>
- <Label position={[1.16,.28,.158]} width={1.2} maxHeight={.23} maxLines={1} size={.22} color="#d8bb80">{String(index+1).padStart(2,"0")}</Label>
- <Label position={[1.16,-.07,.158]} size={.135} width={1.60} maxHeight={.24} maxLines={2}>{title}</Label>
+ <Label position={[1.16,.28,.174]} width={1.2} maxHeight={.23} maxLines={1} size={.22} color="#d8bb80">{String(index+1).padStart(2,"0")}</Label>
+ <Label position={[1.16,-.07,.174]} size={.135} width={1.60} maxHeight={.24} maxLines={2}>{title}</Label>
  </group>
  <Bevel position={[0,-1.25,1.03]} size={[2.38,.18,1.13]} color="#6f5239" radius={.04}/>
  <Structure position={[0,-1.38,.64]} size={[2.25,.28,.14]} color="#39302a"/>
@@ -75,7 +75,7 @@ export default function LockerRoom({selected,onSelect}:{selected:string|null;onS
  <Structure position={[0,3.8,0]} size={[14,.19,14]} color="#25292c"/><Structure position={[0,1.9,-4.05]} size={[14,3.8,.18]} color="#393c3c"/>
  {[-1,1].map(side=><group key={side}><Structure position={[side*6.95,1.9,0]} size={[.2,3.8,14]} color="#363839"/><Strip position={[side*6.83,3.57,0]} size={[.045,.055,13]}/></group>)}
  {[-1,1].map(side=><group key={side}>{Array.from({length:11},(_,i)=><Structure key={i} position={[side*6.82,1.9,-5.7+i*1.12]} size={[.06,3.55,.06]} color="#65615a" metal={.36}/>)}<Structure position={[side*6.80,.17,0]} size={[.12,.34,13.7]} color="#262a2c" metal={.4}/></group>)}
- <Label position={[0,3.42,-3.92]} size={.24} width={6} maxHeight={.32} maxLines={1} color="#d2b77c">FIRST TEAM · PROJECT LOCKERS</Label>
+ <Signboard position={[0,3.30,-3.60]} width={6.0} height={.36} size={.24}>FIRST TEAM · PROJECT LOCKERS</Signboard>
  {lockers.map((p,i)=><Locker key={p.id} project={p} index={i} active={selected===p.id} onSelect={()=>onSelect(p.id)}/>)}
  <Bevel position={[0,.47,2.9]} size={[7.8,.18,1.05]} color="#756045" radius={.065}/>
  {[-3,0,3].map(x=><Structure key={x} position={[x,.20,2.9]} size={[.15,.4,.78]} color="#22272a" metal={.5}/>)}

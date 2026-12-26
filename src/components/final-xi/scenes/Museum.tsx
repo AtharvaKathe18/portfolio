@@ -21,8 +21,8 @@ function Exhibit({item,index,active,discovered,onSelect}:{item:TrophyEntry;index
  <Glass position={[0,.66,.54]} scale={[1.78,1.3,1]}/>
  <Strip position={[0,1.28,.05]} size={[1.57,.025,.055]} color={active||hover?"#fff0b3":"#cbb78e"}/>
  <group position={[0,.09,0]}><TrophyModel index={index} active={active||hover}/></group>
- <Structure position={[0,-.04,.515]} size={[1.66,.19,.027]} color="#131c23" metal={.48}/>
- <Label position={[0,-.035,.543]} size={.082} width={1.57} maxHeight={.145} maxLines={2} color={discovered?"#e9d08b":"#e6e3db"}>{item.title}</Label>
+ <Bevel position={[0,-.067,.575]} size={[1.76,.205,.06]} color="#131c23" metal={.36} radius={.015}/>
+ <Label position={[0,-.067,.614]} size={.095} width={1.64} maxHeight={.16} maxLines={2} color={discovered?"#e9d08b":"#e6e3db"}>{item.title}</Label>
  {active&&<pointLight position={[0,1.04,.3]} color="#ffe3aa" intensity={4.9} distance={3}/>}
  </group>;
 }

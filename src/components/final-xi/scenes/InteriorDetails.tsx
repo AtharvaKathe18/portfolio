@@ -33,11 +33,11 @@ export function EquipmentCase({position,rotation=[0,0,0],scale=1}:{position:V;ro
  <BatchPart positions={corners} size={[.12,.12,.12]} color="#a3a9a6" metal={.8} rough={.3} radius={.02}/>
  {[-1,1].map(s=><group key={s}><Structure position={[s*.56,.36,.38]} size={[.06,.59,.055]} color="#889695" metal={.82}/><Bevel position={[s*.28,.55,.404]} size={[.12,.13,.035]} color="#a8b2ae" metal={.85} radius={.014}/></group>)}
  <Bevel position={[0,.4,.42]} size={[.29,.055,.085]} color="#9ba8a7" metal={.8} radius={.018}/>
- <Label position={[0,.23,.386]} width={.65} size={.087} color="#d1bf94">FINAL XI · KIT</Label>
+ <Label position={[0,.23,.400]} width={.74} maxHeight={.12} maxLines={1} size={.087} color="#d1bf94">FINAL XI · KIT</Label>
  </group>;
 }
 export function BallStand({position,scale=1}:{position:V;scale?:number}){
- return <group position={position} scale={scale}><Bevel position={[0,.26,0]} size={[.63,.52,.63]} color="#27313a" metal={.4} radius={.045}/><mesh position={[0,.56,0]}><cylinderGeometry args={[.23,.28,.10,32]}/><meshStandardMaterial color="#bca168" metalness={.8} roughness={.28}/></mesh><group position={[0,.79,0]} scale={1.85}><DetailedFootball/></group><Label position={[0,.27,.325]} width={.55} size={.08}>MATCH BALL</Label></group>;
+ return <group position={position} scale={scale}><Bevel position={[0,.26,0]} size={[.63,.52,.63]} color="#27313a" metal={.4} radius={.045}/><mesh position={[0,.56,0]}><cylinderGeometry args={[.23,.28,.10,32]}/><meshStandardMaterial color="#bca168" metalness={.8} roughness={.28}/></mesh><group position={[0,.79,0]} scale={1.85}><DetailedFootball/></group><Label position={[0,.27,.338]} width={.55} maxHeight={.11} maxLines={1} size={.08}>MATCH BALL</Label></group>;
 }
 export function GearBench({position,rotation=[0,0,0]}:{position:V;rotation?:V}){
  return <group position={position} rotation={rotation}><Bevel position={[0,.47,0]} size={[1.9,.14,.64]} color="#735b41" surface="wood" radius={.035}/>{[-.72,.72].map(x=><Structure key={x} position={[x,.23,0]} size={[.14,.46,.55]} color="#26323a" metal={.65}/>)}<Bevel position={[-.44,.65,.02]} size={[.60,.23,.44]} color="#213444" surface="leather" radius={.08}/><mesh position={[-.44,.79,.02]} rotation={[0,0,Math.PI/2]}><torusGeometry args={[.13,.022,8,24,Math.PI]}/><meshStandardMaterial color="#71818b" roughness={.7}/></mesh>{[0.25,.50].map((x,i)=><group key={x} position={[x,.55,.03]} rotation={[0,i*.2,0]}><Bevel position={[0,.035,0]} size={[.19,.07,.36]} color="#20272b" radius={.035}/><Bevel position={[0,.11,-.04]} size={[.16,.12,.27]} color="#e5dcce" radius={.055} surface="leather"/>{[0,1,2].map(j=><Structure key={j} position={[0,.164,-.09+j*.045]} size={[.10,.008,.01]} color="#7a756b"/>)}</group>)}</group>;

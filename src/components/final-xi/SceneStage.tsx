@@ -29,10 +29,10 @@ function useScenePrefetch(scene:SceneId,ready:boolean){
 type V=[number,number,number];
 const path:Record<SceneId,{start:V;end:V;look:V}>={
  bus:{start:[.1,1.65,5.4],end:[0,1.65,.4],look:[.7,1.55,-7.7]},
- entrance:{start:[0,1.7,6.4],end:[0,1.84,3.1],look:[0,1.8,-12]},
- museum:{start:[0,2.3,5.6],end:[0,2.4,3.8],look:[0,2.22,-3]},
+ entrance:{start:[0,1.7,6.4],end:[0,1.84,1.75],look:[0,1.8,-12]},
+ museum:{start:[0,2.3,5.6],end:[0,2.4,3.35],look:[0,2.22,-3]},
  locker:{start:[0,1.85,6.1],end:[0,1.98,4.9],look:[0,1.65,-3.2]},
- tunnel:{start:[0,1.7,6.4],end:[0,1.7,2.7],look:[0,1.7,-15.8]},
+ tunnel:{start:[0,1.7,6.4],end:[0,1.70,-.6],look:[0,1.7,-15.8]},
  pitch:{start:[-12,7,34],end:[-7,4.2,26],look:[0,1.7,0]}
 };
 const fov=(scene:SceneId)=>scene==="pitch"?46:scene==="museum"?50:scene==="locker"?47:45;
@@ -90,8 +90,8 @@ export default function SceneStage({scene,selected,onSelect,onFallback,onReady,e
  const fallback=<div className="xi-graphics-fallback"><p>3D graphics are unavailable on this device.</p><button onClick={onFallback}>Open accessible portfolio</button></div>;
  return <div className="xi-stage"><Boundary fallback={fallback} scene={scene}><Canvas shadows dpr={quality==="ultra"?[1,2]:[1,1.25]} gl={{antialias:quality!=="ultra",powerPreference:"high-performance"}} camera={{position:path[scene].start,fov:fov(scene),near:.05,far:180}} fallback={fallback}>
  {scene!=="pitch"&&<><color attach="background" args={["#0d151b"]}/><ambientLight intensity={.25}/><hemisphereLight args={["#d8e1f0","#3c332b",.55]}/>
- <Environment resolution={quality==="ultra"?128:64} frames={1} environmentIntensity={.85}><Lightformer form="rect" position={[0,5,2]} rotation={[Math.PI/2,0,0]} scale={[9,6]} intensity={3} color="#f8dec2"/><Lightformer form="rect" position={[-5,2,1]} scale={[3,5]} intensity={2} color="#a9c7e4"/><Lightformer form="rect" position={[5,3,-4]} scale={[3,4]} intensity={2} color="#f2c98d"/></Environment>
- <directionalLight position={[2,6,4]} color="#e7d9c1" intensity={1.4} castShadow shadow-mapSize-width={quality==="ultra"?3072:1024} shadow-mapSize-height={quality==="ultra"?3072:1024} shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={9} shadow-camera-bottom={-9} shadow-bias={-.0002} shadow-normalBias={.015}/></>}
+ <Environment resolution={quality==="ultra"?256:64} frames={1} environmentIntensity={.92}><Lightformer form="rect" position={[0,5,2]} rotation={[Math.PI/2,0,0]} scale={[9,6]} intensity={3} color="#f8dec2"/><Lightformer form="rect" position={[-5,2,1]} scale={[3,5]} intensity={2} color="#a9c7e4"/><Lightformer form="rect" position={[5,3,-4]} scale={[3,4]} intensity={2} color="#f2c98d"/></Environment>
+ <directionalLight position={[2,6,4]} color="#e7d9c1" intensity={1.4} castShadow shadow-mapSize-width={quality==="ultra"?3072:1024} shadow-mapSize-height={quality==="ultra"?3072:1024} shadow-camera-left={-13} shadow-camera-right={13} shadow-camera-top={14} shadow-camera-bottom={-14} shadow-bias={-.0002} shadow-normalBias={.012} shadow-camera-far={55} shadow-radius={3}/></>}
  <Suspense fallback={null}>
  {scene==="bus"&&<Bus onOpen={()=>onSelect("identity")} exiting={exiting} onExit={onExit}/>}
  {scene==="entrance"&&<Entrance onSelect={onSelect}/>}
@@ -100,5 +100,5 @@ export default function SceneStage({scene,selected,onSelect,onFallback,onReady,e
  {scene==="tunnel"&&<Tunnel onSelect={onSelect}/>}
  {scene==="pitch"&&<PitchVista high={quality==="ultra"}/>}
  <CameraMotion scene={scene} selected={selected} exiting={exiting} onExitComplete={onExitComplete}/><SceneReady scene={scene} onReady={stageReady}/>
- </Suspense><AdaptiveDpr high={quality==="ultra"}/>{quality==="ultra"&&postReady&&<Suspense fallback={null}><MatchPost high/></Suspense>}</Canvas></Boundary><Loading/></div>;
+ </Suspense><AdaptiveDpr high={quality==="ultra"} supersample={scene!=="pitch"}/>{quality==="ultra"&&postReady&&<Suspense fallback={null}><MatchPost high/></Suspense>}</Canvas></Boundary><Loading/></div>;
 }

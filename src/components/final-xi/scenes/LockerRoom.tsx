@@ -1,4 +1,5 @@
 "use client";
+import {TrackLights,CeilingBaffles,FloorRunner,EquipmentCase,GearBench,BallStand} from "./InteriorDetails";
 import {Pennant,TacticsBoard,Scarf,FramedKit} from "./FootballDecor";
 import {useFrame} from "@react-three/fiber";
 import {useRef,useState} from "react";
@@ -70,11 +71,12 @@ export default function LockerRoom({selected,onSelect}:{selected:string|null;onS
  <Bevel position={[0,.65,-.9]} size={[.62,.22,.79]} color="#1d2931" surface="leather" radius={.07}/>
  <Bevel position={[0,.66,.6]} size={[.62,.22,.74]} color="#514a43" surface="leather" radius={.07}/>
  </group>)}
- <mesh position={[-5.68,.25,3.3]} castShadow><icosahedronGeometry args={[.23,2]}/><meshStandardMaterial color="#e2dfce" roughness={.67}/></mesh>
- <mesh position={[-5.68,.25,3.3]}><icosahedronGeometry args={[.231,0]}/><meshStandardMaterial color="#263139" wireframe roughness={.7}/></mesh>
  <Strip position={[0,3.65,1.8]} size={[10,.045,.09]}/><Strip position={[0,3.65,-2.3]} size={[10,.045,.09]}/>
  <pointLight position={[0,3.4,3]} color="#eddfbf" intensity={34} distance={14}/>
  {[-1,1].map(side=><group key={side}><TacticsBoard position={[side*6.72,2.35,1.4]} rotation={[0,-side*Math.PI/2,0]} scale={1.05}/><Pennant position={[side*6.72,2.15,-2.1]} rotation={[0,-side*Math.PI/2,0]}/><FramedKit position={[side*4.6,2.0,6.72]} rotation={[0,Math.PI,0]}/></group>)}<Scarf position={[0,2.9,6.72]} rotation={[0,Math.PI,0]}/>
+ <CeilingBaffles width={12.5} length={11.6} y={3.58} z={1.1} rows={12}/><TrackLights width={11.7} length={10.1} y={3.45} z={1} rows={6}/>
+ <FloorRunner width={7.6} length={4.1} z={.35} color="#25383c" trim="#9e845a"/>
+ <GearBench position={[-4.8,0,5.1]} rotation={[0,Math.PI,0]}/><EquipmentCase position={[4.85,0,4.8]} rotation={[0,.3,0]}/><BallStand position={[5.8,0,-2.3]} scale={.8}/>
  <pointLight position={[0,3.35,-2.7]} color="#e9cda5" intensity={24} distance={12}/>
  </group>
 }

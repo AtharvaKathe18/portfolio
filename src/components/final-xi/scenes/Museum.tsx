@@ -1,4 +1,5 @@
 "use client";
+import {TrackLights,CeilingBaffles,FloorRunner,PhotoFrame,BallStand} from "./InteriorDetails";
 import {ClubCrest,Pennant,Scarf,FramedKit} from "./FootballDecor";
 import {useMemo,useEffect,useState} from "react";
 import {LatheGeometry,Vector2} from "three";
@@ -51,6 +52,9 @@ export default function Museum({selected,discovered,onSelect}:{selected:string|n
  <pointLight position={[0,3.75,1.2]} color="#fff3d2" intensity={20} distance={13}/>
  <pointLight position={[-5,3.85,1]} color="#fff0ce" intensity={20} distance={14}/>
  <ClubCrest position={[0,3.02,6.72]} rotation={[0,Math.PI,0]} scale={1.45}/>{[-1,1].map(side=><group key={side}><FramedKit position={[side*8.25,2.25,2.2]} rotation={[0,-side*Math.PI/2,0]} scale={1.14}/><Pennant position={[side*8.25,2.3,-2.1]} rotation={[0,-side*Math.PI/2,0]} scale={1.1}/><Scarf position={[side*5,2.5,6.71]} rotation={[0,Math.PI,0]}/></group>)}
+ <CeilingBaffles width={15.4} length={11.8} y={4.30} z={.3} rows={13}/><TrackLights width={13.8} length={9.4} y={4.17} z={.2} rows={5}/>
+ <FloorRunner width={3.5} length={6.2} z={2.25} color="#24333a" trim="#a68b5a"/>
+ {[-1,1].map(s=><group key={s}><PhotoFrame position={[s*8.23,2.47,4.6]} rotation={[0,-s*Math.PI/2,0]} width={2.35} height={1.27}/><BallStand position={[s*7.07,0,4.2]} scale={1.03}/></group>)}
  <pointLight position={[5,3.85,1]} color="#fff0ce" intensity={20} distance={14}/>
  </group>;
 }

@@ -16,3 +16,54 @@ body:has(.ap-shell) .atmosphere-vignette,body:has(.ap-shell) .atmosphere-grain,b
 @media(max-width:1000px){.ap-header-inner{flex-wrap:wrap;gap:8px 14px;padding:9px 22px}.ap-nav{order:3;flex-basis:100%;overflow-x:auto;padding:2px 0;gap:20px}.ap-header-actions{margin-left:auto}.ap-container{padding:0 22px}.ap-hero{gap:32px;padding:50px 0 42px}.ap-cert-grid,.ap-contact-grid,.ap-home-skills{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.ap-header-inner{padding:8px 16px}.ap-container{padding:0 16px}.ap-hero{grid-template-columns:1fr;gap:26px;padding:34px 0}.ap-hero h1{font-size:clamp(43px,11vw,64px)}.ap-hero-role{font-size:17px}.ap-intro{font-size:15px}.ap-profile-facts{padding-left:17px}.ap-profile-facts dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.ap-profile-facts dl>div+div{border:0;padding:0}.ap-section{padding-top:30px}.ap-section-heading{display:block;margin-bottom:20px;padding-bottom:16px}.ap-section-heading>p{margin-top:9px!important;padding-top:0}.ap-home-heading{align-items:flex-start;flex-wrap:wrap;gap:8px}.ap-home-section{padding:25px 0}.ap-project-grid,.ap-experience-grid,.ap-skill-grid,.ap-cert-grid,.ap-contact-grid,.ap-featured-grid,.ap-home-background{grid-template-columns:1fr}.ap-home-skills{gap:15px}.ap-project-body{padding:18px}.ap-cert-image{height:220px}.ap-gallery-tools{align-items:stretch;flex-direction:column}.ap-filters{flex-wrap:wrap}.ap-search input{width:100%}.ap-header-resume{min-height:36px!important;padding:6px 9px!important}.ap-theme-button{width:36px;height:36px}.ap-home-contact{align-items:flex-start;flex-direction:column;padding:20px}.ap-footer{flex-wrap:wrap;justify-content:flex-start}.ap-footer a:last-child{margin-left:auto}.ap-page-main{padding-bottom:30px}}
 @media(prefers-reduced-motion:reduce){.ap-shell *{animation:none!important;transition:none!important;scroll-behavior:auto!important}.ap-project:hover .ap-project-image img,.ap-cert-image:hover img{transform:none}}
+
+/* Football identity: ivory and pitch green, with navy as the main action colour.
+   Original field geometry and matchday details, not a game HUD. */
+.ap-shell{--ap-bg:#f7f8f3;--ap-panel:#fffefa;--ap-panel2:#edf1e9;--ap-line:#d8dfd5;--ap-text:#172939;--ap-muted:#52645e;--ap-accent:#24634d;--ap-primary:#1d3549;--ap-header:#f7f8f3f5;--ap-green:#24634d;--ap-image:#e8ede7;--ap-pitch:#dfe9dd;--ap-pitch-line:#547f67;--ap-pitch-ink:#1a5942;--ap-trophy-shelf:#eee8d9}
+.ap-shell[data-theme=dark]{--ap-bg:#101c22;--ap-panel:#19272d;--ap-panel2:#22352f;--ap-line:#364b46;--ap-text:#eef3ec;--ap-muted:#b5c5be;--ap-accent:#9cdbb7;--ap-primary:#e2ebe4;--ap-primary-text:#172b29;--ap-header:#101c22f5;--ap-green:#9cdbb7;--ap-image:#14232a;--ap-pitch:#21382e;--ap-pitch-line:#8bb79b;--ap-pitch-ink:#a3d9b9;--ap-trophy-shelf:#38382d}
+.ap-monogram{background:var(--ap-primary);border-radius:9px 9px 14px 14px;border-bottom:3px solid var(--ap-green)}
+.ap-nav a[aria-current=page]{border-color:var(--ap-green)}
+.ap-hero{position:relative;isolation:isolate;overflow:hidden;gap:42px}
+.ap-hero-copy,.ap-profile-facts{position:relative;z-index:1}
+.ap-pitch-lines{position:absolute;pointer-events:none;overflow:hidden;color:var(--ap-pitch-line);border:1px solid currentColor;opacity:.18;isolation:isolate}
+.ap-pitch-lines:before,.ap-pitch-lines:after,.ap-pitch-lines i,.ap-pitch-lines b,.ap-pitch-lines span,.ap-pitch-lines em{content:"";position:absolute;display:block;border:1px solid currentColor}
+.ap-pitch-lines:before{width:0;height:100%;top:0;left:50%}
+.ap-pitch-lines:after{width:24%;aspect-ratio:1;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
+.ap-pitch-lines i,.ap-pitch-lines b{top:27%;height:46%;width:16%}
+.ap-pitch-lines i{left:-1px}.ap-pitch-lines b{right:-1px}
+.ap-pitch-lines span,.ap-pitch-lines em{top:39%;height:22%;width:6%}
+.ap-pitch-lines span{left:-1px}.ap-pitch-lines em{right:-1px}
+.ap-hero>.ap-pitch-lines{width:min(64%,670px);height:77%;top:13%;right:-15%;transform:rotate(-9deg);opacity:.15;mask-image:linear-gradient(90deg,transparent,#000 45%)}
+.ap-profile-facts{background:var(--ap-panel);border:1px solid var(--ap-line);border-top:3px solid var(--ap-green);border-radius:12px;padding:22px 25px;box-shadow:0 10px 32px var(--ap-shadow)}
+.ap-shell .ap-facts-label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.ap-profile-crest{display:grid;place-items:center;width:38px;height:43px;clip-path:polygon(0 0,100% 0,100% 72%,50% 100%,0 72%);background:var(--ap-primary);color:var(--ap-primary-text);font-size:13px;letter-spacing:.04em}
+.ap-profile-facts dl{gap:13px}.ap-profile-facts dl>div+div{padding-top:11px}
+.ap-shell .ap-stadium-cta{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:43px;padding:9px 13px;border:1px solid var(--ap-green);border-radius:7px;color:var(--ap-accent);background:var(--ap-panel2);font-size:13px;font-weight:730;transition:background .2s,box-shadow .2s}
+.ap-shell .ap-stadium-cta:hover{background:var(--ap-pitch);box-shadow:0 3px 12px var(--ap-shadow)}
+.ap-featured,.ap-project{border-top:3px solid var(--ap-green)}
+.ap-featured-image,.ap-project-image{background:var(--ap-image)}
+.ap-project-technical .ap-tech-pattern{background-size:32px 32px}
+.ap-home-skills{padding:16px;border:1px solid var(--ap-line);border-radius:10px;background:var(--ap-panel2);gap:12px}
+.ap-home-skills>div{padding:13px 12px;border-left:1px solid var(--ap-line);min-width:0}
+.ap-home-skills>div:first-child{border-left:0}
+.ap-formation-icon{color:var(--ap-accent);margin-bottom:10px}
+.ap-skill-grid{position:relative;isolation:isolate;padding:26px;gap:20px;background:var(--ap-pitch);border:1px solid var(--ap-line);border-radius:14px;overflow:hidden}
+.ap-skill-grid>.ap-pitch-lines{inset:12px;z-index:-1;opacity:.25}
+.ap-skill{position:relative;box-shadow:0 5px 15px var(--ap-shadow);border-top:3px solid var(--ap-green)}
+.ap-skill .ap-card-icon{border-radius:50%;color:var(--ap-accent);background:var(--ap-panel2)}
+.ap-experience-grid{grid-template-columns:1fr;position:relative;padding-left:28px;gap:20px}
+.ap-experience-grid:before{content:"";position:absolute;left:8px;top:24px;bottom:25px;width:2px;background:var(--ap-line)}
+.ap-experience{position:relative;overflow:visible;padding:24px 28px;border-left:3px solid var(--ap-green)}
+.ap-experience:before{content:"";position:absolute;left:-29px;top:24px;width:15px;height:15px;border-radius:50%;border:3px solid var(--ap-bg);background:var(--ap-green);box-shadow:0 0 0 1px var(--ap-green)}
+.ap-award-heading{display:flex;align-items:center;gap:13px}
+.ap-award-heading svg{flex:none;color:var(--ap-gold)}
+.ap-cert{border-bottom:3px solid var(--ap-gold);box-shadow:0 5px 12px var(--ap-shadow)}
+.ap-cert-image{background:linear-gradient(148deg,var(--ap-panel2),var(--ap-trophy-shelf));box-shadow:inset 0 -5px 0 var(--ap-trophy-shelf)}
+.ap-cert-medal{background:radial-gradient(ellipse at 50% 0,var(--ap-panel),transparent 66%),var(--ap-trophy-shelf)}
+.ap-cert-meta span{color:var(--ap-gold)}
+.ap-home-contact{position:relative;isolation:isolate;overflow:hidden;background:var(--ap-panel2)}
+.ap-home-contact>.ap-pitch-lines{inset:8px -10% 8px 58%;z-index:-1;opacity:.22}
+.ap-footer{border-top:2px solid var(--ap-green)}
+.ap-footer .ap-stadium-link{font-weight:750}
+@media(max-width:1000px){.ap-hero{gap:26px}.ap-profile-facts{padding:20px}.ap-home-skills>div:nth-child(3){border-left:0}}
+@media(max-width:700px){.ap-hero>.ap-pitch-lines{width:95%;height:44%;right:-25%;top:3%;opacity:.1}.ap-profile-facts{padding:17px}.ap-profile-facts dl>div+div{padding-top:0}.ap-profile-crest{width:33px;height:37px}.ap-actions{gap:8px}.ap-shell .ap-stadium-cta{width:fit-content;max-width:100%;white-space:normal}.ap-skill-grid{padding:15px;gap:13px}.ap-skill{padding:20px}.ap-experience-grid{padding-left:23px}.ap-experience-grid:before{left:5px}.ap-experience{padding:18px;gap:12px}.ap-experience:before{left:-27px}.ap-home-skills{padding:9px;gap:6px}.ap-home-skills>div{padding:10px 8px}.ap-home-contact>.ap-pitch-lines{inset:35% -25% 8px 36%}}

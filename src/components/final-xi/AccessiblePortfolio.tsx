@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import {ArrowRight,ArrowUpRight,BookOpen,Braces,Cloud,Code2,Database,Download,GitPullRequest,GraduationCap,Mail,MapPin,ShieldCheck,Terminal,Trophy,UserRound} from "lucide-react";
+import {ArrowRight,ArrowUpRight,BookOpen,Braces,Cloud,Code2,Database,Download,GitPullRequest,GraduationCap,Mail,MapPin,Goal,ShieldCheck,Terminal,Trophy,UserRound} from "lucide-react";
 import {profile,trophies,lockers,skillNames,contributions} from "./content";
 import PortfolioMotion from "./PortfolioMotion";
 import PortfolioTheme from "./PortfolioTheme";
@@ -22,20 +22,25 @@ const nav: {id:PortfolioPageId; label:string}[] = [
  {id:"certifications",label:"Certifications"},
  {id:"contact",label:"Contact"},
 ];
+/** Original pitch geometry, used only as a quiet visual detail. */
+function PitchLines(){
+ return <div className="ap-pitch-lines" aria-hidden="true"><i/><b/><span/><em/></div>;
+}
 function ProfilePage(){
  const featured=lockers.slice(0,2);
  return <>
   <section className="ap-hero" id="profile">
+   <PitchLines/>
    <div className="ap-hero-copy">
     <p className="ap-availability"><span className="ap-available"/> Available for internships</p>
     <h1>{profile.name}</h1>
     <p className="ap-hero-role">Computer science engineering student <span>·</span> Software engineering &amp; cloud infrastructure</p>
     <p className="ap-intro">{profile.bio}</p>
-    <div className="ap-actions"><Link className="ap-primary" href="/portfolio/projects">Explore projects <ArrowRight size={17}/></Link><a className="ap-outline" href={profile.resume} download><Download size={16}/> Resume</a></div>
+    <div className="ap-actions"><Link className="ap-primary" href="/portfolio/projects">Explore projects <ArrowRight size={17}/></Link><a className="ap-outline" href={profile.resume} download><Download size={16}/> Resume</a><Link className="ap-stadium-cta" href="/journey"><Goal size={18}/> Enter the Stadium <ArrowUpRight size={15}/></Link></div>
     <div className="ap-socials">{profile.socials.map(s=><a key={s.label} href={s.href} target="_blank" rel="noreferrer">{s.label}<ArrowUpRight size={14}/></a>)}<Link href="/portfolio/contact">Contact <ArrowRight size={14}/></Link></div>
    </div>
    <aside className="ap-profile-facts" aria-label="Academic and professional background">
-    <p className="ap-facts-label">At a glance</p>
+    <p className="ap-facts-label">At a glance <span className="ap-profile-crest" aria-hidden="true">AK</span></p>
     <dl>
      <div><dt>Education</dt><dd>B.Tech Computer Science &amp; Engineering</dd><dd className="ap-secondary">Pimpri Chinchwad University</dd></div>
      <div><dt>Graduation</dt><dd>{profile.graduation}</dd><dd className="ap-secondary">8.51 / 10 CGPA</dd></div>
@@ -60,9 +65,9 @@ function ProfilePage(){
   </section>
   <section className="ap-home-section ap-home-last" aria-labelledby="ap-skills-heading">
    <div className="ap-home-heading"><h2 id="ap-skills-heading">Technical skills</h2><Link className="ap-text-link" href="/portfolio/skills">Full toolkit <ArrowRight size={16}/></Link></div>
-   <div className="ap-home-skills">{skillGroups.map(g=><div key={g.title}><h3>{g.title}</h3><p>{g.names.filter(n=>skillNames.includes(n)).slice(0,4).join(" · ")}</p></div>)}</div>
+   <div className="ap-home-skills">{skillGroups.map(g=><div key={g.title}><g.icon className="ap-formation-icon" size={20} aria-hidden="true"/><h3>{g.title}</h3><p>{g.names.filter(n=>skillNames.includes(n)).slice(0,4).join(" · ")}</p></div>)}</div>
   </section>
-  <div className="ap-home-contact"><div><h2>Let’s connect</h2><p>Open to internship opportunities in software engineering and cloud infrastructure.</p></div><Link className="ap-primary" href="/portfolio/contact">Contact me <ArrowRight size={16}/></Link></div>
+  <div className="ap-home-contact"><PitchLines/><div><h2>Let’s connect</h2><p>Open to internship opportunities in software engineering and cloud infrastructure.</p></div><Link className="ap-primary" href="/portfolio/contact">Contact me <ArrowRight size={16}/></Link></div>
  </>;
 }
 
@@ -79,7 +84,7 @@ function ProjectsPage(){
 
 function SkillsPage(){
  return (
- <section className="ap-section" id="skills"><div className="ap-section-heading" data-reveal><div><h1>Skills &amp; foundations</h1></div><p>Tools and technologies I work with and actively learn.</p></div><div className="ap-skill-grid">{skillGroups.map(g=><article className="ap-card ap-skill" data-reveal key={g.title}><g.icon className="ap-card-icon" size={27}/><h2>{g.title}</h2><div className="ap-tags">{g.names.filter(n=>skillNames.includes(n)).map(n=><span key={n}>{n}</span>)}</div></article>)}</div></section>
+ <section className="ap-section" id="skills"><div className="ap-section-heading" data-reveal><div><h1>Skills &amp; foundations</h1></div><p>Tools and technologies I work with and actively learn.</p></div><div className="ap-skill-grid"><PitchLines/>{skillGroups.map(g=><article className="ap-card ap-skill" data-reveal key={g.title}><g.icon className="ap-card-icon" size={27}/><h2>{g.title}</h2><div className="ap-tags">{g.names.filter(n=>skillNames.includes(n)).map(n=><span key={n}>{n}</span>)}</div></article>)}</div></section>
  );
 }
 
@@ -91,7 +96,7 @@ function ExperiencePage(){
 
 function CertificationsPage(){
  return (
- <section className="ap-section" id="certifications"><div className="ap-section-heading" data-reveal><div><h1>Certificates &amp; achievements</h1></div><p>Explore the original documents, technical learning and recognition.</p></div><CertificateGallery entries={trophies}/></section>
+ <section className="ap-section" id="certifications"><div className="ap-section-heading" data-reveal><div className="ap-award-heading"><Trophy size={30} strokeWidth={1.5} aria-hidden="true"/><h1>Certificates &amp; achievements</h1></div><p>Explore the original documents, technical learning and recognition.</p></div><CertificateGallery entries={trophies}/></section>
  );
 }
 
@@ -120,7 +125,7 @@ export default function AccessiblePortfolio({page="profile"}:{page?:PortfolioPag
   </div></header>
   <div className="ap-container ap-page-container">
    <div className="ap-page-main" id="main-content" tabIndex={-1}><Page/></div>
-   <footer className="ap-footer"><span>© {profile.name}</span><Link href="/journey" className="ap-stadium-link"><Trophy size={15}/> Interactive stadium <ArrowUpRight size={14}/></Link><a href="#top">Back to top ↑</a></footer>
+   <footer className="ap-footer"><span>© {profile.name}</span><Link href="/journey" className="ap-stadium-link"><Goal size={17}/> Enter the Stadium <ArrowUpRight size={14}/></Link><a href="#top">Back to top ↑</a></footer>
   </div>
  </div>;
 }

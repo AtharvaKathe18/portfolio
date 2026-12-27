@@ -6,6 +6,7 @@ import {ArrowRight,Goal,RotateCcw,Target,Wind,MoveUp,ChevronLeft} from "lucide-r
 import AdaptiveDpr from "./AdaptiveDpr";
 import ChallengeSimulation,{type Mode,type Command,type Result,type FinalTiming} from "./ChallengeSimulation";
 import {useJourney} from "./store";
+import {portfolioRewardIds,type PortfolioRewardId} from "./portfolio-rewards";
 import {milestones} from "./content";
 import type {ShotSettings} from "./challenge-physics";
 import FreeKickAim from "./FreeKickAim";
@@ -29,7 +30,9 @@ class GraphicsBoundary extends Component<{children:ReactNode;onBack:()=>void},{f
  render(){return this.state.failed?<div className="xi-graphics-fallback"><p>The match graphics could not load.</p><button onClick={this.props.onBack}>Return to challenge selection</button></div>:this.props.children;}
 }
 export default function ChallengeMatch({mode,onComplete,onContinue,onMenu,onGraphicsReady,cameraControls}:{mode:Mode;onComplete:()=>void;onContinue:()=>void;onMenu:()=>void;onGraphicsReady?:()=>void;cameraControls?:ReactNode}){
- const high=useJourney(s=>s.quality)==="ultra",keys=useRef(new Set<string>()),touch=useRef(neutralTouch()),serial=useRef(0),pending=useRef(false),matchRoot=useRef<HTMLElement>(null);
+ const high=useJourney(s=>s.quality)==="ultra",keys=useRef(new Set<string>()),touch=useRef(neutralTouch()),serial=useRef(0),pending=useRef(false),matchRoot=useRef<HTMLElement>(null),reported=useRef(false);
+ const earnedRewards=useJourney(s=>s.earnedRewards),recordGoal=useJourney(s=>s.recordGoal);
+ const [goalReward,setGoalReward]=useState<PortfolioRewardId|null>(null);
  const [timing,setTiming]=useState<FinalTiming>("closed");
  const [settings,setSettings]=useState<ShotSettings>(()=>defaultSettings(mode));
  const [command,setCommand]=useState<Command|null>(null),[attempt,setAttempt]=useState(0),[goals,setGoals]=useState(0),[result,setResult]=useState<Result|null>(null),[busy,setBusy]=useState(false),[cross,setCross]=useState(false),[loaded,setLoaded]=useState(false),[notice,setNotice]=useState("");
@@ -41,7 +44,7 @@ export default function ChallengeMatch({mode,onComplete,onContinue,onMenu,onGrap
   pending.current=true;setNotice("");setBusy(true);issue("shoot",technique,touchBuffer);
  },[issue,busy,result,mode,cross,loaded,complete]);
  const callCross=useCallback(()=>{if(!loaded||busy||cross||result||complete)return;issue("cross");setCross(true);setTiming("wait");setNotice("");},[loaded,busy,cross,result,complete,issue]);
- const onResult=useCallback((value:Result)=>{pending.current=false;setResult(value);setBusy(false);keys.current.clear();touch.current=neutralTouch();setTiming("closed");if(value==="GOAL")setGoals(g=>g+1);},[]);
+ const onResult=useCallback((value:Result)=>{if(reported.current)return;reported.current=true;setGoalReward(value==="GOAL"?recordGoal():null);pending.current=false;setResult(value);setBusy(false);keys.current.clear();touch.current=neutralTouch();setTiming("closed");if(value==="GOAL")setGoals(g=>g+1);},[recordGoal]);
  const onNotice=useCallback((message:string)=>{pending.current=false;setBusy(false);setNotice(message);},[]);
  useEffect(()=>{if(complete)onComplete();},[complete,onComplete]);
  useEffect(()=>{
@@ -56,7 +59,7 @@ export default function ChallengeMatch({mode,onComplete,onContinue,onMenu,onGrap
   const up=(e:KeyboardEvent)=>keys.current.delete(e.key.toLowerCase());const clear=()=>keys.current.clear();
   window.addEventListener("keydown",down);window.addEventListener("keyup",up);window.addEventListener("blur",clear);return()=>{window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",clear);}
  },[shoot,mode,result,complete,busy,cross,callCross]);
- const next=()=>{setCommand(null);setAttempt(a=>a+1);setResult(null);setCross(false);setBusy(false);setNotice("");setTiming("closed");pending.current=false;keys.current.clear();touch.current=neutralTouch();};
+ const next=()=>{reported.current=false;setGoalReward(null);setCommand(null);setAttempt(a=>a+1);setResult(null);setCross(false);setBusy(false);setNotice("");setTiming("closed");pending.current=false;keys.current.clear();touch.current=neutralTouch();};
  const help=mode==="breakaway"?"WASD / arrows · Shift to sprint · Space / F to shoot after the gold line":mode==="final"?"C or Space to cross · H to head · Space / F to volley":"Choose a goal zone or adjust the sliders · Space / F to shoot";
  const inputDefs=[{key:"aim",label:"Aim",min:-3.3,max:3.3,step:.1,unit:"m",Icon:Target},{key:"power",label:"Power",min:25,max:100,step:1,unit:"%",Icon:Goal},{key:"elevation",label:"Elevation",min:5,max:32,step:1,unit:"°",Icon:MoveUp},{key:"curve",label:"Curve",min:-3,max:3,step:.1,unit:"",Icon:Wind}] as const;
  const nextName=mode==="freekick"?"Continue to Breakaway":mode==="breakaway"?"Continue to The Final Moment":"Finish the journey";
@@ -74,6 +77,6 @@ export default function ChallengeMatch({mode,onComplete,onContinue,onMenu,onGrap
    {!busy&&!result&&<button className="xi-kick-secondary xi-restart" onClick={next} disabled={!loaded}><RotateCcw size={16}/> Restart</button>}
   </div>
  </div>
- {result&&<MatchResultDialog key={attempt} title={complete?challenge.name+" complete":descriptions[result].title} description={complete?mode==="final"?"All four football milestones are complete. Your journey is finished.":"Challenge completed. Your next football milestone is unlocked.":descriptions[result].message} success={result==="GOAL"} complete={complete} score={`${goals}/${target} goals`} primaryLabel={complete?nextName:"Next attempt"} onPrimary={complete?onContinue:next} onMenu={onMenu}/>}
+ {result&&<MatchResultDialog key={attempt} title={complete?challenge.name+" complete":descriptions[result].title} description={complete?mode==="final"?"All four football milestones are complete. Your journey is finished.":"Challenge completed. Your next football milestone is unlocked.":descriptions[result].message} success={result==="GOAL"} complete={complete} score={`${goals}/${target} goals`} reward={goalReward} allCollected={earnedRewards.length===portfolioRewardIds.length} primaryLabel={complete?nextName:"Next attempt"} onPrimary={complete?onContinue:next} onMenu={onMenu}/>}
  </section>;
 }

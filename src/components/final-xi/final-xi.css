@@ -239,3 +239,10 @@ body:has(.xi-shell) .atmosphere-vignette,body:has(.xi-shell) .atmosphere-grain,b
  .xi-challenge-select{align-items:flex-start;justify-content:center}
  .xi-challenge-menu{margin:16px auto;width:calc(100% - 28px);box-sizing:border-box}
 }
+
+.xi-portfolio-collection{padding:12px 0;margin:0 0 12px;border-top:1px solid #e3c18b47;border-bottom:1px solid #e3c18b47}
+.xi-portfolio-collection h2{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;color:#f4deab;font-size:13px;font-weight:750}
+.xi-portfolio-collection h2 span{font-size:11px;color:#c5d0d3}
+.xi-portfolio-collection>div{display:flex;gap:6px;flex-wrap:wrap}
+.xi-portfolio-collection>div>span,.xi-portfolio-collection>div>a{display:inline-flex;gap:5px;align-items:center;padding:7px 8px;border:1px solid #a4b5bc45;border-radius:5px;font-size:11px;color:#b8c5cb;background:#202b35}
+.xi-portfolio-collection>div>a{background:#253a3b;border-color:#e3c18b92;color:#ffe3ad;font-weight:700}

@@ -67,3 +67,53 @@ body:has(.ap-shell) .atmosphere-vignette,body:has(.ap-shell) .atmosphere-grain,b
 .ap-footer .ap-stadium-link{font-weight:750}
 @media(max-width:1000px){.ap-hero{gap:26px}.ap-profile-facts{padding:20px}.ap-home-skills>div:nth-child(3){border-left:0}}
 @media(max-width:700px){.ap-hero>.ap-pitch-lines{width:95%;height:44%;right:-25%;top:3%;opacity:.1}.ap-profile-facts{padding:17px}.ap-profile-facts dl>div+div{padding-top:0}.ap-profile-crest{width:33px;height:37px}.ap-actions{gap:8px}.ap-shell .ap-stadium-cta{width:fit-content;max-width:100%;white-space:normal}.ap-skill-grid{padding:15px;gap:13px}.ap-skill{padding:20px}.ap-experience-grid{padding-left:23px}.ap-experience-grid:before{left:5px}.ap-experience{padding:18px;gap:12px}.ap-experience:before{left:-27px}.ap-home-skills{padding:9px;gap:6px}.ap-home-skills>div{padding:10px 8px}.ap-home-contact>.ap-pitch-lines{inset:35% -25% 8px 36%}}
+
+/* Matchday edition — a recognisable football visual language on every page.
+   Uses the stadium artwork already shipped with the interactive experience. */
+.ap-shell .ap-brand-name{display:flex;flex-direction:column;line-height:1.16;gap:4px}
+.ap-brand-name small{font-size:9px;letter-spacing:.16em;font-weight:750;color:var(--ap-accent)}
+.ap-monogram{width:41px;height:45px;border-radius:0;clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%);border-bottom:0;background:linear-gradient(135deg,#193b33 0 50%,#244d41 50%);color:#f4f7f2;font-size:15px}
+.ap-hero{margin:28px 0 34px;padding:clamp(30px,5.4vw,74px) clamp(24px,4vw,54px);border-radius:16px;background:#102721;isolation:isolate;overflow:hidden;gap:30px;grid-template-columns:minmax(0,1.45fr) minmax(230px,.72fr);box-shadow:0 14px 36px #132a3424;border-bottom:4px solid #387750}
+.ap-stadium-backdrop{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#102721}
+.ap-stadium-backdrop img{object-position:center 55%}
+.ap-stadium-backdrop:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b221e 0%,#0b221ef7 27%,#0b221ed6 47%,#0b221e64 78%,#0b221e32),linear-gradient(0deg,#0b221eac,transparent 70%);pointer-events:none}
+.ap-hero .ap-matchday-brand{display:inline-flex;align-items:center;gap:9px;color:#d0e6cf;font-size:12px;font-weight:800;letter-spacing:.17em;margin-bottom:16px!important}
+.ap-hero .ap-availability{display:flex;color:#a9e2b3!important;font-size:12px}
+.ap-hero .ap-available{background:#a9e2b3;box-shadow:0 0 0 4px #a9e2b318}
+.ap-shell .ap-hero h1{color:#fff;font-size:clamp(45px,5.7vw,76px);margin:12px 0 11px;line-height:1.03;letter-spacing:-.058em}
+.ap-hero .ap-hero-role{color:#f1f5e9!important;font-size:clamp(16px,1.65vw,20px)}
+.ap-hero .ap-hero-role span{color:#a9e2b3}
+.ap-hero .ap-intro{color:#d5e2d9;font-size:15px;line-height:1.78;margin-top:16px!important}
+.ap-shell .ap-hero .ap-primary{background:#eff5e7;border-color:#eff5e7;color:#153528}
+.ap-shell .ap-hero .ap-outline{background:#102721a8;border-color:#b5ccbc85;color:#edf4e9}
+.ap-shell .ap-hero .ap-stadium-cta{background:#32754d;border-color:#a2d3ad;color:white}
+.ap-shell .ap-hero .ap-stadium-cta:hover{background:#285c3d}
+.ap-shell .ap-hero .ap-socials a{color:#e0f0d9}
+.ap-hero .ap-profile-facts{background:#102721ee;color:#f6f7ef;border:1px solid #cbdfc75e;border-top:4px solid #a5cf9d;border-radius:12px;backdrop-filter:blur(8px);box-shadow:0 8px 30px #0003}
+.ap-hero .ap-facts-label{color:#b4dcb2!important;letter-spacing:.14em}
+.ap-hero .ap-profile-crest{background:#e0e8d5;color:#193b33;width:41px;height:46px}
+.ap-hero .ap-profile-facts dt,.ap-hero .ap-profile-facts dd.ap-secondary{color:#b6c9be}
+.ap-hero .ap-profile-facts dl>div+div{border-color:#d6e7d526}
+.ap-hero .ap-actions{margin-top:23px}
+.ap-hero .ap-socials{margin-top:20px}
+.ap-home-heading h2{display:flex;align-items:center;gap:10px}
+.ap-heading-icon{display:grid;place-items:center;flex:none;width:35px;height:35px;border-radius:8px;background:var(--ap-pitch);color:var(--ap-accent);border:1px solid var(--ap-line)}
+.ap-featured,.ap-project{border-top:4px solid var(--ap-green)}
+.ap-section-heading{isolation:isolate;position:relative;overflow:hidden;background:#15372d;color:#f3f9ee;border-radius:12px;padding:27px 30px 29px;border:none;min-height:132px;align-items:center;box-shadow:0 8px 21px var(--ap-shadow)}
+.ap-section-heading:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(90deg,#fff0 0 80px,#ffffff05 80px 160px),linear-gradient(111deg,#102c23,#234e3e)}
+.ap-section-heading:after{content:"";position:absolute;z-index:-1;right:18%;top:50%;transform:translate(50%,-50%);width:180px;height:180px;border:1px solid #eff9e433;border-radius:50%;box-shadow:0 0 0 44px #fff0,0 0 0 45px #eff9e421;pointer-events:none}
+.ap-shell .ap-section-heading h1{color:#f7fbf4;font-size:clamp(30px,4vw,47px)}
+.ap-shell .ap-section-heading>p{color:#d9e6db}
+.ap-shell .ap-section-kicker{color:#b8deba;font-weight:750;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+.ap-award-heading svg{color:#e8c997;width:34px;height:34px}
+.ap-skill-grid{background:repeating-linear-gradient(90deg,#1e513d 0%,#1e513d 12.5%,#254f3f 12.5%,#254f3f 25%);padding:32px;gap:28px;border:1px solid #386a50}
+.ap-skill-grid>.ap-pitch-lines{inset:13px;color:#cce0cb;opacity:.75}
+.ap-skill{border-top:4px solid var(--ap-green);box-shadow:0 10px 24px #10221940}
+.ap-home-skills{background:var(--ap-pitch);border-color:var(--ap-green)}
+.ap-experience-grid:before{background:var(--ap-green)}
+.ap-cert{border:1px solid var(--ap-line);border-bottom:4px solid var(--ap-gold)}
+.ap-cert-image{background:linear-gradient(180deg,var(--ap-trophy-shelf),var(--ap-panel2) 62%,var(--ap-trophy-shelf) 100%);box-shadow:inset 0 -7px 0 var(--ap-trophy-shelf),inset 0 2px 0 #d2b77a55}
+.ap-footer{padding-top:24px;padding-bottom:28px;border-top:3px solid var(--ap-green)}
+.ap-footer .ap-stadium-link{padding:8px 12px;background:var(--ap-panel2);border:1px solid var(--ap-line);border-radius:6px}
+@media(max-width:1000px){.ap-hero{gap:22px;padding:36px 28px}.ap-hero .ap-profile-facts{padding:18px}.ap-hero .ap-actions{gap:8px}.ap-hero .ap-stadium-cta{font-size:12px}}
+@media(max-width:700px){.ap-hero{grid-template-columns:1fr;margin:15px 0 23px;padding:26px 20px;gap:22px;border-radius:11px}.ap-stadium-backdrop img{object-position:63% 50%}.ap-stadium-backdrop:after{background:linear-gradient(180deg,#0b221eeb,#0b221ec4 47%,#0b221ef7 100%)}.ap-hero .ap-intro{line-height:1.65}.ap-hero .ap-matchday-brand{margin-bottom:13px!important}.ap-shell .ap-hero h1{font-size:clamp(42px,10vw,60px)}.ap-hero .ap-profile-facts{background:#102721f4}.ap-hero .ap-profile-facts dl{gap:11px}.ap-hero .ap-profile-facts dd{font-size:14px}.ap-hero .ap-profile-facts dd.ap-secondary{font-size:12px}.ap-hero .ap-actions{margin-top:18px}.ap-hero .ap-socials{gap:14px}.ap-section-heading{padding:21px 18px;min-height:0}.ap-section-heading:after{right:8%;width:120px;height:120px}.ap-section-heading h1{max-width:100%}.ap-award-heading{align-items:flex-start;gap:9px}.ap-award-heading svg{width:25px;height:25px;margin-top:5px}.ap-skill-grid{padding:18px;gap:16px}.ap-skill-grid>.ap-pitch-lines{inset:8px}.ap-home-heading h2{gap:8px}.ap-heading-icon{width:30px;height:30px}}

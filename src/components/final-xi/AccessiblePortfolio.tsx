@@ -30,8 +30,9 @@ function ProfilePage(){
  const featured=lockers.slice(0,2);
  return <>
   <section className="ap-hero" id="profile">
-   <PitchLines/>
+   <div className="ap-stadium-backdrop" aria-hidden="true"><Image src="/matchday/night-arena.webp" alt="" fill sizes="100vw" priority style={{objectFit:"cover"}}/></div>
    <div className="ap-hero-copy">
+    <p className="ap-matchday-brand"><Goal size={18} aria-hidden="true"/> THE FINAL XI</p>
     <p className="ap-availability"><span className="ap-available"/> Available for internships</p>
     <h1>{profile.name}</h1>
     <p className="ap-hero-role">Computer science engineering student <span>·</span> Software engineering &amp; cloud infrastructure</p>
@@ -40,7 +41,7 @@ function ProfilePage(){
     <div className="ap-socials">{profile.socials.map(s=><a key={s.label} href={s.href} target="_blank" rel="noreferrer">{s.label}<ArrowUpRight size={14}/></a>)}<Link href="/portfolio/contact">Contact <ArrowRight size={14}/></Link></div>
    </div>
    <aside className="ap-profile-facts" aria-label="Academic and professional background">
-    <p className="ap-facts-label">At a glance <span className="ap-profile-crest" aria-hidden="true">AK</span></p>
+    <p className="ap-facts-label">Player profile <span className="ap-profile-crest" aria-hidden="true">AK</span></p>
     <dl>
      <div><dt>Education</dt><dd>B.Tech Computer Science &amp; Engineering</dd><dd className="ap-secondary">Pimpri Chinchwad University</dd></div>
      <div><dt>Graduation</dt><dd>{profile.graduation}</dd><dd className="ap-secondary">8.51 / 10 CGPA</dd></div>
@@ -50,21 +51,21 @@ function ProfilePage(){
    </aside>
   </section>
   <section className="ap-home-section" aria-labelledby="ap-work-heading">
-   <div className="ap-home-heading"><h2 id="ap-work-heading">Selected engineering work</h2><Link className="ap-text-link" href="/portfolio/projects">All projects <ArrowRight size={16}/></Link></div>
+   <div className="ap-home-heading"><h2 id="ap-work-heading"><span className="ap-heading-icon"><Braces size={21}/></span> Selected engineering work</h2><Link className="ap-text-link" href="/portfolio/projects">All projects <ArrowRight size={16}/></Link></div>
    <div className="ap-featured-grid">{featured.map(p=><article className="ap-card ap-featured" key={p.id} data-reveal>
     {p.image&&<Link className="ap-featured-image" href={`/portfolio/projects#${p.id}`}><Image src={p.image} alt={p.title+" application screenshot"} fill sizes="(max-width: 700px) 90vw, 460px" style={{objectFit:"contain"}}/></Link>}
     <div><h3>{p.title}</h3><p>{p.description}</p><div className="ap-tags">{p.tech.slice(0,4).map(t=><span key={t}>{t}</span>)}</div><Link className="ap-text-link" href={`/portfolio/projects#${p.id}`}>Project details <ArrowRight size={15}/></Link></div>
    </article>)}</div>
   </section>
   <section className="ap-home-section" aria-labelledby="ap-background-heading">
-   <div className="ap-home-heading"><h2 id="ap-background-heading">Experience &amp; achievements</h2><Link className="ap-text-link" href="/portfolio/experience">Full experience <ArrowRight size={16}/></Link></div>
+   <div className="ap-home-heading"><h2 id="ap-background-heading"><span className="ap-heading-icon"><Trophy size={21}/></span> Experience &amp; achievements</h2><Link className="ap-text-link" href="/portfolio/experience">Full experience <ArrowRight size={16}/></Link></div>
    <div className="ap-home-background">
     <article className="ap-home-summary"><h3>Open-source contributions</h3>{contributions.map(e=><div key={e.id}><p className="ap-accent">{e.company}</p><p>{e.description}</p></div>)}</article>
     <article className="ap-home-summary"><h3>Academic &amp; technical credentials</h3><ul>{profile.highlights.filter(h=>h.startsWith("Runner-up")).map(h=><li key={h}>{h}</li>)}</ul><Link className="ap-text-link" href="/portfolio/certifications">View certificates &amp; achievements <ArrowRight size={16}/></Link></article>
    </div>
   </section>
   <section className="ap-home-section ap-home-last" aria-labelledby="ap-skills-heading">
-   <div className="ap-home-heading"><h2 id="ap-skills-heading">Technical skills</h2><Link className="ap-text-link" href="/portfolio/skills">Full toolkit <ArrowRight size={16}/></Link></div>
+   <div className="ap-home-heading"><h2 id="ap-skills-heading"><span className="ap-heading-icon"><Goal size={21}/></span> Technical skills</h2><Link className="ap-text-link" href="/portfolio/skills">Full toolkit <ArrowRight size={16}/></Link></div>
    <div className="ap-home-skills">{skillGroups.map(g=><div key={g.title}><g.icon className="ap-formation-icon" size={20} aria-hidden="true"/><h3>{g.title}</h3><p>{g.names.filter(n=>skillNames.includes(n)).slice(0,4).join(" · ")}</p></div>)}</div>
   </section>
   <div className="ap-home-contact"><PitchLines/><div><h2>Let’s connect</h2><p>Open to internship opportunities in software engineering and cloud infrastructure.</p></div><Link className="ap-primary" href="/portfolio/contact">Contact me <ArrowRight size={16}/></Link></div>
@@ -74,7 +75,7 @@ function ProfilePage(){
 function ProjectsPage(){
  const projectIcons=[Braces,Database,ShieldCheck,GitPullRequest];
  return (
- <section className="ap-section" id="projects"><div className="ap-section-heading" data-reveal><div><h1>Engineering projects</h1></div><p>Explore the systems, implementation and contributions behind each project.</p></div>
+ <section className="ap-section" id="projects"><div className="ap-section-heading" data-reveal><div><p className="ap-section-kicker">The lineup</p><h1>Engineering projects</h1></div><p>Explore the systems, implementation and contributions behind each project.</p></div>
  <div className="ap-project-grid">{lockers.map((p,i)=>{const Icon=projectIcons[i%projectIcons.length];return <article className="ap-project ap-card" id={p.id} key={p.id} data-reveal>
  {p.image?<div className="ap-project-image"><Image src={p.image} alt={p.title+" application screenshot"} fill sizes="(max-width: 700px) 92vw, (max-width: 1250px) 46vw, 560px" style={{objectFit:"contain"}}/></div>:<div className="ap-project-image ap-project-technical"><div className="ap-tech-pattern"/><div className="ap-project-emblem"><Icon size={43} strokeWidth={1.45}/></div><span>{p.id==="ai-qa"?"Work in progress":"Open-source contribution"}</span><div className="ap-tech-line">{p.tech.slice(0,3).map(t=><b key={t}>{t}</b>)}</div></div>}
  <div className="ap-project-body"><h2>{p.title}</h2><p>{p.description}</p><div className="ap-tags">{p.tech.map(t=><span key={t}>{t}</span>)}</div><details className="ap-project-details"><summary>Implementation & architecture <span aria-hidden>+</span></summary><p>{p.contribution}</p><div className="ap-architecture"><Terminal size={15}/><span>{p.architecture}</span></div></details><div className="ap-project-actions">{p.repo&&<a className="ap-outline" href={p.repo} target="_blank" rel="noreferrer">Repository <ArrowUpRight size={16}/></a>}{p.demo&&<a className="ap-primary" href={p.demo} target="_blank" rel="noreferrer">Live project <ArrowUpRight size={16}/></a>}</div></div>
@@ -84,25 +85,25 @@ function ProjectsPage(){
 
 function SkillsPage(){
  return (
- <section className="ap-section" id="skills"><div className="ap-section-heading" data-reveal><div><h1>Skills &amp; foundations</h1></div><p>Tools and technologies I work with and actively learn.</p></div><div className="ap-skill-grid"><PitchLines/>{skillGroups.map(g=><article className="ap-card ap-skill" data-reveal key={g.title}><g.icon className="ap-card-icon" size={27}/><h2>{g.title}</h2><div className="ap-tags">{g.names.filter(n=>skillNames.includes(n)).map(n=><span key={n}>{n}</span>)}</div></article>)}</div></section>
+ <section className="ap-section" id="skills"><div className="ap-section-heading" data-reveal><div><p className="ap-section-kicker">The tactics board</p><h1>Skills &amp; foundations</h1></div><p>Tools and technologies I work with and actively learn.</p></div><div className="ap-skill-grid"><PitchLines/>{skillGroups.map(g=><article className="ap-card ap-skill" data-reveal key={g.title}><g.icon className="ap-card-icon" size={27}/><h2>{g.title}</h2><div className="ap-tags">{g.names.filter(n=>skillNames.includes(n)).map(n=><span key={n}>{n}</span>)}</div></article>)}</div></section>
  );
 }
 
 function ExperiencePage(){
  return (
- <section className="ap-section" id="experience"><div className="ap-section-heading" data-reveal><div><h1>Experience &amp; education</h1></div></div><div className="ap-experience-grid">{contributions.map(e=><article className="ap-card ap-experience" key={e.id} data-reveal><div className="ap-card-icon"><GitPullRequest size={25}/></div><span className="ap-small">{e.period}</span><h2>{e.role}</h2><p className="ap-accent">{e.company}</p><p>{e.description}</p><ul>{e.highlights.map(t=><li key={t}>{t}</li>)}</ul></article>)}<article className="ap-card ap-experience" data-reveal><div className="ap-card-icon"><GraduationCap size={27}/></div><span className="ap-small">Expected graduation {profile.graduation}</span><h2>{profile.degree}</h2><p className="ap-accent">Pimpri Chinchwad University</p><p>{profile.location}</p><div className="ap-tags"><span>Computer science</span><span>Engineering fundamentals</span><span>Cloud infrastructure</span></div><a className="ap-text-link" href={profile.resume} download>View full academic details in resume <ArrowRight size={16}/></a></article></div></section>
+ <section className="ap-section" id="experience"><div className="ap-section-heading" data-reveal><div><p className="ap-section-kicker">Career progression</p><h1>Experience &amp; education</h1></div></div><div className="ap-experience-grid">{contributions.map(e=><article className="ap-card ap-experience" key={e.id} data-reveal><div className="ap-card-icon"><GitPullRequest size={25}/></div><span className="ap-small">{e.period}</span><h2>{e.role}</h2><p className="ap-accent">{e.company}</p><p>{e.description}</p><ul>{e.highlights.map(t=><li key={t}>{t}</li>)}</ul></article>)}<article className="ap-card ap-experience" data-reveal><div className="ap-card-icon"><GraduationCap size={27}/></div><span className="ap-small">Expected graduation {profile.graduation}</span><h2>{profile.degree}</h2><p className="ap-accent">Pimpri Chinchwad University</p><p>{profile.location}</p><div className="ap-tags"><span>Computer science</span><span>Engineering fundamentals</span><span>Cloud infrastructure</span></div><a className="ap-text-link" href={profile.resume} download>View full academic details in resume <ArrowRight size={16}/></a></article></div></section>
  );
 }
 
 function CertificationsPage(){
  return (
- <section className="ap-section" id="certifications"><div className="ap-section-heading" data-reveal><div className="ap-award-heading"><Trophy size={30} strokeWidth={1.5} aria-hidden="true"/><h1>Certificates &amp; achievements</h1></div><p>Explore the original documents, technical learning and recognition.</p></div><CertificateGallery entries={trophies}/></section>
+ <section className="ap-section" id="certifications"><div className="ap-section-heading" data-reveal><div className="ap-award-heading"><Trophy size={30} strokeWidth={1.5} aria-hidden="true"/><div><p className="ap-section-kicker">Trophy cabinet</p><h1>Certificates &amp; achievements</h1></div></div><p>Explore the original documents, technical learning and recognition.</p></div><CertificateGallery entries={trophies}/></section>
  );
 }
 
 function ContactPage(){
  return <section className="ap-section" id="contact">
-  <div className="ap-section-heading"><div><h1>Contact</h1></div><p>Open to software engineering, cloud infrastructure and internship opportunities.</p></div>
+  <div className="ap-section-heading"><div><p className="ap-section-kicker">Beyond the pitch</p><h1>Contact</h1></div><p>Open to software engineering, cloud infrastructure and internship opportunities.</p></div>
   <div className="ap-contact-grid">
    <article className="ap-card ap-contact-panel" data-reveal><Mail className="ap-contact-icon" size={26}/><h2>Email</h2><a className="ap-email" href={"mailto:"+profile.email}>{profile.email}</a><p>For internship opportunities and technical collaborations.</p><a className="ap-primary" href={"mailto:"+profile.email}>Send email <ArrowUpRight size={16}/></a></article>
    <article className="ap-card ap-contact-panel" data-reveal><UserRound className="ap-contact-icon" size={26}/><h2>Professional profiles</h2><div className="ap-profile-links">{profile.socials.map(s=><a className="ap-outline" key={s.label} href={s.href} target="_blank" rel="noreferrer">{s.label}<ArrowUpRight size={16}/></a>)}</div><p><MapPin size={16}/> {profile.location}</p></article>
@@ -119,7 +120,7 @@ export default function AccessiblePortfolio({page="profile"}:{page?:PortfolioPag
   <PortfolioMotion key={page}/>
   <a className="ap-skip" href="#main-content">Skip to content</a>
   <header className="ap-header"><div className="ap-header-inner">
-   <Link className="ap-brand" href="/portfolio"><span className="ap-monogram">AK</span><span>Atharva Kathe</span></Link>
+   <Link className="ap-brand" href="/portfolio"><span className="ap-monogram">AK</span><span className="ap-brand-name">Atharva Kathe<small>THE FINAL XI</small></span></Link>
    <nav aria-label="Portfolio navigation" className="ap-nav">{nav.map(item=><Link key={item.id} href={portfolioHref(item.id)} aria-current={page===item.id?"page":undefined}>{item.label}</Link>)}</nav>
    <div className="ap-header-actions"><a className="ap-outline ap-header-resume" href={profile.resume} download><Download size={15}/> Resume</a><PortfolioTheme key={page}/></div>
   </div></header>

@@ -246,3 +246,59 @@ body:has(.xi-shell) .atmosphere-vignette,body:has(.xi-shell) .atmosphere-grain,b
 .xi-portfolio-collection>div{display:flex;gap:6px;flex-wrap:wrap}
 .xi-portfolio-collection>div>span,.xi-portfolio-collection>div>a{display:inline-flex;gap:5px;align-items:center;padding:7px 8px;border:1px solid #a4b5bc45;border-radius:5px;font-size:11px;color:#b8c5cb;background:#202b35}
 .xi-portfolio-collection>div>a{background:#253a3b;border-color:#e3c18b92;color:#ffe3ad;font-weight:700}
+
+/* Documentary scenes: real photography, honest source credits and a compact
+   catalogue. The optional 3D explorer and physics-driven pitch are unchanged. */
+.xi-documentary{background:#161a1c;color:#f3f4f1;--xi-gold:#d3e2d5;--xi-muted:#b6bfba}
+.xi-documentary .xi-header,.xi-documentary .xi-scene-toolbar,.xi-documentary .xi-footer,.xi-documentary .xi-interior>.xi-bottom{background:#181c1d;border-color:#363c3e}
+.xi-documentary .xi-brand{font-size:15px!important;letter-spacing:.055em}
+.xi-documentary .xi-brand small{font-size:9px;letter-spacing:.12em}
+.xi-documentary .xi-header-actions .xi-view-switch{padding:8px;border:1px solid #6d7975;border-radius:4px;color:#e4eae5;font-weight:700}
+.xi-documentary .xi-route button{color:#bec6c2;font-size:12px}
+.xi-documentary .xi-route button.active{color:#f4f7f3;border-color:#c6ddc7}
+.xi-photo-stage{width:100%;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(238px,300px);background:#101314;overflow:hidden}
+.xi-photo-main{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+.xi-photo-frame{container-type:size;display:grid;place-items:center;overflow:hidden;min-height:0;min-width:0;position:relative;background:#0c0e0f;user-select:none}
+.xi-photo-picture{position:relative;aspect-ratio:4/3;width:min(100%,133.333cqh);transform-origin:50% 50%;isolation:isolate}
+.xi-photo-picture.wide{aspect-ratio:1000/669;width:min(100%,149.477cqh)}
+.xi-photo-picture img{object-fit:fill;user-select:none;pointer-events:none}
+.xi-photo-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;color:#c0c6c4;font-size:11px;border-top:1px solid #383e3e;background:#171b1c;line-height:1.3}
+.xi-photo-caption a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.xi-photo-zoom{display:flex;align-items:center;flex-shrink:0;gap:4px}
+.xi-shell .xi-photo-zoom button{display:grid;place-items:center;width:32px;height:32px;border:1px solid #576460;border-radius:4px;background:#252d2b;color:#e5ece6}
+.xi-photo-exhibits{background:#1c2121;display:flex;flex-direction:column;min-height:0;min-width:0;padding:20px 17px;overflow:hidden;border-left:1px solid #404746}
+.xi-photo-exhibits h2{margin:0;font-size:18px;line-height:1.15;font-weight:740;color:#eef1ec}
+.xi-photo-exhibits>p{color:#bac4c0;font-size:12px;line-height:1.55;margin:9px 0 15px}
+.xi-photo-exhibits>small{color:#a6b0ad;font-size:10px;line-height:1.4;margin-top:10px}
+.xi-photo-list{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px;scrollbar-width:thin}
+.xi-shell .xi-photo-list button{display:grid;grid-template-columns:25px minmax(0,1fr) 16px;align-items:center;text-align:left;gap:7px;padding:10px 7px;border:1px solid #3b4542;border-radius:4px;background:#252c2b;min-height:44px;flex-shrink:0;color:#f1f3ef}
+.xi-photo-list button b{font-size:12px;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
+.xi-photo-list button>span{font-size:11px;font-variant-numeric:tabular-nums;color:#c3d0c6;text-align:center}
+.xi-shell .xi-photo-list button:hover,.xi-shell .xi-photo-list button[aria-current=true]{border-color:#acc5a9;background:#314239}
+.xi-shell .xi-photo-marker{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;border:1px solid #e4eee6;border-radius:50%;display:grid;place-items:center;background:#17251fdb;color:#f4f7f1;box-shadow:0 2px 6px #0008;z-index:1;font-size:12px;font-weight:750;transition:background .15s ease,box-shadow .15s ease}
+.xi-photo-marker span{display:grid;place-items:center}
+.xi-shell .xi-photo-marker.discovered{background:#345b3d}
+.xi-shell .xi-photo-marker:hover,.xi-shell .xi-photo-marker.selected{background:#edf4ec;color:#162a1c;box-shadow:0 0 0 4px #e0f2dc66;z-index:2}
+.xi-photo-step{font-size:12px;color:#bac5bf}
+.xi-real-pitch-image{position:absolute;inset:0;background:linear-gradient(90deg,#121a1c1a 10%,#141b1c9c 70%),url('/matchday/real-match-photograph.jpg') center/cover no-repeat}
+.xi-documentary .xi-challenge-menu{background:#1b2324f5;box-shadow:none;border-color:#67716b}
+.xi-documentary .xi-mile-number{font-size:23px;color:#c6d7c8}
+.xi-documentary .xi-milestones button{background:#25332e;border-color:#4e6157}
+.xi-documentary .xi-milestones b,.xi-documentary .xi-challenge-menu>a{color:#e0e8dd}
+.xi-documentary .xi-portfolio-collection h2{color:#d8e6d6}
+@media(max-width:900px){.xi-photo-stage{grid-template-columns:minmax(0,1fr) minmax(200px,240px)}.xi-photo-exhibits{padding:14px 10px}.xi-documentary .xi-route button{font-size:11px}}
+@media(max-width:700px){
+ .xi-photo-stage{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(105px,1fr) minmax(100px,auto)}
+ .xi-photo-exhibits{border-left:0;border-top:1px solid #404746;padding:8px 10px;max-height:180px;box-sizing:border-box}
+ .xi-photo-exhibits h2{font-size:14px}.xi-photo-exhibits>p{font-size:11px;margin:3px 0 5px}.xi-photo-exhibits>small{font-size:9px;margin-top:5px}
+ .xi-photo-list{max-height:100px}
+ .xi-shell .xi-photo-list button{min-height:35px;padding:6px}.xi-photo-list button b{font-size:11px}
+ .xi-shell .xi-photo-marker{width:27px;height:27px;font-size:10px}
+ .xi-photo-caption{padding:3px 8px;font-size:9px}.xi-shell .xi-photo-zoom button{width:28px;height:29px}
+ .xi-documentary .xi-photo-step{display:none}
+ .xi-documentary .xi-brand{font-size:12px!important}
+ .xi-documentary .xi-header-actions .xi-view-switch{font-size:10px;padding:6px}
+ .xi-documentary .xi-header{min-height:52px}
+ .xi-documentary .xi-footer{display:none}
+}
+@media(prefers-reduced-motion:reduce){.xi-shell .xi-photo-marker{transition:none}}

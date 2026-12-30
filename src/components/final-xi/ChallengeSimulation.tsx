@@ -196,7 +196,7 @@ export default function ChallengeSimulation({mode,command,settings,onResult,onNo
   if(!reduced.current&&(s.phase==="flight"||s.phase==="result")&&(!s.result||s.resultAge<1.2)){
    const follow=clamp(s.age*.95,0,.95);cam.position.lerp(cam.look.set(clamp(bpos.x*.24,-1.2,1.2)+1.6,1.93,Math.max(7,bpos.z+4.6)),follow);
    cam.target.lerp(cam.look.set(clamp(bpos.x*.5,-2.5,2.5),clamp(bpos.y,.95,1.8),Math.max(0,bpos.z-3.3)),follow);
-  }else if(!reduced.current&&s.result==="GOAL"&&s.resultAge>=1.2){cam.position.set(px+2.9,1.85,pz-3.3);cam.target.set(px,1.40,pz);}
+  }else if(!reduced.current&&s.result==="GOAL"&&s.resultAge>=1.2){cam.position.set(px+6.2,3.15,pz-7.1);cam.target.set(px*.85,1.05,pz-1.7);}
   camera.position.lerp(cam.position,1-Math.exp(-dt*(reduced.current?8:4.8)));cam.look.copy(cam.target);camera.lookAt(cam.look);apply(dt);
  },-3);
  return <>

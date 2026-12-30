@@ -37,7 +37,7 @@ function PitchSurface({high,preview=false,extended=false,maps:[diffuse,normal,ro
       const t=source.clone();t.wrapS=t.wrapT=RepeatWrapping;t.repeat.set(78/1.05,114/1.05);t.anisotropy=high?12:4;
       if(i===0)t.colorSpace=SRGBColorSpace;return t;
     });
-    const mat=new MeshStandardMaterial({map:maps[0],normalMap:maps[1],roughnessMap:maps[2],normalScale:new Vector2(.85,.85),roughness:.95,color:"#a6b1a2"});
+    const mat=new MeshStandardMaterial({map:maps[0],normalMap:maps[1],roughnessMap:maps[2],normalScale:new Vector2(.55,.55),roughness:.95,color:"#c0c5b7"});
     mat.onBeforeCompile=shader=>{
       shader.vertexShader=shader.vertexShader.replace("#include <common>","#include <common>\nvarying vec2 matchPitch;").replace("#include <begin_vertex>","#include <begin_vertex>\nmatchPitch=vec2(position.x,48.0-position.y);");
       shader.fragmentShader=shader.fragmentShader.replace("#include <common>",`#include <common>
@@ -48,8 +48,8 @@ function PitchSurface({high,preview=false,extended=false,maps:[diffuse,normal,ro
         float x=matchPitch.x,z=matchPitch.y;
         float d=length(vec2(x,z-11.0));
         float mower=sin(z*3.14159265/6.3);
-        float stripe=mix(.86,1.08,smoothstep(-.10,.10,mower));
-        float wear=.96+.035*sin(x*.55+z*.47)+.025*sin(x*1.8-z*.37);
+        float stripe=mix(.93,1.045,smoothstep(-.16,.16,mower));
+        float wear=.98+.018*sin(x*.55+z*.47)+.012*sin(x*1.8-z*.37);
         diffuseColor.rgb*=stripe*wear;
         float paint=max(horizontal(x,z,0.0,34.0),max(horizontal(x,z,16.5,20.16),horizontal(x,z,5.5,9.16)));
         paint=max(paint,max(vertical(x,z,34.0,0.0,100.0),max(vertical(x,z,20.16,0.0,16.5),vertical(x,z,9.16,0.0,5.5))));
@@ -71,7 +71,7 @@ function PitchSurface({high,preview=false,extended=false,maps:[diffuse,normal,ro
       positions.push(-dx*.45,0,-dz*.45,dx*.18,.025,dz*.18,-dx*.27,.014,-dz*.27);
     }
     const g=new BufferGeometry();g.setAttribute("position",new Float32BufferAttribute(positions,3));g.computeVertexNormals();
-    const mat=new MeshStandardMaterial({color:"#ffffff",side:DoubleSide,roughness:.88,emissive:"#273e21",emissiveIntensity:.07,vertexColors:false});
+    const mat=new MeshStandardMaterial({color:"#e2e4db",side:DoubleSide,roughness:.91,emissive:"#273e21",emissiveIntensity:.025,vertexColors:false});
     const count=preview?3500:high?(extended?36000:24000):(extended?9000:6500),m=new InstancedMesh(g,mat,count),mx=new Matrix4(),q=new Quaternion(),pos=new Vector3(),scale=new Vector3();
     const palette=["#4f7442","#64834e","#5d7945","#45643a","#768956"].map(c=>new Color(c));
     const white=new Color("#cbd0ad");
@@ -129,23 +129,24 @@ function makeLED(label:string){
   const tex=new CanvasTexture(c);tex.colorSpace=SRGBColorSpace;tex.anisotropy=8;return tex;
 }
 export function Stadium(){
-  const photo=useTexture("/matchday/night-arena.webp");
+  const photo=useTexture("/matchday/real-match-photograph.jpg");
   const stadium=useMemo(()=>{
     const tex=photo.clone();tex.wrapS=RepeatWrapping;tex.colorSpace=SRGBColorSpace;tex.anisotropy=8;
     const dark=new MeshStandardMaterial({color:"#202935",roughness:.94,side:DoubleSide});
     const concrete=new MeshStandardMaterial({color:"#444c53",roughness:.9,side:DoubleSide});
     const steel=new MeshStandardMaterial({color:"#5c6570",metalness:.5,roughness:.48,side:DoubleSide});
     const fascia=new MeshStandardMaterial({color:"#102441",metalness:.14,roughness:.58,side:DoubleSide});
-    const crowd=new MeshBasicMaterial({map:tex,color:"#b5c1c5",side:DoubleSide,toneMapped:false});
+    // Real crowd photography; the UVs sample only the seating bands.
+    const crowd=new MeshStandardMaterial({map:tex,color:"#b5b8b2",roughness:1,metalness:0,side:DoubleSide,emissiveMap:tex,emissive:"#50524f",emissiveIntensity:.32});
     const lamps=new MeshBasicMaterial({color:new Color().setRGB(4.8,4.6,4.25),toneMapped:false});
     const warmLamps=new MeshBasicMaterial({color:new Color().setRGB(1.7,1.17,.62),toneMapped:false});
     const parts:Strip[]=[];const add=(a:number,b:number,c:number,d:number,mat:Strip["mat"],v1=0,v2=1,rep=1)=>parts.push({g:ribbon(a,b,c,d,v1,v2,rep),mat});
-    const tiers=[{o:0,y:1.3,end:7.9,h:6.7,v1:.038,v2:.132},{o:9.1,y:8.0,end:16.4,h:14.1,v1:.164,v2:.277},{o:17.7,y:15.3,end:25.7,h:23.6,v1:.338,v2:.472}];
+    const tiers=[{o:0,y:1.3,end:7.9,h:6.7,v1:.66,v2:.775},{o:9.1,y:8.0,end:16.4,h:14.1,v1:.88,v2:.985},{o:17.7,y:15.3,end:25.7,h:23.6,v1:.68,v2:.775}];
     // Front walls, concourse balconies, separate seating decks.
     add(0,0,0,1.3,fascia);add(0,1.3,.18,1.3,steel);
     const rail:BeamSpec[]=[],rafters:BeamSpec[]=[],lightbars:BeamSpec[]=[],warmbars:BeamSpec[]=[],steps:BeamSpec[]=[];
     tiers.forEach((t,k)=>{
-      add(t.o,t.y,t.end,t.h,crowd,t.v1,t.v2,2+k*.35);
+      add(t.o,t.y,t.end,t.h,crowd,t.v1,t.v2,4+k);
       add(t.end,t.h,t.end+.9,t.h,concrete);
       add(t.end+.9,t.h,t.end+.9,t.h+.44,fascia);
       const next=tiers[k+1];
@@ -221,20 +222,20 @@ export function Stadium(){
 
 export function MatchLighting({high,wide=false}:{high:boolean;wide?:boolean}){
   return <>
-    <color attach="background" args={["#080e19"]}/>
-    <fogExp2 attach="fog" args={["#17202c",.0038]}/>
-    <Environment resolution={128} frames={1} environmentIntensity={.42}>
+    <color attach="background" args={["#13191e"]}/>
+    <fogExp2 attach="fog" args={["#20262a",.0028]}/>
+    <Environment resolution={128} frames={1} environmentIntensity={.48}>
       <Lightformer form="rect" color="#e8f0ff" intensity={4} position={[-8,8,4]} scale={[8,3]} target={[0,0,0]}/>
       <Lightformer form="rect" color="#fff3db" intensity={3} position={[8,7,-5]} scale={[7,3]} target={[0,0,0]}/>
       <Lightformer form="rect" color="#527b42" intensity={.55} position={[0,-4,0]} scale={[15,15]} target={[0,0,0]}/>
     </Environment>
-    <hemisphereLight args={["#e4ecfa","#59644b",.52]}/>
-    <directionalLight position={[-9,18,9]} intensity={2.3} color="#fff7ed" castShadow
+    <hemisphereLight args={["#e5e8e9","#656c58",.38]}/>
+    <directionalLight position={[-9,18,9]} intensity={2.35} color="#f8f7f1" castShadow
       shadow-mapSize-width={high?3072:1024} shadow-mapSize-height={high?3072:1024}
       shadow-camera-left={wide?-22:-8} shadow-camera-right={wide?22:8} shadow-camera-top={wide?24:12} shadow-camera-bottom={wide?-25:-11}
-      shadow-camera-near={.5} shadow-camera-far={wide?85:55} shadow-bias={-.00008} shadow-normalBias={.012} shadow-radius={3}/>
-    <directionalLight position={[13,19,-13]} intensity={1.55} color="#e0eaff"/>
-    <directionalLight position={[0,8,18]} intensity={.38} color="#e4eeff"/>
+      shadow-camera-near={.5} shadow-camera-far={wide?85:55} shadow-bias={-.00008} shadow-normalBias={.006} shadow-radius={2.1}/>
+    <directionalLight position={[13,19,-13]} intensity={1.12} color="#e6e9ef"/>
+    <directionalLight position={[0,8,18]} intensity={.24} color="#e9ecef"/>
   </>;
 }
 

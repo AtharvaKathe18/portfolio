@@ -30,7 +30,7 @@ function ProfilePage(){
  const featured=lockers.slice(0,2);
  return <>
   <section className="ap-hero" id="profile">
-   <div className="ap-stadium-backdrop" aria-hidden="true"><Image src="/matchday/night-arena.webp" alt="" fill sizes="100vw" priority style={{objectFit:"cover"}}/></div>
+   <div className="ap-stadium-backdrop" aria-hidden="true"><Image src="/matchday/real-match-photograph.jpg" alt="" fill sizes="100vw" priority style={{objectFit:"cover"}}/></div>
    <div className="ap-hero-copy">
     <p className="ap-matchday-brand"><Goal size={18} aria-hidden="true"/> THE FINAL XI</p>
     <p className="ap-availability"><span className="ap-available"/> Available for internships</p>
@@ -126,7 +126,7 @@ export default function AccessiblePortfolio({page="profile"}:{page?:PortfolioPag
   </div></header>
   <div className="ap-container ap-page-container">
    <div className="ap-page-main" id="main-content" tabIndex={-1}><Page/></div>
-   <footer className="ap-footer"><span>© {profile.name}</span><Link href="/journey" className="ap-stadium-link"><Goal size={17}/> Enter the Stadium <ArrowUpRight size={14}/></Link><a href="#top">Back to top ↑</a></footer>
+   <div id="photography-credit" className="ap-photo-credit">Stadium photograph: <a href="https://commons.wikimedia.org/wiki/File:West_Ham_United_FC_stadium_Inside.jpg" target="_blank" rel="noreferrer">Sustain Health Magazine / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a> · Cropped and shaded for display; no affiliation implied.</div><footer className="ap-footer"><span>© {profile.name}</span><Link href="/journey" className="ap-stadium-link"><Goal size={17}/> Enter the Stadium <ArrowUpRight size={14}/></Link><a href="#top">Back to top ↑</a></footer>
   </div>
  </div>;
 }

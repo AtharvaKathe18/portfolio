@@ -81,7 +81,7 @@ function Goal({ state }: { state: MutableRefObject<MatchState> }) {
   });
   return <group>
     <group>
-      <lineSegments geometry={geo}><lineBasicMaterial color="#eef5ef" transparent opacity={.34}/></lineSegments>
+      <lineSegments geometry={geo}><lineBasicMaterial color="#dfe3dc" transparent opacity={.65}/></lineSegments>
     </group>
     {[-1,1].map(side=><group key={side}>
       <mesh position={[side*WIDTH/2,HEIGHT/2,0]} castShadow>
@@ -146,8 +146,9 @@ function Actors({state}:{state:MutableRefObject<MatchState>}) {
             mat.metalness=0;
             if(name==="Skin"){
               object.geometry=refineFace(object.geometry,keeper);
-              mat.roughness=.58;mat.color.set(keeper?"#bb9378":"#d2ad90");
-              mat.bumpMap=microSkin;mat.bumpScale=.00038;
+              // Retain skin albedo texture when supplied instead of tinting it twice.
+              mat.roughness=.72;mat.color.set(mat.map?"#ffffff":keeper?"#bb9378":"#d2ad90");
+              if(!mat.normalMap&&!mat.bumpMap){mat.bumpMap=microSkin;mat.bumpScale=.00012;}
               mat.onBeforeCompile=shader=>{
                 shader.vertexShader=shader.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 facialPosition;").replace("#include <begin_vertex>","#include <begin_vertex>\nfacialPosition=position;");
                 shader.fragmentShader=shader.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 facialPosition;").replace("#include <map_fragment>",`#include <map_fragment>
@@ -157,16 +158,17 @@ function Actors({state}:{state:MutableRefObject<MatchState>}) {
                   diffuseColor.rgb*=mix(vec3(1.0),vec3(.89,.91,.94),jaw*.22);
                 `).replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
                   float tzone=exp(-pow(abs(facialPosition.x)/.032,2.0)-pow(abs(facialPosition.y-1.723)/.057,2.0))*smoothstep(.10,.15,facialPosition.z);
-                  roughnessFactor=mix(roughnessFactor,.39,tzone*.48);
+                  roughnessFactor=mix(roughnessFactor,.63,tzone*.22);
                 `);
               };
               mat.customProgramCacheKey=()=>"athlete-skin-detail-v1";
             }
             if(name==="Hair"||name==="Eyebrows"){mat.alphaTest=.32;mat.transparent=false;mat.depthWrite=true;mat.color.set(name==="Hair"?"#4a3528":"#5c473b");mat.roughness=.69;}
-            if(name==="Eyes"){mat.roughness=.27;mat.color.set("#e7e5dc");}
+            if(name==="Eyes"){mat.roughness=.43;if(!mat.map)mat.color.set("#d9d7cc");}
             if(name==="MatchShorts")mat.color.set(keeper?"#123b31":"#eaebe1");
             if(name==="MatchSocks")mat.color.set(keeper?"#145944":"#e3e6e4");
             if(name==="MatchShirt"){
+              mat.roughness=Math.max(.78,mat.roughness);
               mat.color.set(keeper?"#208667":"#f1f0e8");
               mat.onBeforeCompile=shader=>{
                 shader.uniforms.shirtMark={value:shirtMark};

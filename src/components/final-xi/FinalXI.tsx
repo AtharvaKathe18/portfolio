@@ -84,7 +84,7 @@ export default function FinalXI({startInStadium=false}:{startInStadium?:boolean}
  </div>}
  <div className={`xi-transition ${covered?"covered":""}`} aria-hidden="true"/>
  {scene==="pitch"&&challenge!=="freekick"&&cameraControls}
- <footer className="xi-footer"><div><button onClick={()=>setGuided(!guided)}>{guided?"Guided camera: on":"Guided camera: off"}</button><button onClick={()=>setShowMap(!showMap)}><Map size={14}/> Journey map</button></div><div><Link href="/portfolio/projects">Projects</Link><Link href="/portfolio/certifications">Certificates</Link><a href={profile.resume} download>Resume <Download size={14}/></a><Link href="/portfolio/contact">Contact</Link></div></footer>
+ <footer className="xi-footer"><div><button onClick={()=>setGuided(!guided)}>{guided?"Guided camera: on":"Guided camera: off"}</button><button onClick={()=>setShowMap(!showMap)}><Map size={14}/> Journey map</button></div><div><Link href="/portfolio/projects">Projects</Link><Link href="/portfolio/certifications">Certificates</Link><a href={profile.resume} download>Resume <Download size={14}/></a><Link href="/portfolio/contact">Contact</Link>{scene==="pitch"&&<Link href="/portfolio#photography-credit">Photo credit</Link>}</div></footer>
  {showMap&&<aside className="xi-map"><header><strong>Stadium journey</strong><button onClick={()=>setShowMap(false)} aria-label="Close map"><X size={20}/></button></header>{route.map(s=><button key={s.id} onClick={()=>move(s.id)}><span>{s.name}<small>{s.hint}</small></span>{visited.includes(s.id)?<Check size={17}/>:<ArrowRight size={17}/>}</button>)}<Link href="/portfolio">Lightweight portfolio <ExternalLink size={16}/></Link></aside>}
  {open&&selected&&<DetailPanel key={selected} scene={scene} id={selected} onClose={close}/>}
  </div>;

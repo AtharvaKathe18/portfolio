@@ -117,3 +117,14 @@ body:has(.ap-shell) .atmosphere-vignette,body:has(.ap-shell) .atmosphere-grain,b
 .ap-footer .ap-stadium-link{padding:8px 12px;background:var(--ap-panel2);border:1px solid var(--ap-line);border-radius:6px}
 @media(max-width:1000px){.ap-hero{gap:22px;padding:36px 28px}.ap-hero .ap-profile-facts{padding:18px}.ap-hero .ap-actions{gap:8px}.ap-hero .ap-stadium-cta{font-size:12px}}
 @media(max-width:700px){.ap-hero{grid-template-columns:1fr;margin:15px 0 23px;padding:26px 20px;gap:22px;border-radius:11px}.ap-stadium-backdrop img{object-position:63% 50%}.ap-stadium-backdrop:after{background:linear-gradient(180deg,#0b221eeb,#0b221ec4 47%,#0b221ef7 100%)}.ap-hero .ap-intro{line-height:1.65}.ap-hero .ap-matchday-brand{margin-bottom:13px!important}.ap-shell .ap-hero h1{font-size:clamp(42px,10vw,60px)}.ap-hero .ap-profile-facts{background:#102721f4}.ap-hero .ap-profile-facts dl{gap:11px}.ap-hero .ap-profile-facts dd{font-size:14px}.ap-hero .ap-profile-facts dd.ap-secondary{font-size:12px}.ap-hero .ap-actions{margin-top:18px}.ap-hero .ap-socials{gap:14px}.ap-section-heading{padding:21px 18px;min-height:0}.ap-section-heading:after{right:8%;width:120px;height:120px}.ap-section-heading h1{max-width:100%}.ap-award-heading{align-items:flex-start;gap:9px}.ap-award-heading svg{width:25px;height:25px;margin-top:5px}.ap-skill-grid{padding:18px;gap:16px}.ap-skill-grid>.ap-pitch-lines{inset:8px}.ap-home-heading h2{gap:8px}.ap-heading-icon{width:30px;height:30px}}
+
+/* Photographic matchday edition: retain the original stadium photo's colour.
+   A neutral exposure gradient, not a green colour wash, keeps text legible. */
+.ap-hero{background:#111a1b;border-bottom-color:#3c6951}
+.ap-stadium-backdrop{background:#111a1b}
+.ap-stadium-backdrop img{object-position:64% 47%}
+.ap-stadium-backdrop:after{background:linear-gradient(90deg,#101b1bf7 0%,#101b1bea 30%,#101b1bc9 52%,#101b1b35 78%,#101b1b16),linear-gradient(0deg,#101b1b66,transparent 72%)}
+.ap-hero .ap-profile-facts{background:#172421e8;border-color:#b7cbb16e;border-top-color:#c9d5ba;backdrop-filter:blur(10px)}
+.ap-hero .ap-matchday-brand{color:#e0e8da}.ap-hero .ap-intro{color:#e1e8e1}
+.ap-photo-credit{font-size:11px;color:var(--ap-muted);padding:8px 0 14px;line-height:1.5}.ap-photo-credit a{color:var(--ap-accent);text-decoration:underline;text-underline-offset:2px}
+@media(max-width:700px){.ap-stadium-backdrop img{object-position:64% 45%}.ap-stadium-backdrop:after{background:linear-gradient(180deg,#101b1be8 0%,#101b1bb5 44%,#101b1bf2 100%)}.ap-hero .ap-profile-facts{background:#172421f2}}

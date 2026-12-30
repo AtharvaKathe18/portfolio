@@ -45,7 +45,7 @@ export function DetailedGoal({impact}:{impact:MutableRefObject<{position:{x:numb
   });
   return <group>
     <group>
-      <lineSegments geometry={geo}><lineBasicMaterial color="#eef5ef" transparent opacity={.52}/></lineSegments>
+      <lineSegments geometry={geo}><lineBasicMaterial color="#dfe3dc" transparent opacity={.65}/></lineSegments>
     </group>
     {[-1,1].map(side=><group key={side}>
       <mesh position={[side*WIDTH/2,HEIGHT/2,0]} castShadow>

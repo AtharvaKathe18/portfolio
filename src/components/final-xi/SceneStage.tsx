@@ -2,7 +2,7 @@
 import {Canvas,useThree,useFrame} from "@react-three/fiber";
 import {Environment,Lightformer,useProgress} from "@react-three/drei";
 import {Component, lazy,Suspense,useEffect,useMemo,useRef,useState,useCallback,type ReactNode} from "react";
-import {Vector3} from "three";
+import {Object3D,Vector3} from "three";
 import {useExploreCamera} from "./useExploreCamera";
 import AdaptiveDpr from "./AdaptiveDpr";
 import {useGLTF,useTexture} from "@react-three/drei";
@@ -84,6 +84,26 @@ function SceneReady({scene,onReady}:{scene:SceneId;onReady:(scene:SceneId)=>void
  },[scene,onReady,gl,world,camera]);
  return null;
 }
+// Fixture-height lighting, with actual cast shadows from the seat, cabinet and
+// locker geometry. Unlike the old outdoor directional light, it originates
+// inside each room and points toward the architectural surfaces.
+const roomLights: Record<Exclude<SceneId,"pitch">,{key:V;target:V;fill:V;fillTarget:V;power:number;angle:number}>={
+ bus:{key:[.18,2.38,.7],target:[-.28,.55,-1.55],fill:[-.5,2.32,-4.65],fillTarget:[.35,.75,-6.8],power:18,angle:.95},
+ entrance:{key:[-.8,3.22,1.2],target:[0,.8,-2.6],fill:[1.8,3.22,-8.9],fillTarget:[0,1.1,-11.4],power:42,angle:1.05},
+ museum:{key:[-2.1,4.10,.7],target:[-2,1.2,-2.8],fill:[3.0,4.10,.75],fillTarget:[3,1.35,-2.8],power:48,angle:1.12},
+ locker:{key:[-2.7,3.40,1.3],target:[-1.0,1.0,-2.5],fill:[2.7,3.40,1.3],fillTarget:[1.0,1.0,-2.5],power:46,angle:1.08},
+ tunnel:{key:[-.8,3.2,-1.5],target:[0,.8,-5],fill:[.9,3.2,-11.3],fillTarget:[0,.9,-14],power:32,angle:.86}
+};
+function RoomLighting({scene,high}:{scene:Exclude<SceneId,"pitch">;high:boolean}){
+ const spec=roomLights[scene];
+ const targets=useMemo(()=>{const a=new Object3D(),b=new Object3D();a.position.set(...spec.target);b.position.set(...spec.fillTarget);return [a,b] as const},[spec]);
+ return <>
+  <primitive object={targets[0]}/><primitive object={targets[1]}/>
+  <ambientLight intensity={.16}/><hemisphereLight args={["#eeeee8","#8e897e",.52]}/>
+  <spotLight position={spec.key} target={targets[0]} color="#fff2df" intensity={spec.power} angle={spec.angle} penumbra={.72} decay={2} distance={17} castShadow shadow-mapSize-width={high?2048:1024} shadow-mapSize-height={high?2048:1024} shadow-camera-near={.15} shadow-camera-far={19} shadow-bias={-.00012} shadow-normalBias={.014} shadow-radius={3}/>
+  <spotLight position={spec.fill} target={targets[1]} color="#f2f5f4" intensity={spec.power*.68} angle={spec.angle} penumbra={.83} decay={2} distance={17} castShadow={high&&scene!=="bus"} shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-near={.15} shadow-camera-far={19} shadow-bias={-.00015} shadow-normalBias={.014}/>
+ </>;
+}
 export default function SceneStage({scene,selected,onSelect,onFallback,onReady,exiting=false,onExit,onExitComplete}:{scene:SceneId;selected:string|null;onSelect:(id:string)=>void;onFallback:()=>void;onReady:(scene:SceneId)=>void;exiting?:boolean;onExit?:()=>void;onExitComplete?:()=>void}){
  const quality=useJourney(s=>s.quality),discovered=useJourney(s=>s.discovered);
  const [readyScene,setReadyScene]=useState<SceneId|null>(null),[postReady,setPostReady]=useState(false);
@@ -92,9 +112,9 @@ export default function SceneStage({scene,selected,onSelect,onFallback,onReady,e
  useScenePrefetch(scene,readyScene===scene);
  const fallback=<div className="xi-graphics-fallback"><p>3D graphics are unavailable on this device.</p><button onClick={onFallback}>Open real photo view</button></div>;
  return <div className="xi-stage"><Boundary fallback={fallback} scene={scene}><Canvas shadows dpr={quality==="ultra"?[1,2]:[1,1.25]} gl={{antialias:quality!=="ultra",powerPreference:"high-performance"}} camera={{position:path[scene].start,fov:fov(scene),near:.05,far:180}} fallback={fallback}>
- {scene!=="pitch"&&<><color attach="background" args={["#151b20"]}/><ambientLight intensity={.07}/><hemisphereLight args={["#e9ebe9","#77736b",.36]}/>
- <Environment resolution={quality==="ultra"?256:64} frames={1} environmentIntensity={.65}><Lightformer form="rect" position={[0,5,2]} rotation={[Math.PI/2,0,0]} scale={[9,6]} intensity={2.4} color="#f0ede5"/><Lightformer form="rect" position={[-5,2,1]} scale={[3,5]} intensity={1.4} color="#d9e1e7"/><Lightformer form="rect" position={[5,3,-4]} scale={[3,4]} intensity={1.2} color="#eeeae2"/><Lightformer form="rect" position={[0,1.5,-6]} scale={[7,1]} intensity={.9} color="#f4f1e7"/></Environment>
- <directionalLight position={[2,6,4]} color="#f2f0e8" intensity={1.1} castShadow shadow-mapSize-width={quality==="ultra"?3072:1024} shadow-mapSize-height={quality==="ultra"?3072:1024} shadow-camera-left={-13} shadow-camera-right={13} shadow-camera-top={14} shadow-camera-bottom={-14} shadow-bias={-.0002} shadow-normalBias={.012} shadow-camera-far={55} shadow-radius={3}/></>}
+ {scene!=="pitch"&&<><color attach="background" args={["#151b20"]}/><RoomLighting scene={scene} high={quality==="ultra"}/>
+ <Environment resolution={quality==="ultra"?256:64} frames={1} environmentIntensity={.78}><Lightformer form="rect" position={[0,5,2]} rotation={[Math.PI/2,0,0]} scale={[9,6]} intensity={2.4} color="#f0ede5"/><Lightformer form="rect" position={[-5,2,1]} scale={[3,5]} intensity={1.4} color="#d9e1e7"/><Lightformer form="rect" position={[5,3,-4]} scale={[3,4]} intensity={1.2} color="#eeeae2"/><Lightformer form="rect" position={[0,1.5,-6]} scale={[7,1]} intensity={.9} color="#f4f1e7"/></Environment>
+ </>}
  <Suspense fallback={null}>
  {scene!=="pitch"&&<InteriorMaterials>
  {scene==="bus"&&<Bus onOpen={()=>onSelect("identity")} exiting={exiting} onExit={onExit}/>}

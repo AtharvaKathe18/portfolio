@@ -37,13 +37,13 @@ function Locker({project,index,active,onSelect}:{project:ProjectEntry;index:numb
  <Label position={[0,-1.06,.414]} size={.12} width={1.5} maxHeight={.15} maxLines={1}>{title}</Label>
  <Bevel position={[0,-1.07,-.16]} size={[.44,.13,.29]} color="#d8d4c7" surface="leather" radius={.035}/>
  <group ref={door} position={[-1.18,0,.49]}>
- <Bevel position={[1.16,0,0]} size={[2.30,2.77,.115]} color="#7b5d42" surface="wood" rough={.35} radius={.035}/>
- <Bevel position={[1.16,0,.065]} size={[2.08,2.42,.045]} color="#896a4e" surface="wood" rough={.35} radius={.018}/>
+ <Bevel position={[1.16,0,0]} size={[2.30,2.77,.115]} color="#b29472" surface="wood" rough={.49} radius={.035}/>
+ <Bevel position={[1.16,0,.065]} size={[2.08,2.42,.045]} color="#bda080" surface="wood" rough={.48} radius={.018}/>
  {[-1,1].map(side=><Structure key={side} position={[1.16+side*.98,0,.098]} size={[.025,2.35,.025]} color="#929799" metal={.72}/>)}
  {[-.92,.92].map(y=><Bevel key={y} position={[.1,y,.10]} size={[.13,.23,.05]} color="#aaa69a" metal={.78} radius={.018}/>)}
  {Array.from({length:8},(_,i)=><Structure key={i} position={[1.16,1.08-i*.09,.102]} size={[1.45,.025,.017]} color="#241f1c" />)}
- <Structure position={[2.08,-.05,.13]} size={[.045,.39,.06]} color="#aeb4b5" metal={.8}/>
- <Bevel position={[1.16,.12,.11]} size={[1.72,.73,.08]} color="#182c35" metal={.45} radius={.03}/>
+ <group position={[2.08,-.05,.16]}><mesh rotation={[0,0,0]} castShadow><cylinderGeometry args={[.034,.034,.35,20]}/><meshStandardMaterial color="#b6b9b5" metalness={.84} roughness={.29}/></mesh>{[-.155,.155].map(y=><mesh key={y} position={[0,y,-.028]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.023,.023,.085,16]}/><meshStandardMaterial color="#9da19d" metalness={.8} roughness={.31}/></mesh>)}</group>
+ <Bevel position={[1.16,.12,.11]} size={[1.72,.73,.08]} color="#343836" metal={.15} radius={.03}/>
  <Label position={[1.16,.28,.174]} width={1.2} maxHeight={.23} maxLines={1} size={.22} color="#d8bb80">{String(index+1).padStart(2,"0")}</Label>
  <Label position={[1.16,-.07,.174]} size={.135} width={1.60} maxHeight={.24} maxLines={2}>{title}</Label>
  </group>
@@ -52,8 +52,8 @@ function Locker({project,index,active,onSelect}:{project:ProjectEntry;index:numb
  <group ref={drawer} position={[0,-1.40,.87]} onClick={e=>{e.stopPropagation();setDrawerOpen(v=>!v);}} onPointerOver={e=>{e.stopPropagation();setHover(true);}} onPointerOut={()=>setHover(false)}>
  <Structure position={[0,.07,.11]} size={[2.11,.065,.70]} color="#2d302f" surface="wood"/>
  {[-1,1].map(side=><Structure key={side} position={[side*1.03,.18,.11]} size={[.065,.18,.70]} color="#665342" surface="wood"/>)}
- <Bevel position={[0,.17,.48]} size={[2.20,.22,.10]} color="#75583a" surface="wood" radius={.023}/>
- <Bevel position={[0,.19,.55]} size={[.42,.06,.075]} color={drawerOpen?"#f5d18a":"#c6ab77"} metal={.8} radius={.02}/>
+ <Bevel position={[0,.17,.48]} size={[2.20,.22,.10]} color="#ad906e" surface="wood" radius={.023}/>
+ <Bevel position={[0,.19,.55]} size={[.42,.06,.075]} color={drawerOpen?"#d9dcd5":"#b8bab4"} metal={.8} radius={.02}/>
  <Bevel position={[-.57,.17,.12]} size={[.55,.13,.4]} color="#c9c3b6" surface="leather" radius={.04}/>
  <Bevel position={[.03,.17,.12]} size={[.45,.10,.35]} color="#152b3d" surface="leather" radius={.025}/>
  <Structure position={[-.23,.18,.10]} size={[.045,.18,.64]} color="#6b5743" surface="wood"/>
@@ -66,7 +66,7 @@ function Locker({project,index,active,onSelect}:{project:ProjectEntry;index:numb
  </group>;
 }
 export default function LockerRoom({selected,onSelect}:{selected:string|null;onSelect:(id:string)=>void}){
- return <group><Floor width={14} length={14} color="#4f504b"/>
+ return <group><Floor width={14} length={14} color="#91938b" tileSize={.65} roughness={.63}/>
  <Structure position={[0,1.9,7]} size={[14,3.8,.22]} color="#35393c"/>
  {Array.from({length:14},(_,i)=><Structure key={i} surface="wood" position={[-6.5+i,1.9,6.86]} size={[.10,3.65,.11]} color="#796246"/>)}
  <Strip position={[0,3.58,6.75]} size={[13,.04,.05]}/>

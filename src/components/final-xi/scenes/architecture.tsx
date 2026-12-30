@@ -32,7 +32,7 @@ export function InteriorMaterials({children}:{children:ReactNode}){
  useEffect(()=>()=>{library.cache.forEach(s=>{s.map.dispose();s.bumpMap.dispose()});library.cache.clear();},[library]);
  return <Materials.Provider value={library.get}>{children}</Materials.Provider>;
 }
-function useSurface(kind:Surface,size:V){
+export function useSurface(kind:Surface,size:V){
  const library=useContext(Materials);
  const dims=[...size].sort((a,b)=>b-a);
  // Texture repeat has physical units. Wood veneer is laid along the panel;
@@ -42,14 +42,14 @@ function useSurface(kind:Surface,size:V){
  const v=Math.min(24,Math.max(1,Math.round(dims[1]*repeats)));
  return library?.(kind,u,v);
 }
-const relief:Record<Surface,number>={wood:.006,leather:.003,stone:.016,metal:.003};
+const relief:Record<Surface,number>={wood:.0018,leather:.0009,stone:.0055,metal:.0007};
 export function Structure({position,size,color="#454341",metal=0,roughness=.65,rotation,cast=false,surface}:{position:V;size:V;color?:string;metal?:number;roughness?:number;rotation?:V;cast?:boolean;surface?:Surface}){
  const kind=surface??(metal>.3?"metal":"stone"),scan=useSurface(kind,size);
- return <mesh position={position} rotation={rotation} castShadow={cast} receiveShadow><boxGeometry args={size}/><meshStandardMaterial color={color} metalness={metal} roughness={Math.max(.48,roughness)} {...scan} bumpScale={relief[kind]}/></mesh>;
+ return <mesh position={position} rotation={rotation} castShadow={cast} receiveShadow><boxGeometry args={size}/><meshStandardMaterial color={color} metalness={metal} roughness={Math.max(.24,roughness)} {...scan} bumpScale={relief[kind]}/></mesh>;
 }
 export function Bevel({position,size,color="#32363b",metal=0,rough=.62,radius=.045,surface}:{position:V;size:V;color?:string;metal?:number;rough?:number;radius?:number;surface?:Surface}){
- const kind=surface??(metal>.3?"metal":"wood"),scan=useSurface(kind,size);
- return <RoundedBox position={position} args={size} radius={radius} smoothness={4} castShadow receiveShadow><meshStandardMaterial color={color} metalness={metal} roughness={Math.max(.42,rough)} {...scan} bumpScale={relief[kind]}/></RoundedBox>;
+ const kind=surface??(metal>.3?"metal":"stone"),scan=useSurface(kind,size);
+ return <RoundedBox position={position} args={size} radius={radius} smoothness={4} castShadow receiveShadow><meshStandardMaterial color={color} metalness={metal} roughness={Math.max(.28,rough)} {...scan} bumpScale={relief[kind]}/></RoundedBox>;
 }
 export function Strip({position,size,color="#e2e0d6"}:{position:V;size:V;color?:string}){
  return <mesh position={position}><boxGeometry args={size}/><meshStandardMaterial color={color} emissive={color} emissiveIntensity={.75} roughness={.55}/></mesh>;
@@ -79,11 +79,11 @@ export function Signboard({children,position,width,height,size,rotation=[0,0,0],
   <Label position={[0,0,.085]} width={width-.16} size={size} maxHeight={height-.075} maxLines={1} color={color}>{children}</Label>
  </group>;
 }
-export function Floor({width,length,color="#777772",position=[0,-.07,0]}:{width:number;length:number;color?:string;position?:V}){
+export function Floor({width,length,color="#777772",position=[0,-.07,0],tileSize=0,roughness=.70}:{width:number;length:number;color?:string;position?:V;tileSize?:number;roughness?:number}){
  const library=useContext(Materials),scan=library?.("stone",Math.max(1,Math.round(width/1.9)),Math.max(1,Math.round(length/1.9)));
- return <mesh position={position} rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[width,length]}/><meshStandardMaterial color={color} {...scan} bumpScale={.014} metalness={0} roughness={.88}/></mesh>;
+ return <mesh position={position} rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[width,length]}/><meshStandardMaterial color={color} {...scan} bumpScale={.0045} metalness={0} roughness={roughness} onBeforeCompile={shader=>{if(tileSize<=0)return;shader.uniforms.xiTileSize={value:tileSize};shader.vertexShader=shader.vertexShader.replace("#include <common>","#include <common>\nvarying vec2 xiFloor;").replace("#include <begin_vertex>","#include <begin_vertex>\nxiFloor=position.xy;");shader.fragmentShader=shader.fragmentShader.replace("#include <common>","#include <common>\nvarying vec2 xiFloor; uniform float xiTileSize;").replace("#include <map_fragment>", "#include <map_fragment>\nvec2 edge=0.5-abs(fract(xiFloor/xiTileSize+0.5)-0.5);float joint=min(edge.x,edge.y)*xiTileSize;float aa=max(fwidth(joint),0.001);float mask=smoothstep(0.002-aa,0.004+aa,joint);vec2 tile=floor(xiFloor/xiTileSize+0.5);float variation=0.97+0.055*fract(sin(dot(tile,vec2(19.19,87.11)))*43758.5);diffuseColor.rgb*=mix(0.64,variation,mask);");}} customProgramCacheKey={()=>tileSize>0?"xi-floor-tiles":"xi-floor-continuous"}/></mesh>;
 }
-export function Glass(props:ThreeElements["mesh"]){return <mesh {...props}><boxGeometry args={[1,1,.02]}/><meshPhysicalMaterial color="#ccdde5" transparent opacity={.085} roughness={.09} metalness={.12} depthWrite={false}/></mesh>}
+export function Glass(props:ThreeElements["mesh"]){return <mesh {...props}><boxGeometry args={[1,1,.02]}/><meshPhysicalMaterial color="#edf3f3" transparent opacity={.055} roughness={.12} metalness={.05} clearcoat={1} clearcoatRoughness={.07} depthWrite={false}/></mesh>}
 export function WallPanel({position,size,color="#252b32"}:{position:V;size:V;color?:string}){return <><Structure position={position} size={size} color={color} roughness={.48}/><Strip position={[position[0],position[1]+size[1]/2-.035,position[2]+size[2]/2+.009]} size={[size[0]-.12,.018,.018]}/></>}
 
 /** Repeated decorative parts share one draw call and geometry/material allocation. */
@@ -93,5 +93,5 @@ export function BatchPart({positions,size,color,metal=0,rough=.58,surface="stone
  const scan=useSurface(surface,size);
  useLayoutEffect(()=>{const m=ref.current;if(!m)return;const matrix=new Matrix4();positions.forEach((p,i)=>{matrix.makeTranslation(...p);m.setMatrixAt(i,matrix);});m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();},[positions]);
  useEffect(()=>()=>geo.dispose(),[geo]);
- return <instancedMesh ref={ref} args={[geo,undefined,positions.length]} castShadow={shadow} receiveShadow><meshStandardMaterial color={color} metalness={metal} roughness={Math.max(.48,rough)} {...scan} bumpScale={relief[surface]}/></instancedMesh>;
+ return <instancedMesh ref={ref} args={[geo,undefined,positions.length]} castShadow={shadow} receiveShadow><meshStandardMaterial color={color} metalness={metal} roughness={Math.max(.30,rough)} {...scan} bumpScale={relief[surface]}/></instancedMesh>;
 }

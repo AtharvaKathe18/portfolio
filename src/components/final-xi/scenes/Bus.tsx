@@ -7,6 +7,7 @@ import {useCursor} from "@react-three/drei";
 import {useFrame} from "@react-three/fiber";
 import {useRef,useState,useMemo} from "react";
 import {Group,MathUtils} from "three";
+import CoachSeatCushions from "./CoachSeatCushions";
 
 type V=[number,number,number];
 function Seats(){
@@ -17,30 +18,17 @@ function Seats(){
  const arms=(y:number,z:number):V[]=>rows.flatMap(([x,,p])=>[-.80,0,.80].map(dx=>[x+dx,y,p+z] as V));
  const sides=(x:number,y:number,z:number):V[]=>[...at(-x,y,z),...at(x,y,z)];
  return <>
- {/* Floor-mounted pedestal, shaped seat base, raised thigh bolsters. */}
- <BatchPart positions={at(0,.08,.02)} size={[.57,.12,.64]} color="#40454a" metal={.60} radius={.025}/>
- <BatchPart positions={at(0,.26,.015)} size={[.46,.33,.54]} color="#222d34" metal={.55} radius={.065}/>
- <BatchPart positions={at(0,.43,-.035)} size={[.74,.15,.90]} color="#172127" metal={.3} radius={.05}/>
- <BatchPart positions={at(0,.54,-.075)} size={[.75,.23,.90]} color="#39434b" surface="leather" rough={.62} radius={.11}/>
- <BatchPart positions={sides(.29,.59,-.08)} size={[.17,.19,.78]} color="#242e37" surface="leather" rough={.45} radius={.08}/>
- <BatchPart positions={at(0,.61,-.10)} size={[.43,.07,.64]} color="#465059" surface="leather" rough={.70} radius={.035}/>
- {/* Separate sculpted back shell, lumbar support and shoulder/neck cushions. */}
- <BatchPart positions={at(0,.94,.30)} size={[.76,.89,.24]} color="#222b33" surface="leather" rough={.48} radius={.115}/>
- <BatchPart positions={at(0,1.29,.32)} size={[.69,.37,.26]} color="#26323a" surface="leather" rough={.48} radius={.12}/>
- <BatchPart positions={at(0,.94,.175)} size={[.48,.60,.17]} color="#465059" surface="leather" rough={.68} radius={.085}/>
- <BatchPart positions={sides(.26,1.04,.17)} size={[.16,.74,.18]} color="#323d45" surface="leather" rough={.50} radius={.075}/>
- <BatchPart positions={at(0,.77,.13)} size={[.42,.21,.13]} color="#3d4951" surface="leather" rough={.64} radius={.06}/>
- <BatchPart positions={sides(.13,1.43,.31)} size={[.045,.16,.045]} color="#8b908e" metal={.82} radius={.01}/>
- <BatchPart positions={at(0,1.56,.31)} size={[.60,.29,.28]} color="#2b3741" surface="leather" rough={.47} radius={.105}/>
- <BatchPart positions={at(0,1.56,.158)} size={[.44,.20,.045]} color="#46535c" surface="leather" rough={.64} radius={.022}/>
- <BatchPart positions={at(0,1.56,.458)} size={[.45,.19,.025]} color="#3c4850" surface="leather" rough={.60} radius={.022}/>
- <BatchPart positions={at(0,1.56,.477)} size={[.14,.045,.015]} color="#b6a077" metal={.45} radius={.007} shadow={false}/>
+ {/* Upholstery has continuous sculpted contours instead of stacked rounded boxes. */}
+ <BatchPart positions={at(0,.08,.02)} size={[.55,.12,.64]} color="#444646" metal={.72} radius={.025}/>
+ <BatchPart positions={at(0,.25,.02)} size={[.42,.32,.49]} color="#242729" metal={.40} radius={.065}/>
+ <CoachSeatCushions positions={seats}/>
+ <BatchPart positions={sides(.13,1.46,.32)} size={[.035,.15,.035]} color="#a1a3a1" metal={.9} radius={.009}/>
  {/* Rear-facing premium shell, fold-down tray table, latch and magazine pocket. */}
- <BatchPart positions={at(0,1.05,.429)} size={[.63,.56,.055]} color="#303b44" surface="leather" rough={.50} radius={.027}/>
- <BatchPart positions={at(0,.99,.469)} size={[.53,.33,.042]} color="#18252d" metal={.20} rough={.38} radius={.025}/>
+ <BatchPart positions={at(0,1.05,.429)} size={[.63,.56,.055]} color="#3d3936" surface="leather" rough={.62} radius={.027}/>
+ <BatchPart positions={at(0,.99,.469)} size={[.53,.33,.042]} color="#292a2a" metal={.05} rough={.54} radius={.025}/>
  <BatchPart positions={at(0,1.146,.498)} size={[.20,.033,.033]} color="#929d9e" metal={.63} radius={.012}/>
  <BatchPart positions={sides(.22,.835,.496)} size={[.055,.04,.045]} color="#858b88" metal={.66} radius={.008}/>
- <BatchPart positions={at(0,.70,.435)} size={[.58,.20,.08]} color="#202a31" surface="leather" rough={.83} radius={.025}/>
+ <BatchPart positions={at(0,.70,.435)} size={[.58,.20,.08]} color="#302b28" surface="leather" rough={.83} radius={.025}/>
  <BatchPart positions={at(0,.79,.482)} size={[.56,.030,.03]} color="#61717a" surface="leather" rough={.85} radius={.006}/>
  <BatchPart positions={Array.from({length:8},(_,i)=>at(-.245+i*.070,.69,.48)).flat()} size={[.013,.15,.012]} color="#4f6069" surface="leather" rough={.87} radius={.005} shadow={false}/>
  <BatchPart positions={Array.from({length:3},(_,i)=>at(0,.645+i*.052,.489)).flat()} size={[.53,.012,.012]} color="#4f6069" surface="leather" rough={.87} radius={.004} shadow={false}/>
@@ -50,7 +38,7 @@ function Seats(){
  <BatchPart positions={Array.from({length:7},(_,i)=>sides(.30,.88+i*.056,.453)).flat()} size={[.028,.009,.010]} color="#a0a7a7" rough={.79} radius={.003} shadow={false}/>
  {/* Three supports/armrests per pair, rather than intersecting duplicate arms. */}
  <BatchPart positions={arms(.56,.05)} size={[.09,.35,.10]} color="#202c33" metal={.45} radius={.024}/>
- <BatchPart positions={arms(.77,-.04)} size={[.115,.115,.68]} color="#36434b" surface="leather" rough={.54} radius={.045}/>
+ <BatchPart positions={arms(.77,-.04)} size={[.115,.115,.68]} color="#4a4540" surface="leather" rough={.58} radius={.045}/>
  <BatchPart positions={arms(.78,-.36)} size={[.085,.055,.075]} color="#8c9594" metal={.58} radius={.018}/>
  <BatchPart positions={at(.19,.68,-.30)} size={[.09,.035,.12]} color="#8e4b45" radius={.012}/>
  <BatchPart positions={at(-.18,.66,-.22)} size={[.06,.025,.24]} color="#1c2328" surface="leather" radius={.008}/>
@@ -81,9 +69,9 @@ function ExitDoor({exiting,onExit}:{exiting:boolean;onExit?:()=>void}){
 }
 export default function Bus({onOpen,exiting,onExit}:{onOpen:()=>void;exiting:boolean;onExit?:()=>void}){
  return <group scale={[.66,1,.85]}>
- <Floor width={5} length={17} color="#465054" position={[0,-.02,-1]}/>
- <Structure position={[0,2.65,-1]} size={[5.15,.18,17]} color="#b8b9b2" />
- <Bevel position={[0,2.545,-1]} size={[1.55,.10,16.5]} color="#a5a8a5" radius={.035}/>
+ <Floor width={5} length={17} color="#a3a09a" position={[0,-.02,-1]}/>
+ <Structure position={[0,2.65,-1]} size={[5.15,.18,17]} color="#d0cbc2" />
+ <Bevel position={[0,2.545,-1]} size={[1.55,.10,16.5]} color="#c4bfb4" radius={.035}/>
  <Structure position={[0,1.35,-9.5]} size={[5.1,2.8,.16]} color="#20262b"/>
  <Structure position={[0,1.35,7.52]} size={[5.1,2.8,.18]} color="#292e32"/>
  <Bevel surface="leather" position={[0,1.27,7.38]} size={[4.4,1.62,.18]} color="#24272c" radius={.09}/>
@@ -91,9 +79,9 @@ export default function Bus({onOpen,exiting,onExit}:{onOpen:()=>void;exiting:boo
  {Array.from({length:9},(_,i)=><group key={i}><Structure position={[0,2.51,6-i*1.78]} size={[.73,.07,.26]} color="#444850" metal={.3}/>{Array.from({length:6},(_,j)=><Structure key={j} position={[0,2.461,6-i*1.78-.1+j*.04]} size={[.59,.012,.012]} color="#121619"/>)}</group>)}
  {[ -1,1].map(side=><group key={side}>
  <Structure position={[side*2.48,.38,side===1?.19:-1]} size={[.16,.76,side===1?14.62:17]} color="#333d43"/>{side===1&&<Structure position={[2.48,.38,-9.25]} size={[.16,.76,.5]} color="#363533"/>}
- <Structure position={[side*2.48,2.36,-1]} size={[.22,.47,17]} color="#9c9f9d"/>
+ <Structure position={[side*2.48,2.36,-1]} size={[.22,.47,17]} color="#b9b5ab"/>
  <Structure position={[side*2.02,2.13,side===1?.19:-1]} size={[.8,.1,side===1?14.62:16]} color="#737d80" metal={.15}/>
- {Array.from({length:8},(_,i)=>{if(side===1&&i===7)return null;const z=5.85-i*1.83;return <group key={i}><Bevel position={[side*2.08,2.29,z]} size={[.71,.24,1.67]} color="#b2b2ab" metal={.24} rough={.52} radius={.045}/><Structure position={[side*1.704,2.25,z]} size={[.035,.07,.29]} color="#aab0ad" metal={.75}/>
+ {Array.from({length:8},(_,i)=>{if(side===1&&i===7)return null;const z=5.85-i*1.83;return <group key={i}><Bevel position={[side*2.08,2.29,z]} size={[.71,.24,1.67]} color="#c5c0b6" metal={.24} rough={.52} radius={.045}/><Structure position={[side*1.704,2.25,z]} size={[.035,.07,.29]} color="#aab0ad" metal={.75}/>
  <Bevel position={[side*1.95,2.055,z]} size={[.42,.055,1.15]} color="#303c43" metal={.24} radius={.02}/>
  <Strip position={[side*1.83,2.021,z-.32]} size={[.13,.016,.19]} color="#f2eee2"/>
  <Strip position={[side*1.83,2.021,z+.32]} size={[.13,.016,.19]} color="#f0eee4"/>
@@ -137,8 +125,8 @@ export default function Bus({onOpen,exiting,onExit}:{onOpen:()=>void;exiting:boo
  <Structure position={[6.8,3.8,-8.1]} size={[5.4,.2,6.1]} color="#464c51" metal={.35}/>
  <pointLight position={[7.0,3.4,-8.1]} color="#bcd9f5" intensity={20} distance={10}/>
  <Bevel position={[0,.01,-1]} size={[1.05,.035,17]} color="#233038" radius={.015} surface="leather"/>
- <Strip position={[-.58,.021,-1]} size={[.024,.012,16.6]} color="#ad9b73"/>
- <Strip position={[.58,.021,-1]} size={[.024,.012,16.6]} color="#ad9b73"/>
+ <Structure position={[-.58,.021,-1]} size={[.024,.012,16.6]} color="#aaa69b" metal={.25}/>
+ <Structure position={[.58,.021,-1]} size={[.024,.012,16.6]} color="#aaa69b" metal={.25}/>
  <Signboard position={[0,2.34,-8.83]} width={2.36} height={.32} size={.23}>THE FINAL XI</Signboard>
  <group position={[0,1.46,-8.95]} onClick={onOpen}>
  <Bevel position={[0,0,0]} size={[2.1,1.36,.13]} color="#111c25" metal={.25}/><Bevel position={[0,0,.045]} size={[2.0,1.25,.055]} color="#182d3b" metal={.25} radius={.026}/>

@@ -1,7 +1,7 @@
 "use client";
 import {TrackLights,PhotoFrame,EquipmentCase} from "./InteriorDetails";
 import {ClubCrest} from "./FootballDecor";
-import {Structure,Bevel,Strip,Label,Floor,Glass,BatchPart,Signboard} from "./architecture";
+import {Structure,Bevel,Strip,Label,Floor,Glass,Signboard} from "./architecture";
 import {profile} from "../content";
 import {useCursor} from "@react-three/drei";
 import {useFrame} from "@react-three/fiber";
@@ -11,38 +11,18 @@ import CoachSeatCushions from "./CoachSeatCushions";
 
 type V=[number,number,number];
 function Seats(){
- // Coach seats share instanced geometry rather than duplicating each mesh.
- const rows=useMemo(()=>{const list:V[]=[];for(const side of [-1,1])for(let i=0;i<8;i++){if(side===1&&i===7)continue;list.push([side*1.62,0,5.9-i*1.83]);}return list;},[]);
- const seats=useMemo(()=>rows.flatMap(([x,y,z])=>[[x-.40,y,z],[x+.40,y,z]] as V[]),[rows]);
- const at=(x:number,y:number,z:number):V[]=>seats.map(p=>[p[0]+x,y,p[2]+z]);
- const arms=(y:number,z:number):V[]=>rows.flatMap(([x,,p])=>[-.80,0,.80].map(dx=>[x+dx,y,p+z] as V));
- const sides=(x:number,y:number,z:number):V[]=>[...at(-x,y,z),...at(x,y,z)];
- return <>
- {/* Upholstery has continuous sculpted contours instead of stacked rounded boxes. */}
- <BatchPart positions={at(0,.08,.02)} size={[.55,.12,.64]} color="#444646" metal={.72} radius={.025}/>
- <BatchPart positions={at(0,.25,.02)} size={[.42,.32,.49]} color="#242729" metal={.40} radius={.065}/>
- <CoachSeatCushions positions={seats}/>
- <BatchPart positions={sides(.13,1.46,.32)} size={[.035,.15,.035]} color="#a1a3a1" metal={.9} radius={.009}/>
- {/* Rear-facing premium shell, fold-down tray table, latch and magazine pocket. */}
- <BatchPart positions={at(0,1.05,.429)} size={[.63,.56,.055]} color="#3d3936" surface="leather" rough={.62} radius={.027}/>
- <BatchPart positions={at(0,.99,.469)} size={[.53,.33,.042]} color="#292a2a" metal={.05} rough={.54} radius={.025}/>
- <BatchPart positions={at(0,1.146,.498)} size={[.20,.033,.033]} color="#929d9e" metal={.63} radius={.012}/>
- <BatchPart positions={sides(.22,.835,.496)} size={[.055,.04,.045]} color="#858b88" metal={.66} radius={.008}/>
- <BatchPart positions={at(0,.70,.435)} size={[.58,.20,.08]} color="#302b28" surface="leather" rough={.83} radius={.025}/>
- <BatchPart positions={at(0,.79,.482)} size={[.56,.030,.03]} color="#61717a" surface="leather" rough={.85} radius={.006}/>
- <BatchPart positions={Array.from({length:8},(_,i)=>at(-.245+i*.070,.69,.48)).flat()} size={[.013,.15,.012]} color="#4f6069" surface="leather" rough={.87} radius={.005} shadow={false}/>
- <BatchPart positions={Array.from({length:3},(_,i)=>at(0,.645+i*.052,.489)).flat()} size={[.53,.012,.012]} color="#4f6069" surface="leather" rough={.87} radius={.004} shadow={false}/>
- <BatchPart positions={at(0,.45,.42)} size={[.38,.055,.11]} color="#29383f" metal={.55} radius={.015}/>
- {/* Piping sits on the shell surface, away from the readable bus signs. */}
- <BatchPart positions={sides(.30,1.07,.442)} size={[.018,.44,.018]} color="#777c7d" surface="leather" rough={.75} radius={.006} shadow={false}/>
- <BatchPart positions={Array.from({length:7},(_,i)=>sides(.30,.88+i*.056,.453)).flat()} size={[.028,.009,.010]} color="#a0a7a7" rough={.79} radius={.003} shadow={false}/>
- {/* Three supports/armrests per pair, rather than intersecting duplicate arms. */}
- <BatchPart positions={arms(.56,.05)} size={[.09,.35,.10]} color="#202c33" metal={.45} radius={.024}/>
- <BatchPart positions={arms(.77,-.04)} size={[.115,.115,.68]} color="#4a4540" surface="leather" rough={.58} radius={.045}/>
- <BatchPart positions={arms(.78,-.36)} size={[.085,.055,.075]} color="#8c9594" metal={.58} radius={.018}/>
- <BatchPart positions={at(.19,.68,-.30)} size={[.09,.035,.12]} color="#8e4b45" radius={.012}/>
- <BatchPart positions={at(-.18,.66,-.22)} size={[.06,.025,.24]} color="#1c2328" surface="leather" radius={.008}/>
- </>;
+ // Same four-abreast coach layout and aisle as before. The authored seat
+ // contains its own upholstery, shell, armrests, belts and floor mounting.
+ const seats=useMemo<V[]>(()=>{
+  const result:V[]=[];
+  for(const side of [-1,1])for(let row=0;row<8;row++){
+   if(side===1&&row===7)continue;
+   const x=side*1.62,z=5.9-row*1.83;
+   result.push([x-.40,0,z],[x+.40,0,z]);
+  }
+  return result;
+ },[]);
+ return <CoachSeatCushions positions={seats}/>;
 }
 function ExitDoor({exiting,onExit}:{exiting:boolean;onExit?:()=>void}){
  const ref=useRef<Group>(null),[hover,setHover]=useState(false);useCursor(hover&&!exiting);

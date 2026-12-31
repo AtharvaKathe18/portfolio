@@ -17,7 +17,7 @@ const Bus=lazy(sceneLoaders.bus),Entrance=lazy(sceneLoaders.entrance),Museum=laz
 const sequence:SceneId[]=["bus","entrance","museum","locker","tunnel","pitch"];
 const preloaded=new Set<SceneId>();
 // One small shared scan pack is cached across all rooms.
-if(typeof window!=="undefined")useTexture.preload(materialUrls);
+if(typeof window!=="undefined"){useTexture.preload(materialUrls);useGLTF.preload("/matchday/coach-seat-v2.glb",false,false);}
 function preloadNext(scene:SceneId){
  const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection;
  if(connection?.saveData||connection?.effectiveType==="2g"||connection?.effectiveType==="slow-2g")return;

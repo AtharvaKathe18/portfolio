@@ -128,3 +128,10 @@ body:has(.ap-shell) .atmosphere-vignette,body:has(.ap-shell) .atmosphere-grain,b
 .ap-hero .ap-matchday-brand{color:#e0e8da}.ap-hero .ap-intro{color:#e1e8e1}
 .ap-photo-credit{font-size:11px;color:var(--ap-muted);padding:8px 0 14px;line-height:1.5}.ap-photo-credit a{color:var(--ap-accent);text-decoration:underline;text-underline-offset:2px}
 @media(max-width:700px){.ap-stadium-backdrop img{object-position:64% 45%}.ap-stadium-backdrop:after{background:linear-gradient(180deg,#101b1be8 0%,#101b1bb5 44%,#101b1bf2 100%)}.ap-hero .ap-profile-facts{background:#172421f2}}
+
+.ap-project-screenshot{display:block;height:auto;aspect-ratio:1.46;background:var(--ap-image)}
+.ap-project-screenshot img{padding:8px;object-fit:contain}
+.ap-screenshot-open{position:absolute;bottom:12px;right:12px;display:flex;align-items:center;gap:5px;background:#192725e6;color:#fff;border-radius:5px;padding:7px 9px;font-size:12px;line-height:1.2;font-weight:650}
+.ap-project-body .ap-screenshot-caption{font-size:11px;color:var(--ap-muted);line-height:1.45;margin:0}
+.ap-project-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ap-project-screenshot:focus-visible{outline:3px solid var(--ap-accent);outline-offset:-3px}

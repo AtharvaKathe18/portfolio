@@ -312,3 +312,11 @@ body:has(.xi-shell) .atmosphere-vignette,body:has(.xi-shell) .atmosphere-grain,b
 .xi-shell .xi-header-actions{flex-shrink:0}
 .xi-shell .xi-route{min-width:0}
 @media(max-width:700px){.xi-shell .xi-header-actions .xi-recruiter-link{padding:7px 9px;font-size:12px;min-height:40px}.xi-shell .xi-header-actions button[aria-label="Change graphics quality"]{font-size:0;gap:0}.xi-shell .xi-header-actions button[aria-label="Change graphics quality"] svg{width:17px;height:17px}.xi-shell .xi-skip-game{flex:1;white-space:normal;font-size:11px;padding:7px}.xi-shell .xi-advance{gap:6px;flex-wrap:wrap}}
+
+/* Actual project captures: unclipped, readable and expandable. Links remain above the fold. */
+.xi-project-figure{margin:15px 0 20px}
+.xi-project-figure .xi-project-preview{display:block;position:relative;aspect-ratio:1.46;background:#edf0ef;overflow:hidden;margin:0 0 6px;border-color:#687d72;border-radius:8px}
+.xi-project-figure figcaption{font-size:11px;line-height:1.5;color:#aabbb4}
+.xi-project-expand{position:absolute;bottom:8px;right:8px;background:#182627ed;color:#f0f7ef;padding:6px 8px;display:flex;align-items:center;gap:5px;font-size:11px;border-radius:4px}
+.xi-project-links a{min-height:41px;font-size:12px;background:#e8f2e6;color:#163326;border-color:#c6d8c9}
+.xi-project-links a:focus-visible,.xi-project-preview:focus-visible{outline:3px solid #f6d48a;outline-offset:3px}

@@ -6,15 +6,15 @@ import {useRef,useState,useMemo,useEffect} from "react";
 import {Group,MathUtils,Mesh,Vector3,CatmullRomCurve3,TubeGeometry} from "three";
 import {useCursor,useGLTF} from "@react-three/drei";
 import {Floor,Structure,Bevel,Label,Strip,Signboard} from "./architecture";
-import {lockers,type ProjectEntry} from "../content";
-export function lockerPosition(i:number):[number,number,number]{return [(i-(lockers.length-1)/2)*2.65,1.48,-3.25];}
+import {lockers,lockerX,type ProjectEntry} from "../content";
+export function lockerPosition(i:number):[number,number,number]{return [lockerX(i),1.48,-3.25];}
 function Locker({project,index,active,onSelect}:{project:ProjectEntry;index:number;active:boolean;onSelect:()=>void}){
  const door=useRef<Group>(null),drawer=useRef<Group>(null),[drawerOpen,setDrawerOpen]=useState(false),[hover,setHover]=useState(false);useCursor(hover);
  const hanger=useMemo(()=>new TubeGeometry(new CatmullRomCurve3([new Vector3(-.34,0,0),new Vector3(0,.19,0),new Vector3(.34,0,0)]),24,.017,8,false),[]);useEffect(()=>()=>hanger.dispose(),[hanger]);
- const title=project.id==="project-1"?"ZYLEM":project.id==="project-2"?"ORG RECOMMENDER":project.title.toUpperCase();
+ const title=project.lockerLabel??project.title.toUpperCase();
  const {scene}=useGLTF("/matchday/athlete-opt-v1.glb",false,true);const jersey=scene.getObjectByName("Jersey");
  useFrame((_,dt)=>{if(door.current)door.current.rotation.y=MathUtils.damp(door.current.rotation.y,active?-1.45:0,5,dt);if(drawer.current)drawer.current.position.z=MathUtils.damp(drawer.current.position.z,drawerOpen?1.46:.87,7,dt);});
- return <group position={lockerPosition(index)} onClick={e=>{e.stopPropagation();onSelect()}} onPointerOver={()=>setHover(true)} onPointerOut={()=>setHover(false)}>
+ return <group position={lockerPosition(index)} scale={[.73,1,1]} onClick={e=>{e.stopPropagation();onSelect()}} onPointerOver={()=>setHover(true)} onPointerOut={()=>setHover(false)}>
  <Structure position={[0,0,-.37]} size={[2.47,2.87,.13]} color="#252628"/>
  {[-1,1].map(s=><Structure key={s} position={[s*1.2,0,0]} size={[.14,2.88,.90]} color="#6e5237"/>)}
  <Structure position={[0,1.4,0]} size={[2.47,.12,.9]} color="#795c3e"/>

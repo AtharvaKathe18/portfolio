@@ -1,14 +1,15 @@
 {
   "name": "Atharva Kathe",
-  "role": "Computer Science & Engineering Student | Backend Engineering | Open Source",
+  "role": "Computer Science & Engineering Student | Software Engineering | Cloud Infrastructure",
   "location": "Pimpri Chinchwad, Pune, Maharashtra, India",
   "email": "atharva.kathe24@pcu.edu.in",
-  "bio": "Backend Engineering student at Pimpri Chinchwad University with experience building web applications and contributing to production-grade open-source projects. Interested in backend systems, APIs, cloud-native engineering and developer infrastructure. Currently strengthening skills in Docker, AWS, CI/CD, Terraform and Kubernetes.",
+  "bio": "B.Tech Computer Science & Engineering student at Pimpri Chinchwad University, graduating in 2028. I build software systems, offline-first applications and reliable engineering tools, and contribute to open-source projects. My focus is C++, backend systems, cloud infrastructure and distributed systems.",
   "highlights": [
-    "B.Tech Computer Science & Engineering — CGPA 8.51/10, Pimpri Chinchwad University (Expected 2028)",
-    "Open-source contributions to OneBusAway, Diomede and Hyperledger Cacti",
-    "Built Zylem, an offline-first gamified learning platform",
-    "Developed an open-source organization recommender using React, Node.js, Express and MongoDB",
+    "B.Tech Computer Science & Engineering — CGPA 8.65/10, Pimpri Chinchwad University (Expected 2028)",
+    "Open-source contributions to OneBusAway, Diomede, Hyperledger Cacti, kgateway and FINOS FDC3",
+    "Built Zylem, an offline-first web and Android learning platform",
+    "Implemented persistence and retry classification for AI QA Engineer",
+    "Developing Chronicle TSDB and TA-AAG",
     "Runner-up — PCU Techeon Hackathon",
     "Runner-up — Smart India Hackathon Internal Round"
   ]

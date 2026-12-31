@@ -302,3 +302,13 @@ body:has(.xi-shell) .atmosphere-vignette,body:has(.xi-shell) .atmosphere-grain,b
  .xi-documentary .xi-footer{display:none}
 }
 @media(prefers-reduced-motion:reduce){.xi-shell .xi-photo-marker{transition:none}}
+
+/* Recruiter route remains available before the renderer initializes and on every scene. */
+.xi-shell .xi-header-actions .xi-recruiter-link,.xi-shell .xi-start-portfolio{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#e5f1e5;color:#163325;border:1px solid #b9d7b6;border-radius:6px;font-weight:750;padding:10px 13px;white-space:nowrap;text-decoration:none;min-height:40px;box-sizing:border-box}
+.xi-shell .xi-start-portfolio{justify-self:center;margin-top:12px;font-size:15px}
+.xi-shell .xi-initial small{color:#bfc9c2}
+.xi-shell .xi-skip-game{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#e4eee4;border:1px solid #71887b;border-radius:4px;padding:9px 12px;white-space:nowrap;font-size:12px;font-weight:700;text-decoration:none;min-height:38px;box-sizing:border-box}
+.xi-shell .xi-recruiter-link:focus-visible,.xi-shell .xi-start-portfolio:focus-visible,.xi-shell .xi-skip-game:focus-visible{outline:3px solid #f5d48a;outline-offset:2px}
+.xi-shell .xi-header-actions{flex-shrink:0}
+.xi-shell .xi-route{min-width:0}
+@media(max-width:700px){.xi-shell .xi-header-actions .xi-recruiter-link{padding:7px 9px;font-size:12px;min-height:40px}.xi-shell .xi-header-actions button[aria-label="Change graphics quality"]{font-size:0;gap:0}.xi-shell .xi-header-actions button[aria-label="Change graphics quality"] svg{width:17px;height:17px}.xi-shell .xi-skip-game{flex:1;white-space:normal;font-size:11px;padding:7px}.xi-shell .xi-advance{gap:6px;flex-wrap:wrap}}

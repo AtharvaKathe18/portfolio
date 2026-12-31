@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import {ArrowRight,ArrowUpRight,BookOpen,Braces,Cloud,Code2,Database,Download,GitPullRequest,GraduationCap,Mail,MapPin,Goal,ShieldCheck,Terminal,Trophy,UserRound} from "lucide-react";
-import {profile,trophies,lockers,skillNames,contributions} from "./content";
+import {profile,trophies,lockers,skillNames,contributions,prRecord,certificateArchive} from "./content";
 import PortfolioMotion from "./PortfolioMotion";
 import PortfolioTheme from "./PortfolioTheme";
 import CertificateGallery from "./CertificateGallery";
@@ -9,9 +9,9 @@ import "./accessible-portfolio.css";
 import {portfolioHref,type PortfolioPageId} from "./portfolio-routes";
 
 const skillGroups=[
- {title:"Programming",icon:Code2,names:["C++","Java","Python","JavaScript","Data Structures & Algorithms","Object-Oriented Programming"]},
+ {title:"Programming",icon:Code2,names:["C++","Java","Python","JavaScript","TypeScript","Kotlin","Data Structures & Algorithms","Object-Oriented Programming"]},
  {title:"Cloud & infrastructure",icon:Cloud,names:["AWS (EC2, S3, IAM)","Docker","Docker Compose","Linux","Nginx","Bash","Terraform (learning)","Kubernetes (learning)"]},
- {title:"Backend & data",icon:Database,names:["Node.js","Express.js","REST APIs","JWT","API Design","MongoDB","MySQL","PostgreSQL","SQL"]},
+ {title:"Backend & data",icon:Database,names:["Node.js","Express.js","REST APIs","JWT","API Design","MongoDB","MySQL","PostgreSQL","SQLite","SQL"]},
  {title:"Engineering foundations",icon:Terminal,names:["Git","GitHub","GitHub Actions","CI/CD","Operating Systems","DBMS","Computer Networks","HTTP"]},
 ];
 const nav: {id:PortfolioPageId; label:string}[] = [
@@ -44,7 +44,7 @@ function ProfilePage(){
     <p className="ap-facts-label">Player profile <span className="ap-profile-crest" aria-hidden="true">AK</span></p>
     <dl>
      <div><dt>Education</dt><dd>B.Tech Computer Science &amp; Engineering</dd><dd className="ap-secondary">Pimpri Chinchwad University</dd></div>
-     <div><dt>Graduation</dt><dd>{profile.graduation}</dd><dd className="ap-secondary">8.51 / 10 CGPA</dd></div>
+     <div><dt>Graduation</dt><dd>{profile.graduation}</dd><dd className="ap-secondary">{profile.cgpa} / 10 CGPA</dd></div>
      <div><dt>Focus</dt><dd>C++ · Cloud · Distributed Systems</dd></div>
      <div><dt>Location</dt><dd>Pune, Maharashtra, India</dd></div>
     </dl>
@@ -77,8 +77,8 @@ function ProjectsPage(){
  return (
  <section className="ap-section" id="projects"><div className="ap-section-heading" data-reveal><div><p className="ap-section-kicker">The lineup</p><h1>Engineering projects</h1></div><p>Explore the systems, implementation and contributions behind each project.</p></div>
  <div className="ap-project-grid">{lockers.map((p,i)=>{const Icon=projectIcons[i%projectIcons.length];return <article className="ap-project ap-card" id={p.id} key={p.id} data-reveal>
- {p.image?<div className="ap-project-image"><Image src={p.image} alt={p.title+" application screenshot"} fill sizes="(max-width: 700px) 92vw, (max-width: 1250px) 46vw, 560px" style={{objectFit:"contain"}}/></div>:<div className="ap-project-image ap-project-technical"><div className="ap-tech-pattern"/><div className="ap-project-emblem"><Icon size={43} strokeWidth={1.45}/></div><span>{p.id==="ai-qa"?"Work in progress":"Open-source contribution"}</span><div className="ap-tech-line">{p.tech.slice(0,3).map(t=><b key={t}>{t}</b>)}</div></div>}
- <div className="ap-project-body"><h2>{p.title}</h2><p>{p.description}</p><div className="ap-tags">{p.tech.map(t=><span key={t}>{t}</span>)}</div><details className="ap-project-details"><summary>Implementation & architecture <span aria-hidden>+</span></summary><p>{p.contribution}</p><div className="ap-architecture"><Terminal size={15}/><span>{p.architecture}</span></div></details><div className="ap-project-actions">{p.repo&&<a className="ap-outline" href={p.repo} target="_blank" rel="noreferrer">Repository <ArrowUpRight size={16}/></a>}{p.demo&&<a className="ap-primary" href={p.demo} target="_blank" rel="noreferrer">Live project <ArrowUpRight size={16}/></a>}</div></div>
+ {p.image?<div className="ap-project-image"><Image src={p.image} alt={p.title+" application screenshot"} fill sizes="(max-width: 700px) 92vw, (max-width: 1250px) 46vw, 560px" style={{objectFit:"contain"}}/></div>:<div className="ap-project-image ap-project-technical"><div className="ap-tech-pattern"/><div className="ap-project-emblem"><Icon size={43} strokeWidth={1.45}/></div><span>{p.status??"Engineering project"}</span><div className="ap-tech-line">{p.tech.slice(0,3).map(t=><b key={t}>{t}</b>)}</div></div>}
+ <div className="ap-project-body"><h2>{p.title}</h2>{p.status&&<p className="ap-small ap-accent">{p.status}</p>}<p>{p.description}</p><div className="ap-tags">{p.tech.map(t=><span key={t}>{t}</span>)}</div><details className="ap-project-details"><summary>Implementation & architecture <span aria-hidden>+</span></summary><p>{p.contribution}</p><div className="ap-architecture"><Terminal size={15}/><span>{p.architecture}</span></div></details><div className="ap-project-actions">{p.repo&&<a className="ap-outline" href={p.repo} target="_blank" rel="noreferrer">Repository <ArrowUpRight size={16}/></a>}{p.demo&&<a className="ap-primary" href={p.demo} target="_blank" rel="noreferrer">{p.id==="ai-qa"?"Interactive demo":"Live project"} <ArrowUpRight size={16}/></a>}</div></div>
  </article>;})}</div></section>
  );
 }
@@ -91,13 +91,13 @@ function SkillsPage(){
 
 function ExperiencePage(){
  return (
- <section className="ap-section" id="experience"><div className="ap-section-heading" data-reveal><div><p className="ap-section-kicker">Career progression</p><h1>Experience &amp; education</h1></div></div><div className="ap-experience-grid">{contributions.map(e=><article className="ap-card ap-experience" key={e.id} data-reveal><div className="ap-card-icon"><GitPullRequest size={25}/></div><span className="ap-small">{e.period}</span><h2>{e.role}</h2><p className="ap-accent">{e.company}</p><p>{e.description}</p><ul>{e.highlights.map(t=><li key={t}>{t}</li>)}</ul></article>)}<article className="ap-card ap-experience" data-reveal><div className="ap-card-icon"><GraduationCap size={27}/></div><span className="ap-small">Expected graduation {profile.graduation}</span><h2>{profile.degree}</h2><p className="ap-accent">Pimpri Chinchwad University</p><p>{profile.location}</p><div className="ap-tags"><span>Computer science</span><span>Engineering fundamentals</span><span>Cloud infrastructure</span></div><a className="ap-text-link" href={profile.resume} download>View full academic details in resume <ArrowRight size={16}/></a></article></div></section>
+ <section className="ap-section" id="experience"><div className="ap-section-heading" data-reveal><div><p className="ap-section-kicker">Career progression</p><h1>Experience &amp; education</h1></div></div><div className="ap-experience-grid">{contributions.map(e=><article className="ap-card ap-experience" key={e.id} data-reveal><div className="ap-card-icon"><GitPullRequest size={25}/></div><span className="ap-small">{e.period}</span><h2>{e.role}</h2><p className="ap-accent">{e.company}</p><p>{e.description}</p><ul>{e.highlights.map(t=><li key={t}>{t}</li>)}</ul><a className="ap-text-link" href={prRecord} target="_blank" rel="noreferrer">Full pull request record <ArrowUpRight size={15}/></a></article>)}<article className="ap-card ap-experience" data-reveal><div className="ap-card-icon"><GraduationCap size={27}/></div><span className="ap-small">Expected graduation {profile.graduation}</span><h2>{profile.degree}</h2><p className="ap-accent">Pimpri Chinchwad University</p><p>{profile.location} · CGPA {profile.cgpa}/10</p><div className="ap-tags"><span>Computer science</span><span>Engineering fundamentals</span><span>Cloud infrastructure</span></div><a className="ap-text-link" href={profile.resume} download>View full academic details in resume <ArrowRight size={16}/></a></article></div></section>
  );
 }
 
 function CertificationsPage(){
  return (
- <section className="ap-section" id="certifications"><div className="ap-section-heading" data-reveal><div className="ap-award-heading"><Trophy size={30} strokeWidth={1.5} aria-hidden="true"/><div><p className="ap-section-kicker">Trophy cabinet</p><h1>Certificates &amp; achievements</h1></div></div><p>Explore the original documents, technical learning and recognition.</p></div><CertificateGallery entries={trophies}/></section>
+ <section className="ap-section" id="certifications"><div className="ap-section-heading" data-reveal><div className="ap-award-heading"><Trophy size={30} strokeWidth={1.5} aria-hidden="true"/><div><p className="ap-section-kicker">Trophy cabinet</p><h1>Certificates &amp; achievements</h1></div></div><p>Explore the original documents, technical learning and recognition.</p></div><a className="ap-outline" href={certificateArchive} target="_blank" rel="noreferrer">View complete certificate archive <ArrowUpRight size={16}/></a><CertificateGallery entries={trophies}/></section>
  );
 }
 

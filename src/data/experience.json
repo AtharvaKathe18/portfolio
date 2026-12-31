@@ -2,14 +2,15 @@
   {
     "id": "exp-1",
     "role": "Open-Source Contributor",
-    "company": "OneBusAway · Diomede · Hyperledger Cacti",
+    "company": "OneBusAway · Diomede · Hyperledger Cacti · kgateway · FINOS FDC3",
     "period": "Open-source contributions",
-    "description": "Contributed to production-grade open-source projects using GitHub workflows, code reviews and collaboration across distributed teams.",
+    "description": "Contributed to open-source projects through GitHub pull requests, documentation and collaboration.",
     "highlights": [
-      "Developed backend features and improved validation and error handling",
-      "Contributed to backend reliability and maintainability",
-      "Enhanced documentation, onboarding workflows and developer productivity",
-      "Worked with Java, Node.js, JavaScript, REST APIs, Linux, Git and GitHub"
+      "OneBusAway Android: corrected the About screen dark-theme background (PR #1470).",
+      "kgateway: contributed JWT validation guidance and documentation.",
+      "Hyperledger Cacti: improved contributor onboarding.",
+      "FINOS FDC3: contributed documentation fixes.",
+      "Additional contributions to Diomede; see the linked PR record for details."
     ]
   }
 ]

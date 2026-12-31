@@ -184,5 +184,23 @@
     "name": "HTTP",
     "level": 0,
     "category": "other"
+  },
+  {
+    "id": "skill-32",
+    "name": "TypeScript",
+    "level": 0,
+    "category": "frontend"
+  },
+  {
+    "id": "skill-33",
+    "name": "Kotlin",
+    "level": 0,
+    "category": "frontend"
+  },
+  {
+    "id": "skill-34",
+    "name": "SQLite",
+    "level": 0,
+    "category": "other"
   }
 ]

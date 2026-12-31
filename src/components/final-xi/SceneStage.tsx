@@ -8,7 +8,7 @@ import AdaptiveDpr from "./AdaptiveDpr";
 import {useGLTF,useTexture} from "@react-three/drei";
 import gsap from "gsap";
 import type {SceneId} from "./content";
-import {trophies,lockers} from "./content";
+import {trophies,lockers,lockerX} from "./content";
 import {useJourney} from "./store";
 import {InteriorMaterials,materialUrls} from "./scenes/architecture";
 import {sceneLoaders,preloadScene} from "./sceneLoaders";
@@ -63,7 +63,7 @@ function CameraMotion({scene,selected,exiting,onExitComplete}:{scene:SceneId;sel
   }
   let to:V=spec.end,look:V=spec.look;
   if(scene==="museum"&&selected){const i=trophies.findIndex(t=>t.id===selected);if(i>=0){const cols=Math.ceil(trophies.length/2),x=(i%cols-(cols-1)/2)*2.03,y=i<cols?1.42:3.20;to=[x+.55,y+.27,-.20];look=[x,y,-3.1];}}
-  if(scene==="locker"&&selected){const i=lockers.findIndex(t=>t.id===selected);if(i>=0){const x=(i-(lockers.length-1)/2)*2.65;to=[x+.65,1.7,1.35];look=[x+1.25,1.45,-3.25];}}
+  if(scene==="locker"&&selected){const i=lockers.findIndex(t=>t.id===selected);if(i>=0){const x=lockerX(i);to=[x+.25,1.7,1.65];look=[x+.45,1.45,-3.25];}}
   if(scene==="entrance"&&selected){const i=["languages","systems","education","opensource"].indexOf(selected);if(i>=0){const side=i%2?1:-1,z=1.5-Math.floor(i/2)*5.5;to=[side*1.1,1.8,z+1.3];look=[side*4.72,1.85,z];}}
   if(scene==="tunnel"&&selected){const i=["resume","github","linkedin","contact"].indexOf(selected);if(i>=0){const side=i%2?1:-1,z=1-Math.floor(i/2)*5;to=[side*.35,1.85,z+1.6];look=[side*3.43,1.87,z];}}
   const duration=reduced?0:guided?(selected?0.9:1.65):.45;

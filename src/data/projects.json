@@ -1,18 +1,19 @@
 [
   {
     "id": "project-1",
-    "title": "Zylem — Offline-First Gamified Learning Platform",
+    "title": "Zylem — Offline-First Web & Android Learning Platform",
     "slug": "zylem-offline-learning",
-    "description": "An offline-first learning platform designed for reliable use in low-bandwidth environments.",
-    "longDescription": "Built a gamified learning platform with reusable React components and client-side persistence. Implemented LocalStorage to retain user progress and deployed the application to Vercel using Git version control.",
+    "description": "Local-first learning platform with offline content packs, progress tracking and an Android companion.",
+    "longDescription": "Built a local-first PWA with service-worker caching, offline content packs, progress tracking and authenticated sync APIs. Expanded the catalogue to 451 lessons and 902 questions; the Android companion bundles the same curriculum for offline access.",
     "tech": [
       "React",
-      "JavaScript",
-      "LocalStorage",
-      "HTML",
-      "CSS",
-      "Vercel",
-      "Git"
+      "Node.js",
+      "Express",
+      "PostgreSQL",
+      "IndexedDB",
+      "Workbox",
+      "Kotlin",
+      "Jetpack Compose"
     ],
     "image": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&q=85",
     "screenshots": [],

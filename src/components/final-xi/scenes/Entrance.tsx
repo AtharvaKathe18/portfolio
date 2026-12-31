@@ -2,9 +2,9 @@
 import {TrackLights,CeilingBaffles,WallBase,FloorRunner,PhotoFrame,EquipmentCase} from "./InteriorDetails";
 import {ClubCrest,Pennant,TacticsBoard,FramedKit} from "./FootballDecor";
 import {Structure,Strip,Label,Floor,WallPanel,Signboard} from "./architecture";
-import {skillNames,contributions,profile} from "../content";
+import {languageNames,profile} from "../content";
 export default function Entrance({onSelect}:{onSelect:(id:string)=>void}){
- const displays=[{id:"languages",title:"LANGUAGES",body:skillNames.slice(0,4).join("   /   ")},{id:"systems",title:"SYSTEMS & CLOUD",body:"Linux · AWS · Docker · Networks"},{id:"education",title:"EDUCATION",body:"Pimpri Chinchwad University · 2028"},{id:"opensource",title:"OPEN SOURCE",body:contributions[0]?.company??"Contributions"}];
+ const displays=[{id:"languages",title:"LANGUAGES",body:languageNames.join(" / ")},{id:"systems",title:"SYSTEMS & CLOUD",body:"Linux · AWS · Docker · Networks"},{id:"education",title:"EDUCATION",body:"PCU · 2028 · CGPA 8.65/10"},{id:"opensource",title:"OPEN SOURCE",body:"OneBusAway · kgateway · Cacti · FDC3 · Diomede"}];
  return <group><Floor width={10} length={21} color="#a4a49d" tileSize={1.2} position={[0,-.03,-3]}/>
  <Structure position={[0,1.85,7.5]} size={[10,3.8,.25]} color="#343b41"/>
  <Structure position={[0,1.43,7.32]} size={[3.4,2.85,.15]} color="#242b31" metal={.45}/>

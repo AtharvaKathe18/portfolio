@@ -20,7 +20,7 @@
   {
     "id": "ach-4",
     "title": "Open-Source Contributions",
-    "description": "Contributed to OneBusAway, Diomede and Hyperledger Cacti.",
+    "description": "Contributed to OneBusAway, Diomede, Hyperledger Cacti, kgateway and FINOS FDC3 through GitHub pull requests.",
     "icon": "git-pull-request"
   }
 ]

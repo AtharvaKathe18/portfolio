@@ -5,7 +5,7 @@ import {InstancedMesh,Matrix4,Mesh,type BufferGeometry,type Material} from "thre
 
 type V=[number,number,number];
 type SeatPart={geometry:BufferGeometry;material:Material|Material[];local:Matrix4;key:string};
-const SEAT_MODEL="/matchday/coach-seat-v2.glb";
+const SEAT_MODEL="/matchday/coach-seat-v3.glb";
 function SeatInstances({part,positions}:{part:SeatPart;positions:V[]}){
  const ref=useRef<InstancedMesh>(null);
  useLayoutEffect(()=>{

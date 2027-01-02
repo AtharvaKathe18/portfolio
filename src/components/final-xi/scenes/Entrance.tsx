@@ -1,7 +1,7 @@
 "use client";
 import {TrackLights,CeilingBaffles,WallBase,FloorRunner,PhotoFrame,EquipmentCase} from "./InteriorDetails";
 import {ClubCrest,Pennant,TacticsBoard,FramedKit} from "./FootballDecor";
-import {Structure,Strip,Label,Floor,WallPanel,Signboard} from "./architecture";
+import {Structure,Strip,Label,Floor,WallPanel} from "./architecture";
 import WalkDoor from "./WalkDoor";
 import {languageNames} from "../content";
 export default function Entrance({onSelect,walking=false,arriving=false}:{onSelect:(id:string)=>void;walking?:boolean;arriving?:boolean}){

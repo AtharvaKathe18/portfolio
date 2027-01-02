@@ -62,7 +62,7 @@ function CameraMotion({scene,selected,exiting,onExitComplete,walking,onWalkCompl
    const turn=(from:V,to:V,duration=.45)=>{
     const target=new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(new Vector3(...from),new Vector3(...to),new Vector3(0,1,0)));
     const initial=new Quaternion(),p={t:0};
-    tl.to(p,{t:1,duration:reduced?0:duration,ease:"sine.inOut",onStart:()=>initial.copy(orientation),onUpdate:()=>orientation.slerpQuaternions(initial,target,p.t)});
+    tl.to(p,{t:1,duration:reduced?0:duration,ease:"sine.inOut",onStart:()=>{initial.copy(orientation);},onUpdate:()=>{orientation.slerpQuaternions(initial,target,p.t);}});
    };
    let from:V=[base.x,base.y,base.z];
    const walk=(to:V,face=true)=>{

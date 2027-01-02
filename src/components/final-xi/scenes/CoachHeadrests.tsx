@@ -62,23 +62,23 @@ function makeCoverTexture(){
  const c=document.createElement("canvas");c.width=1024;c.height=384;
  const ctx=c.getContext("2d");if(!ctx)throw new Error("Coach upholstery canvas unavailable");
  // Original woven textile pattern at fabric scale; no photographic billboards.
- ctx.fillStyle="#cbb18a";ctx.fillRect(0,0,c.width,c.height);
- for(let x=0;x<c.width;x+=4){ctx.fillStyle=x%8===0?"#bda37d":"#d8c09b";ctx.fillRect(x,0,1,c.height);}
- for(let y=0;y<c.height;y+=4){ctx.fillStyle=y%8===0?"rgba(134,117,88,.11)":"rgba(255,255,255,.22)";ctx.fillRect(0,y,c.width,1);}
+ ctx.fillStyle="#393e42";ctx.fillRect(0,0,c.width,c.height);
+ for(let x=0;x<c.width;x+=4){ctx.fillStyle=x%8===0?"#303438":"#484d50";ctx.fillRect(x,0,1,c.height);}
+ for(let y=0;y<c.height;y+=4){ctx.fillStyle=y%8===0?"rgba(0,0,0,.13)":"rgba(255,255,255,.07)";ctx.fillRect(0,y,c.width,1);}
  // Welted lower edge and fine double stitching, repeated around the actual cover.
- ctx.fillStyle="#a28b68";ctx.fillRect(0,365,c.width,3);
- ctx.strokeStyle="#8c775b";ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
+ ctx.fillStyle="#4a4c4d";ctx.fillRect(0,365,c.width,3);
+ ctx.strokeStyle="#68665e";ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
  for(const y of [353,374]){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(c.width,y);ctx.stroke();}
  ctx.setLineDash([]);
  // Small original team monogram, visible on both front and rear upholstery.
  for(const x of [256,768]){
-  ctx.strokeStyle="#796145";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-20,169);ctx.lineTo(x+20,169);ctx.stroke();
-  ctx.font="600 41px Georgia";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#243845";ctx.fillText("XI",x,140);
+  ctx.strokeStyle="#9b8e73";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-20,169);ctx.lineTo(x+20,169);ctx.stroke();
+  ctx.font="600 41px Georgia";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#a99b82";ctx.fillText("XI",x,140);
  }
  const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;t.anisotropy=8;
  return t;
 }
-/** Tailored camel headrest fabric, instanced for every existing model seat. */
+/** Tailored graphite headrest fabric, instanced for every existing model seat. */
 export default function CoachHeadrests({positions}:{positions:V[]}){
  const ref=useRef<InstancedMesh>(null);
  const resources=useMemo(()=>{

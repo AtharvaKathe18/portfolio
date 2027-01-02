@@ -27,11 +27,11 @@ function Exhibit({item,index,active,discovered,onSelect}:{item:TrophyEntry;index
  {active&&<pointLight position={[0,1.18,.1]} color="#fff2dd" intensity={3.8} distance={2.0} decay={2}/>}
  </group>;
 }
-export default function Museum({selected,discovered,onSelect,walking=false}:{selected:string|null;discovered:string[];onSelect:(id:string)=>void;walking?:boolean}){
+export default function Museum({selected,discovered,onSelect,walking=false,arriving=false}:{selected:string|null;discovered:string[];onSelect:(id:string)=>void;walking?:boolean;arriving?:boolean}){
  return <group><Floor width={17} length={14} color="#97948a" tileSize={.9} roughness={.43}/>
  {[-1,1].map(side=><Structure key={side} position={[side*4.83,2.25,7]} size={[7.34,4.5,.22]} color="#303236"/>)}
  <Structure position={[0,3.72,7]} size={[2.32,1.56,.22]} color="#303236"/>
- <WalkDoor position={[0,0,6.85]} rotation={Math.PI} open={walking} label="DRESSING ROOM"/>
+ <WalkDoor position={[0,0,6.85]} rotation={Math.PI} open={walking||arriving} label="LOCKER ROOM" arrivalLabel="TROPHY MUSEUM"/>
  {Array.from({length:15},(_,i)=>Math.abs(-7.7+i*1.1)<1.4?null:<Structure key={i} surface="wood" position={[-7.7+i*1.1,2.22,6.86]} size={[.09,4.34,.10]} color="#64503d"/>)}
  {[-1,1].map(side=><Bevel key={side} position={[side*3.1,.5,5.95]} size={[2.4,.30,.73]} color="#282722" radius={.06}/>)}
  <Strip position={[0,4.18,6.78]} size={[15.8,.05,.04]}/>

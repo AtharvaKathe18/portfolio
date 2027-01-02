@@ -55,10 +55,10 @@ function Seats(){
  },[]);
  return <><CoachSeatCushions positions={seats}/><CoachHeadrests positions={seats}/></>;
 }
-function ExitDoor({exiting,onExit}:{exiting:boolean;onExit?:()=>void}){
+function ExitDoor({exiting,open,onExit}:{exiting:boolean;open:boolean;onExit?:()=>void}){
  const ref=useRef<Group>(null),[hover,setHover]=useState(false);const invalidate=useThree(s=>s.invalidate);useCursor(hover&&!exiting);
- useEffect(()=>{invalidate();},[exiting,invalidate]);
- useFrame((_,dt)=>{const door=ref.current;if(!door)return;const target=exiting?Math.PI*.58:0;door.rotation.y=MathUtils.damp(door.rotation.y,target,6,Math.min(dt,.1));if(Math.abs(door.rotation.y-target)>.001)invalidate();else door.rotation.y=target;});
+ useEffect(()=>{invalidate();},[open,invalidate]);
+ useFrame((_,dt)=>{const door=ref.current;if(!door)return;const target=open?Math.PI*.58:0;door.rotation.y=MathUtils.damp(door.rotation.y,target,6,Math.min(dt,.1));if(Math.abs(door.rotation.y-target)>.001)invalidate();else door.rotation.y=target;});
  return <group>
  <group position={[2.44,1.29,-8.89]} ref={ref} onClick={e=>{e.stopPropagation();if(!exiting)onExit?.();}} onPointerOver={()=>setHover(true)} onPointerOut={()=>setHover(false)}>
  <Bevel position={[0,-.53,.84]} size={[.12,1.30,1.68]} color={hover?"#65553a":"#303d43"} radius={.025} metal={.4}/>
@@ -72,14 +72,14 @@ function ExitDoor({exiting,onExit}:{exiting:boolean;onExit?:()=>void}){
  <Structure position={[2.47,1.28,-8.98]} size={[.22,2.56,.16]} color="#30363c" metal={.48}/>
  <Structure position={[2.47,1.28,-7.13]} size={[.22,2.56,.16]} color="#30363c" metal={.48}/>
  <Strip position={[2.32,2.45,-8.06]} size={[.055,.055,1.68]} color={hover?"#f8d88d":"#b9e5b3"}/>
- <Signboard position={[2.22,2.27,-8.06]} rotation={[0,-Math.PI/2,0]} width={1.45} height={.24} size={.12} color="#b9e5b3">EXIT / STADIUM</Signboard>
+ <Signboard position={[2.22,2.27,-8.06]} rotation={[0,-Math.PI/2,0]} width={1.45} height={.24} size={.12} color="#b9e5b3">STADIUM EXIT</Signboard>
  <Bevel position={[2.69,-.12,-8.06]} size={[.61,.23,1.65]} color="#4f5454" metal={.35} radius={.026}/>
  <Bevel position={[3.26,-.36,-8.06]} size={[.61,.22,1.65]} color="#4f5454" metal={.35} radius={.026}/>
  <Strip position={[2.98,0,-8.06]} size={[.04,.018,1.64]}/>
  <Strip position={[3.54,-.25,-8.06]} size={[.04,.018,1.64]}/>
  </group>;
 }
-export default function Bus({onOpen,exiting,onExit}:{onOpen:()=>void;exiting:boolean;onExit?:()=>void}){
+export default function Bus({onOpen,exiting,doorOpen=false,onExit}:{onOpen:()=>void;exiting:boolean;doorOpen?:boolean;onExit?:()=>void}){
  return <group scale={[.66,1,.85]}>
  <CoachCabin/>
  <CoachCabinFinishes/>
@@ -98,12 +98,12 @@ export default function Bus({onOpen,exiting,onExit}:{onOpen:()=>void;exiting:boo
  </group>)}
  <Structure position={[-side*1.5,4.1,0]} size={[3.5,.20,25]} color="#6c7377" metal={.30}/>
  </group>)}
- <Seats/><ExitDoor exiting={exiting} onExit={onExit}/>
+ <Seats/><ExitDoor exiting={exiting} open={doorOpen} onExit={onExit}/>
  <Floor width={10} length={12} color="#333d43" position={[7.5,-.6,-8.1]}/>
  <Structure position={[9.6,1.9,-8.1]} size={[.3,4.8,12]} color="#34404a"/>
  <Structure position={[9.36,1.32,-8.1]} size={[.15,3.65,4.0]} color="#142630" metal={.28}/>
  <Strip position={[9.2,3.05,-8.1]} size={[.08,.07,3.8]} color="#cddbe1"/>
- <Signboard position={[9.10,2.68,-8.1]} rotation={[0,-Math.PI/2,0]} width={3.8} height={.44} size={.24}>THE FINAL XI · PLAYER ENTRANCE</Signboard>
+ <Signboard position={[9.10,2.68,-8.1]} rotation={[0,-Math.PI/2,0]} width={3.8} height={.44} size={.24}>STADIUM ENTRANCE</Signboard>
  {[-10.5,-5.7].map(z=><group key={z}><Structure position={[8.8,1.8,z]} size={[.45,4.4,.45]} color="#6d777a" metal={.2}/><Strip position={[8.54,2,z]} size={[.05,3.8,.07]}/></group>)}
  <Structure position={[6.8,3.8,-8.1]} size={[5.4,.2,6.1]} color="#464c51" metal={.35}/>
  <pointLight position={[7.0,3.4,-8.1]} color="#bcd9f5" intensity={20} distance={10}/>

@@ -66,11 +66,11 @@ function Locker({project,index,active,onSelect}:{project:ProjectEntry;index:numb
  
  </group>;
 }
-export default function LockerRoom({selected,onSelect,walking=false}:{selected:string|null;onSelect:(id:string)=>void;walking?:boolean}){
+export default function LockerRoom({selected,onSelect,walking=false,arriving=false}:{selected:string|null;onSelect:(id:string)=>void;walking?:boolean;arriving?:boolean}){
  return <group><Floor width={14} length={14} color="#91938b" tileSize={.65} roughness={.63}/>
  {[-1,1].map(side=><Structure key={side} position={[side*4.08,1.9,7]} size={[5.84,3.8,.22]} color="#35393c"/>)}
  <Structure position={[0,3.38,7]} size={[2.32,.84,.22]} color="#35393c"/>
- <WalkDoor position={[0,0,6.85]} rotation={Math.PI} open={walking} label="PLAYER TUNNEL"/>
+ <WalkDoor position={[0,0,6.85]} rotation={Math.PI} open={walking||arriving} label="PLAYER TUNNEL" arrivalLabel="LOCKER ROOM"/>
  {Array.from({length:14},(_,i)=>Math.abs(-6.5+i)<1.4?null:<Structure key={i} surface="wood" position={[-6.5+i,1.9,6.86]} size={[.10,3.65,.11]} color="#796246"/>)}
  <Strip position={[0,3.58,6.75]} size={[13,.04,.05]}/>
  <Bevel position={[-3.7,.49,6.2]} size={[2.5,.19,.65]} color="#6e5039" radius={.06}/>

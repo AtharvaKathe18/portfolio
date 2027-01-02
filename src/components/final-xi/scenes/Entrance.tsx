@@ -4,13 +4,13 @@ import {ClubCrest,Pennant,TacticsBoard,FramedKit} from "./FootballDecor";
 import {Structure,Strip,Label,Floor,WallPanel,Signboard} from "./architecture";
 import WalkDoor from "./WalkDoor";
 import {languageNames} from "../content";
-export default function Entrance({onSelect,walking=false}:{onSelect:(id:string)=>void;walking?:boolean}){
+export default function Entrance({onSelect,walking=false,arriving=false}:{onSelect:(id:string)=>void;walking?:boolean;arriving?:boolean}){
  const displays=[{id:"languages",title:"LANGUAGES",body:languageNames.join(" / ")},{id:"systems",title:"SYSTEMS & CLOUD",body:"Linux · AWS · Docker · Networks"},{id:"education",title:"EDUCATION",body:"PCU · 2028 · CGPA 8.65/10"},{id:"opensource",title:"OPEN SOURCE",body:"OneBusAway · kgateway · Cacti · FDC3 · Diomede"}];
  return <group><Floor width={10} length={21} color="#a4a49d" tileSize={1.2} position={[0,-.03,-3]}/>
- <Structure position={[0,1.85,7.5]} size={[10,3.8,.25]} color="#343b41"/>
- <Structure position={[0,1.43,7.32]} size={[3.4,2.85,.15]} color="#242b31" metal={.45}/>
- <Signboard position={[0,3.12,7.15]} rotation={[0,Math.PI,0]} width={2.85} height={.32} size={.20}>STADIUM ARRIVAL</Signboard>
- {Array.from({length:11},(_,i)=><Structure key={i} position={[-4.5+i*.9,1.8,7.32]} size={[.035,3.4,.035]} color="#747675" metal={.32}/>)}
+ {[-1,1].map(side=><Structure key={side} position={[side*3.08,1.85,7.5]} size={[3.84,3.8,.25]} color="#343b41"/>)}
+ <Structure position={[0,3.37,7.5]} size={[2.32,.84,.25]} color="#343b41"/>
+ <WalkDoor position={[0,0,7.33]} rotation={Math.PI} open={arriving} label="TEAM BUS" arrivalLabel="STADIUM ENTRANCE"/>
+ {Array.from({length:11},(_,i)=>Math.abs(-4.5+i*.9)<1.4?null:<Structure key={i} position={[-4.5+i*.9,1.8,7.32]} size={[.035,3.4,.035]} color="#747675" metal={.32}/>)}
  <Structure position={[0,3.7,-3]} size={[10,.25,21]} color="#292c30"/>
  {[-1,1].map(side=><group key={side}><Structure position={[side*5,1.85,-3]} size={[.24,3.8,21]} color="#a29e94"/>
  <Structure position={[side*4.84,.17,-3]} size={[.18,.34,21]} color="#151c23" metal={.3}/>
@@ -28,7 +28,6 @@ export default function Entrance({onSelect,walking=false}:{onSelect:(id:string)=
  <CeilingBaffles width={8.7} length={19.1} y={3.49} z={-3} rows={16}/><TrackLights width={8.1} length={18.4} y={3.30} z={-3} rows={7}/>
  <WallBase halfWidth={4.64} length={20.2} z={-3} height={.68}/><FloorRunner width={2.7} length={18.5} z={-2.45} color="#28363b"/>
  {[-1,1].map(side=><group key={side}><PhotoFrame position={[side*4.55,2.25,-10.8]} rotation={[0,-side*Math.PI/2,0]} width={1.9} height={1.09}/><EquipmentCase position={[side*3.7,0,-11.8]} rotation={[0,-side*Math.PI/2,0]} scale={.85}/></group>)}
- <Structure position={[0,3.05,-12.92]} size={[3.5,.16,.38]} color="#34454d" metal={.6}/><Structure position={[-1.77,1.52,-12.91]} size={[.18,3.06,.38]} color="#34454d" metal={.6}/><Structure position={[1.77,1.52,-12.91]} size={[.18,3.06,.38]} color="#34454d" metal={.6}/>
  <pointLight position={[0,3.1,4]} intensity={16} color="#c1d8f2" distance={14}/>
  </group>;
 }

@@ -9,7 +9,8 @@ export default function WalkDoor({position,rotation=0,open,label,arrivalLabel,th
  const left=useRef<Group>(null),right=useRef<Group>(null),initial=useRef(open);
  useFrame((_,dt)=>{const step=Math.min(dt,.1);if(left.current)left.current.rotation.y=MathUtils.damp(left.current.rotation.y,open?1.48:0,6,step);if(right.current)right.current.rotation.y=MathUtils.damp(right.current.rotation.y,open?-1.48:0,6,step);});
  return <group position={position} rotation={[0,rotation,0]}>
-  {!through&&<><Structure position={[0,1.5,-2.55]} size={[3.1,3.4,.12]} color="#182329"/>
+  {through&&<Structure position={[0,-.026,-.24]} size={[2.30,.05,.70]} color="#394249"/>}
+ {!through&&<><Structure position={[0,1.5,-2.55]} size={[3.1,3.4,.12]} color="#182329"/>
   {[-1,1].map(v=><Structure key={v} position={[v*1.47,1.65,-1.28]} size={[.13,3.3,2.56]} color="#303a3e"/>)}
   <Structure position={[0,.005,-1.28]} size={[3,.02,2.56]} color="#394249"/>
   <Structure position={[0,3.33,-1.28]} size={[3,.12,2.56]} color="#242e33"/>

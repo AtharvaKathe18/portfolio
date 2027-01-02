@@ -3,11 +3,11 @@ import WalkDoor from "./WalkDoor";
 import {TrackLights,CeilingBaffles,WallBase,FloorRunner,PhotoFrame,EquipmentCase,PortalPitch} from "./InteriorDetails";
 import {ClubCrest,Pennant,Scarf,FramedKit} from "./FootballDecor";
 import {Floor,Structure,Strip,Label,Bevel,Signboard} from "./architecture";
-export default function Tunnel({onSelect,walking=false,arriving=false}:{onSelect:(id:string)=>void;walking?:boolean;arriving?:boolean}){
+export default function Tunnel({onSelect,walking=false,arriving=false,entryConnected=false}:{onSelect:(id:string)=>void;walking?:boolean;arriving?:boolean;entryConnected?:boolean}){
  return <group><Floor width={7.4} length={24} color="#83857f" tileSize={1.0} position={[0,-.03,-4]}/>
  {[-1,1].map(side=><Structure key={side} position={[side*2.48,1.85,8]} size={[2.64,3.75,.22]} color="#31393e"/>)}
  <Structure position={[0,3.37,8]} size={[2.32,.84,.22]} color="#31393e"/>
- <WalkDoor position={[0,0,7.84]} rotation={Math.PI} open={arriving} label="LOCKER ROOM" arrivalLabel="PLAYER TUNNEL"/>
+ <WalkDoor position={[0,0,7.84]} rotation={Math.PI} open={arriving} through={entryConnected} label="LOCKER ROOM" arrivalLabel="PLAYER TUNNEL"/>
  <Strip position={[0,3.49,7.76]} size={[6.7,.04,.05]}/>
  <Structure position={[0,3.7,-4]} size={[7.6,.22,24]} color="#1c2327"/>
  {[-1,1].map(side=><group key={side}>

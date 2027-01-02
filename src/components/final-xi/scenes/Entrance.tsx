@@ -4,12 +4,12 @@ import {ClubCrest,Pennant,TacticsBoard,FramedKit} from "./FootballDecor";
 import {Structure,Strip,Label,Floor,WallPanel} from "./architecture";
 import WalkDoor from "./WalkDoor";
 import {languageNames} from "../content";
-export default function Entrance({onSelect,walking=false,arriving=false}:{onSelect:(id:string)=>void;walking?:boolean;arriving?:boolean}){
+export default function Entrance({onSelect,walking=false,arriving=false,connected=false,entryConnected=false}:{onSelect:(id:string)=>void;walking?:boolean;arriving?:boolean;connected?:boolean;entryConnected?:boolean}){
  const displays=[{id:"languages",title:"LANGUAGES",body:languageNames.join(" / ")},{id:"systems",title:"SYSTEMS & CLOUD",body:"Linux · AWS · Docker · Networks"},{id:"education",title:"EDUCATION",body:"PCU · 2028 · CGPA 8.65/10"},{id:"opensource",title:"OPEN SOURCE",body:"OneBusAway · kgateway · Cacti · FDC3 · Diomede"}];
  return <group><Floor width={10} length={21} color="#a4a49d" tileSize={1.2} position={[0,-.03,-3]}/>
  {[-1,1].map(side=><Structure key={side} position={[side*3.08,1.85,7.5]} size={[3.84,3.8,.25]} color="#343b41"/>)}
  <Structure position={[0,3.37,7.5]} size={[2.32,.84,.25]} color="#343b41"/>
- <WalkDoor position={[0,0,7.33]} rotation={Math.PI} open={arriving} label="TEAM BUS" arrivalLabel="STADIUM ENTRANCE"/>
+ <WalkDoor position={[0,0,7.33]} rotation={Math.PI} open={arriving} through={entryConnected} label="TEAM BUS" arrivalLabel="STADIUM ENTRANCE"/>
  {Array.from({length:11},(_,i)=>Math.abs(-4.5+i*.9)<1.4?null:<Structure key={i} position={[-4.5+i*.9,1.8,7.32]} size={[.035,3.4,.035]} color="#747675" metal={.32}/>)}
  <Structure position={[0,3.7,-3]} size={[10,.25,21]} color="#292c30"/>
  {[-1,1].map(side=><group key={side}><Structure position={[side*5,1.85,-3]} size={[.24,3.8,21]} color="#a29e94"/>
@@ -22,7 +22,7 @@ export default function Entrance({onSelect,walking=false,arriving=false}:{onSele
  </group>})}
  {[-1,1].map(side=><Structure key={side} position={[side*3.08,1.85,-13.4]} size={[3.84,3.85,.22]} color="#20272b"/>)}
  <Structure position={[0,3.44,-13.4]} size={[2.32,.68,.22]} color="#20272b"/>
- <WalkDoor position={[0,0,-13.25]} open={walking} label="TROPHY MUSEUM"/>
+ <WalkDoor position={[0,0,-13.25]} open={walking} through={connected} label="TROPHY MUSEUM"/>
  <pointLight position={[0,3.1,-5]} intensity={18} color="#edd2aa" distance={15}/>
  <group>{[-1,1].map(side=><group key={side} rotation={[0,-side*Math.PI/2,0]} position={[side*4.56,2.05,0]}><Pennant position={[-side*1.25,0,0]} scale={.91}/><TacticsBoard position={[side*4.8,0,0]}/></group>)}<ClubCrest position={[-3.2,2.2,-13.15]} scale={1.15}/><FramedKit position={[3.2,2.1,-13.15]} scale={.95}/></group>
  <CeilingBaffles width={8.7} length={19.1} y={3.49} z={-3} rows={16}/><TrackLights width={8.1} length={18.4} y={3.30} z={-3} rows={7}/>

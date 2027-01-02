@@ -79,7 +79,7 @@ function ExitDoor({exiting,open,onExit}:{exiting:boolean;open:boolean;onExit?:()
  <Strip position={[3.54,-.25,-8.06]} size={[.04,.018,1.64]}/>
  </group>;
 }
-export default function Bus({onOpen,exiting,doorOpen=false,onExit}:{onOpen:()=>void;exiting:boolean;doorOpen?:boolean;onExit?:()=>void}){
+export default function Bus({onOpen,exiting,doorOpen=false,connected=false,onExit}:{onOpen:()=>void;exiting:boolean;doorOpen?:boolean;connected?:boolean;onExit?:()=>void}){
  return <group scale={[.66,1,.85]}>
  <CoachCabin/>
  <CoachCabinFinishes/>
@@ -100,12 +100,14 @@ export default function Bus({onOpen,exiting,doorOpen=false,onExit}:{onOpen:()=>v
  </group>)}
  <Seats/><ExitDoor exiting={exiting} open={doorOpen} onExit={onExit}/>
  <Floor width={10} length={12} color="#333d43" position={[7.5,-.6,-8.1]}/>
+ {!connected&&<>
  <Structure position={[9.6,1.9,-8.1]} size={[.3,4.8,12]} color="#34404a"/>
  <Structure position={[9.36,1.32,-8.1]} size={[.15,3.65,4.0]} color="#142630" metal={.28}/>
  <Strip position={[9.2,3.05,-8.1]} size={[.08,.07,3.8]} color="#cddbe1"/>
  <Signboard position={[9.10,2.68,-8.1]} rotation={[0,-Math.PI/2,0]} width={3.8} height={.44} size={.24}>STADIUM ENTRANCE</Signboard>
  {[-10.5,-5.7].map(z=><group key={z}><Structure position={[8.8,1.8,z]} size={[.45,4.4,.45]} color="#6d777a" metal={.2}/><Strip position={[8.54,2,z]} size={[.05,3.8,.07]}/></group>)}
  <Structure position={[6.8,3.8,-8.1]} size={[5.4,.2,6.1]} color="#464c51" metal={.35}/>
+ </>}
  <pointLight position={[7.0,3.4,-8.1]} color="#bcd9f5" intensity={20} distance={10}/>
  <Signboard position={[0,2.34,-8.83]} width={2.36} height={.32} size={.23}>THE FINAL XI</Signboard>
  <group position={[0,1.46,-8.95]} onClick={onOpen}>

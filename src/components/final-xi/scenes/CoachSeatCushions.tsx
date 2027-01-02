@@ -28,7 +28,15 @@ export default function CoachSeatCushions({positions}:{positions:V[]}){
    const previous=finishes.get(source);if(previous)return previous;
    // Keep the original scanned grain and saddle pigmentation, with a more
    // realistic satin leather highlight under the coach's diffused lighting.
-   const material=source.clone();material.roughness=.58;
+   const material=source.clone();material.roughness=.64;
+   // Petrol-blue leather with warm contrasting cloth headrests. Preserve the
+   // original leather grain while replacing the baked saddle hue.
+   material.color.set("#59778b");
+   if(material.map){
+    material.color.set("#ffffff");
+    material.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n float xiLeatherGrain=clamp(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)),0.0,1.0);\n diffuseColor.rgb=vec3(.105,.185,.245)*mix(.62,1.3,xiLeatherGrain);");};
+    material.customProgramCacheKey=()=>"xi-petrol-seat-grain";
+   }
    material.normalScale.multiplyScalar(1.15);finishes.set(source,material);
    return material;
   };

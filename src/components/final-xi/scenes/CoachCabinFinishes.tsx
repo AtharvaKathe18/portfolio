@@ -11,11 +11,11 @@ export default function CoachCabinFinishes(){
  const textile=useMemo(()=>{
   const c=document.createElement("canvas");c.width=128;c.height=128;
   const ctx=c.getContext("2d");if(!ctx)throw new Error("Coach textile canvas unavailable");
-  ctx.fillStyle="#343b43";ctx.fillRect(0,0,128,128);
+  ctx.fillStyle="#293944";ctx.fillRect(0,0,128,128);
   for(let y=0;y<128;y+=4)for(let x=0;x<128;x+=4){
-   ctx.fillStyle=(Math.floor(x/4)+Math.floor(y/4))%2?"#404851":"#2f353d";
+   ctx.fillStyle=(Math.floor(x/4)+Math.floor(y/4))%2?"#344a57":"#26343e";
    ctx.fillRect(x,y,3,2);
-   ctx.fillStyle="#485058";ctx.fillRect(x+1,y+3,1,1);
+   ctx.fillStyle="#3c4e5a";ctx.fillRect(x+1,y+3,1,1);
   }
   const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;t.wrapS=t.wrapT=RepeatWrapping;
   t.repeat.set(4,48);t.anisotropy=8;return t;

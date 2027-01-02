@@ -17,9 +17,9 @@ function CoachCabin(){
  const {cabin,materials}=useMemo(()=>{
   const copy=scene.clone(true),materials=new Map<MeshStandardMaterial,MeshStandardMaterial>();
   const palette:Record<string,string>={
-   "Warm ivory moulded ceiling":"#d5cfc2","Luggage bin satin taupe":"#9f9b91",
-   "Warm anthracite moulded trim":"#343b40","Textured lower trim":"#4f565a",
-   "Transit rubber floor":"#30363b","Woven dark aisle carpet":"#353b42",
+   "Warm ivory moulded ceiling":"#e3d9c7","Luggage bin satin taupe":"#8b8172",
+   "Warm anthracite moulded trim":"#273a46","Textured lower trim":"#4d6069",
+   "Transit rubber floor":"#293238","Woven dark aisle carpet":"#253d49",
    "Anodised champagne rail":"#b5a17d","EPDM window gasket":"#182127",
   };
   const finish=(source:MeshStandardMaterial)=>{

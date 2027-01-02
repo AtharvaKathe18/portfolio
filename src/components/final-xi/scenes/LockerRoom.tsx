@@ -1,4 +1,5 @@
 "use client";
+import WalkDoor from "./WalkDoor";
 import {TrackLights,CeilingBaffles,FloorRunner,EquipmentCase,GearBench,BallStand} from "./InteriorDetails";
 import {Pennant,TacticsBoard,Scarf,FramedKit} from "./FootballDecor";
 import {useFrame} from "@react-three/fiber";
@@ -65,10 +66,12 @@ function Locker({project,index,active,onSelect}:{project:ProjectEntry;index:numb
  
  </group>;
 }
-export default function LockerRoom({selected,onSelect}:{selected:string|null;onSelect:(id:string)=>void}){
+export default function LockerRoom({selected,onSelect,walking=false}:{selected:string|null;onSelect:(id:string)=>void;walking?:boolean}){
  return <group><Floor width={14} length={14} color="#91938b" tileSize={.65} roughness={.63}/>
- <Structure position={[0,1.9,7]} size={[14,3.8,.22]} color="#35393c"/>
- {Array.from({length:14},(_,i)=><Structure key={i} surface="wood" position={[-6.5+i,1.9,6.86]} size={[.10,3.65,.11]} color="#796246"/>)}
+ {[-1,1].map(side=><Structure key={side} position={[side*4.08,1.9,7]} size={[5.84,3.8,.22]} color="#35393c"/>)}
+ <Structure position={[0,3.38,7]} size={[2.32,.84,.22]} color="#35393c"/>
+ <WalkDoor position={[0,0,6.85]} rotation={Math.PI} open={walking} label="PLAYER TUNNEL"/>
+ {Array.from({length:14},(_,i)=>Math.abs(-6.5+i)<1.4?null:<Structure key={i} surface="wood" position={[-6.5+i,1.9,6.86]} size={[.10,3.65,.11]} color="#796246"/>)}
  <Strip position={[0,3.58,6.75]} size={[13,.04,.05]}/>
  <Bevel position={[-3.7,.49,6.2]} size={[2.5,.19,.65]} color="#6e5039" radius={.06}/>
  <Bevel position={[3.7,.49,6.2]} size={[2.5,.19,.65]} color="#6e5039" radius={.06}/>
@@ -85,7 +88,7 @@ export default function LockerRoom({selected,onSelect}:{selected:string|null;onS
  </group>)}
  <Strip position={[0,3.65,1.8]} size={[10,.045,.09]}/><Strip position={[0,3.65,-2.3]} size={[10,.045,.09]}/>
  <pointLight position={[0,3.4,3]} color="#f1eee5" intensity={26} distance={14}/>
- {[-1,1].map(side=><group key={side}><TacticsBoard position={[side*6.72,2.35,1.4]} rotation={[0,-side*Math.PI/2,0]} scale={1.05}/><Pennant position={[side*6.72,2.15,-2.1]} rotation={[0,-side*Math.PI/2,0]}/><FramedKit position={[side*4.6,2.0,6.72]} rotation={[0,Math.PI,0]}/></group>)}<Scarf position={[0,2.9,6.72]} rotation={[0,Math.PI,0]}/>
+ {[-1,1].map(side=><group key={side}><TacticsBoard position={[side*6.72,2.35,1.4]} rotation={[0,-side*Math.PI/2,0]} scale={1.05}/><Pennant position={[side*6.72,2.15,-2.1]} rotation={[0,-side*Math.PI/2,0]}/><FramedKit position={[side*4.6,2.0,6.72]} rotation={[0,Math.PI,0]}/></group>)}<Scarf position={[2.3,2.9,6.72]} rotation={[0,Math.PI,0]}/>
  <CeilingBaffles width={12.5} length={11.6} y={3.58} z={1.1} rows={12}/><TrackLights width={11.7} length={10.1} y={3.45} z={1} rows={6}/>
  <FloorRunner width={7.6} length={4.1} z={.35} color="#25383c" trim="#9e845a"/>
  <GearBench position={[-4.8,0,5.1]} rotation={[0,Math.PI,0]}/><EquipmentCase position={[4.85,0,4.8]} rotation={[0,.3,0]}/><BallStand position={[5.8,0,-2.3]} scale={.8}/>

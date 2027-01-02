@@ -5,6 +5,7 @@ import {useState} from "react";
 import TrophyModel from "./TrophyModel";
 import {useCursor} from "@react-three/drei";
 import {Structure,Strip,Label,Floor,Glass,Bevel} from "./architecture";
+import WalkDoor from "./WalkDoor";
 import {trophies,type TrophyEntry} from "../content";
 export function trophyPosition(i:number):[number,number,number]{const cols=Math.ceil(trophies.length/2);return [(i%cols-(cols-1)/2)*2.03,i<cols?.8:2.59,-3.1];}
 function Exhibit({item,index,active,discovered,onSelect}:{item:TrophyEntry;index:number;active:boolean;discovered:boolean;onSelect:()=>void}){
@@ -26,11 +27,13 @@ function Exhibit({item,index,active,discovered,onSelect}:{item:TrophyEntry;index
  {active&&<pointLight position={[0,1.18,.1]} color="#fff2dd" intensity={3.8} distance={2.0} decay={2}/>}
  </group>;
 }
-export default function Museum({selected,discovered,onSelect}:{selected:string|null;discovered:string[];onSelect:(id:string)=>void}){
+export default function Museum({selected,discovered,onSelect,walking=false}:{selected:string|null;discovered:string[];onSelect:(id:string)=>void;walking?:boolean}){
  return <group><Floor width={17} length={14} color="#97948a" tileSize={.9} roughness={.43}/>
- <Structure position={[0,2.25,7]} size={[17,4.5,.22]} color="#303236"/>
- {Array.from({length:15},(_,i)=><Structure key={i} surface="wood" position={[-7.7+i*1.1,2.22,6.86]} size={[.09,4.34,.10]} color="#64503d"/>)}
- <Bevel position={[0,.5,5.95]} size={[4.4,.30,.73]} color="#282722" radius={.06}/>
+ {[-1,1].map(side=><Structure key={side} position={[side*4.83,2.25,7]} size={[7.34,4.5,.22]} color="#303236"/>)}
+ <Structure position={[0,3.72,7]} size={[2.32,1.56,.22]} color="#303236"/>
+ <WalkDoor position={[0,0,6.85]} rotation={Math.PI} open={walking} label="DRESSING ROOM"/>
+ {Array.from({length:15},(_,i)=>Math.abs(-7.7+i*1.1)<1.4?null:<Structure key={i} surface="wood" position={[-7.7+i*1.1,2.22,6.86]} size={[.09,4.34,.10]} color="#64503d"/>)}
+ {[-1,1].map(side=><Bevel key={side} position={[side*3.1,.5,5.95]} size={[2.4,.30,.73]} color="#282722" radius={.06}/>)}
  <Strip position={[0,4.18,6.78]} size={[15.8,.05,.04]}/>
  <Structure position={[0,4.5,0]} size={[17,.2,14]} color="#282a2c"/>
  <Structure position={[0,2.25,-3.8]} size={[17,4.5,.18]} color="#625d56" metal={.05}/>
@@ -41,7 +44,7 @@ export default function Museum({selected,discovered,onSelect}:{selected:string|n
  {[-1,1].map(side=><group key={side}>{Array.from({length:6},(_,i)=><Structure key={i} position={[side*8.31,2.25,-5+i*2.12]} size={[.11,4.35,.10]} color="#888882" metal={.62} roughness={.4}/>)}<Strip position={[side*8.27,.3,0]} size={[.045,.028,13]} color="#d2b27c"/></group>)}
  <pointLight position={[0,3.75,1.2]} color="#f3efe5" intensity={20} distance={13}/>
  <pointLight position={[-5,3.85,1]} color="#f3efe5" intensity={20} distance={14}/>
- <ClubCrest position={[0,3.02,6.72]} rotation={[0,Math.PI,0]} scale={1.45}/>{[-1,1].map(side=><group key={side}><FramedKit position={[side*8.25,2.25,2.2]} rotation={[0,-side*Math.PI/2,0]} scale={1.14}/><Pennant position={[side*8.25,2.3,-2.1]} rotation={[0,-side*Math.PI/2,0]} scale={1.1}/><Scarf position={[side*5,2.5,6.71]} rotation={[0,Math.PI,0]}/></group>)}
+ <ClubCrest position={[0,3.9,6.72]} rotation={[0,Math.PI,0]} scale={1.45}/>{[-1,1].map(side=><group key={side}><FramedKit position={[side*8.25,2.25,2.2]} rotation={[0,-side*Math.PI/2,0]} scale={1.14}/><Pennant position={[side*8.25,2.3,-2.1]} rotation={[0,-side*Math.PI/2,0]} scale={1.1}/><Scarf position={[side*5,2.5,6.71]} rotation={[0,Math.PI,0]}/></group>)}
  <CeilingBaffles width={15.4} length={11.8} y={4.30} z={.3} rows={13}/><TrackLights width={13.8} length={9.4} y={4.17} z={.2} rows={5}/>
  <FloorRunner width={3.5} length={6.2} z={2.25} color="#55534e" trim="#777268"/>
  {[-1,1].map(s=><group key={s}><PhotoFrame position={[s*8.23,2.47,4.6]} rotation={[0,-s*Math.PI/2,0]} width={2.35} height={1.27}/><BallStand position={[s*7.07,0,4.2]} scale={1.03}/></group>)}

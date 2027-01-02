@@ -26,7 +26,7 @@ function sample(y:number){
 }
 export function makeCoverGeometry(){
  const vertices:number[]=[],uv:number[]=[],indices:number[]=[];
- const around=64,vertical=24;
+ const around=40,vertical=16;
  for(let j=0;j<=vertical;j++){
   const v=j/vertical;
   for(let i=0;i<=around;i++){

@@ -27,7 +27,7 @@ function preloadNext(scene:SceneId){
  if(next==="pitch"){if(useJourney.getState().quality==="ultra")useTexture.preload(["/matchday/turf-color.webp","/matchday/turf-normal.webp","/matchday/turf-roughness.webp"]);else for(const url of ["/matchday/turf-color-v1.ktx2","/matchday/turf-normal-v1.ktx2","/matchday/turf-roughness-v1.ktx2","/matchday/basis-v1/basis_transcoder.js","/matchday/basis-v1/basis_transcoder.wasm"])void fetch(url,{cache:"force-cache"}).then(r=>r.arrayBuffer()).catch(()=>undefined);useTexture.preload("/matchday/real-match-photograph.jpg");useGLTF.preload("/matchday/athlete-opt-v1.glb",false,true);}
 }
 function useScenePrefetch(scene:SceneId,ready:boolean){
- useEffect(()=>{if(!ready)return;const win=window as Window & {requestIdleCallback?:(cb:()=>void,options?:{timeout:number})=>number;cancelIdleCallback?:(id:number)=>void};const id=win.requestIdleCallback?win.requestIdleCallback(()=>preloadNext(scene),{timeout:2200}):window.setTimeout(()=>preloadNext(scene),600);return()=>{if(win.cancelIdleCallback)win.cancelIdleCallback(id);else clearTimeout(id);};},[scene,ready]);
+ useEffect(()=>{if(!ready)return;const win=window as Window & {requestIdleCallback?:(cb:()=>void,options?:{timeout:number})=>number;cancelIdleCallback?:(id:number)=>void};let id:number|undefined;const queue=()=>{id=win.requestIdleCallback?win.requestIdleCallback(()=>preloadNext(scene),{timeout:3500}):window.setTimeout(()=>preloadNext(scene),600);};const delay=window.setTimeout(queue,scene==="bus"?2400:0);return()=>{clearTimeout(delay);if(id===undefined)return;if(win.cancelIdleCallback)win.cancelIdleCallback(id);else clearTimeout(id);};},[scene,ready]);
 }
 type V=[number,number,number];
 const path:Record<SceneId,{start:V;end:V;look:V}>={
@@ -40,7 +40,7 @@ const path:Record<SceneId,{start:V;end:V;look:V}>={
 };
 const fov=(scene:SceneId)=>scene==="pitch"?46:scene==="museum"?50:scene==="locker"?47:scene==="bus"?47:45;
 function CameraMotion({scene,selected,exiting,onExitComplete}:{scene:SceneId;selected:string|null;exiting:boolean;onExitComplete?:()=>void}){
- const {camera,size}=useThree();const guided=useJourney(s=>s.guided);
+ const {camera,size,invalidate}=useThree();const guided=useJourney(s=>s.guided);
  const aim=useMemo(()=>new Vector3(),[]),base=useMemo(()=>new Vector3(),[]),lastScene=useRef<SceneId|null>(null);
  const busFov=Math.min(exiting?53:47,2*Math.atan(Math.tan(Math.PI*46/180)/Math.max(1,size.width/Math.max(1,size.height)))*180/Math.PI);
  const {apply,reset}=useExploreCamera(scene==="bus"?busFov:fov(scene));
@@ -50,7 +50,7 @@ function CameraMotion({scene,selected,exiting,onExitComplete}:{scene:SceneId;sel
   if(lastScene.current!==scene){base.set(...spec.start);aim.set(...spec.look);lastScene.current=scene;}
   reset();
   if(scene==="bus"&&exiting){
-   const tl=gsap.timeline({onComplete:onExitComplete});
+   const tl=gsap.timeline({onUpdate:()=>invalidate(),onComplete:onExitComplete});
    if(reduced){tl.to(base,{x:2.84,y:1.15,z:-6.885,duration:0});}
    else{
     tl.to(base,{x:0,y:1.65,z:-6.6725,duration:1.5,ease:"power2.inOut"},0)
@@ -67,9 +67,9 @@ function CameraMotion({scene,selected,exiting,onExitComplete}:{scene:SceneId;sel
   if(scene==="entrance"&&selected){const i=["languages","systems","education","opensource"].indexOf(selected);if(i>=0){const side=i%2?1:-1,z=1.5-Math.floor(i/2)*5.5;to=[side*1.1,1.8,z+1.3];look=[side*4.72,1.85,z];}}
   if(scene==="tunnel"&&selected){const i=["resume","github","linkedin","contact"].indexOf(selected);if(i>=0){const side=i%2?1:-1,z=1-Math.floor(i/2)*5;to=[side*.35,1.85,z+1.6];look=[side*3.43,1.87,z];}}
   const duration=reduced?0:guided?(selected?0.9:1.65):.45;
-  const tl=gsap.timeline();tl.to(base,{x:to[0],y:to[1],z:to[2],duration,ease:"power2.inOut"},0).to(aim,{x:look[0],y:look[1],z:look[2],duration,ease:"power2.inOut"},0);
+  const tl=gsap.timeline({onUpdate:()=>invalidate()});tl.to(base,{x:to[0],y:to[1],z:to[2],duration,ease:"power2.inOut"},0).to(aim,{x:look[0],y:look[1],z:look[2],duration,ease:"power2.inOut"},0);
   return()=>{tl.kill()};
- },[base,aim,scene,selected,guided,reset,exiting,onExitComplete]);
+ },[base,aim,scene,selected,guided,reset,exiting,onExitComplete,invalidate]);
  return null;
 }
 class Boundary extends Component<{children:ReactNode;fallback:ReactNode;scene:SceneId},{failed:boolean}>{
@@ -80,7 +80,7 @@ function SceneReady({scene,onReady}:{scene:SceneId;onReady:(scene:SceneId)=>void
  const {gl,scene:world,camera}=useThree();
  useEffect(()=>{let cancelled=false,frame=0;const done=()=>{if(!cancelled)frame=requestAnimationFrame(()=>{performance.mark("xi-ready:"+scene);onReady(scene);});};
   // Warm programs while the new scene is being rendered; do not block the first visible frame.
-  done();const warm=window.setTimeout(()=>{if(!cancelled)void gl.compileAsync(world,camera).catch(()=>undefined);},350);
+  done();const warm=scene==="bus"?undefined:window.setTimeout(()=>{if(!cancelled)void gl.compileAsync(world,camera).catch(()=>undefined);},350);
   return()=>{cancelled=true;clearTimeout(warm);cancelAnimationFrame(frame);};
  },[scene,onReady,gl,world,camera]);
  return null;
@@ -100,10 +100,17 @@ function RoomLighting({scene,high}:{scene:Exclude<SceneId,"pitch">;high:boolean}
  const targets=useMemo(()=>{const a=new Object3D(),b=new Object3D();a.position.set(...spec.target);b.position.set(...spec.fillTarget);return [a,b] as const},[spec]);
  return <>
   <primitive object={targets[0]}/><primitive object={targets[1]}/>
-  <ambientLight intensity={scene==="bus"?.25:.16}/><hemisphereLight args={["#eeeee8","#8e897e",scene==="bus"?.47:.52]}/>
-  <spotLight position={spec.key} target={targets[0]} color="#fff2df" intensity={spec.power} angle={spec.angle} penumbra={.72} decay={2} distance={17} castShadow shadow-mapSize-width={high?2048:1024} shadow-mapSize-height={high?2048:1024} shadow-camera-near={.15} shadow-camera-far={19} shadow-bias={-.00012} shadow-normalBias={.014} shadow-radius={3}/>
+  <ambientLight intensity={scene==="bus"?.40:.16}/><hemisphereLight args={["#eeeee8","#8e897e",scene==="bus"?.65:.52]}/>
+  <spotLight position={spec.key} target={targets[0]} color="#fff2df" intensity={spec.power} angle={spec.angle} penumbra={.72} decay={2} distance={17} castShadow shadow-mapSize-width={high&&scene!=="bus"?2048:1024} shadow-mapSize-height={high&&scene!=="bus"?2048:1024} shadow-camera-near={.15} shadow-camera-far={19} shadow-bias={-.00012} shadow-normalBias={.014} shadow-radius={3}/>
   <spotLight position={spec.fill} target={targets[1]} color="#f2f5f4" intensity={spec.power*.68} angle={spec.angle} penumbra={.83} decay={2} distance={17} castShadow={high&&scene!=="bus"} shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-near={.15} shadow-camera-far={19} shadow-bias={-.00015} shadow-normalBias={.014}/>
  </>;
+}
+// The coach lighting and cabin are static. Cache its shadow map after loading;
+// other rooms and gameplay retain normal dynamic shadows.
+function CoachShadowCache({high}:{high:boolean}){
+ const {gl,invalidate}=useThree();
+ useEffect(()=>{gl.shadowMap.autoUpdate=false;gl.shadowMap.needsUpdate=true;invalidate();return()=>{gl.shadowMap.autoUpdate=true;gl.shadowMap.needsUpdate=true;invalidate();};},[gl,invalidate,high]);
+ return null;
 }
 export default function SceneStage({scene,selected,onSelect,onFallback,onReady,exiting=false,onExit,onExitComplete}:{scene:SceneId;selected:string|null;onSelect:(id:string)=>void;onFallback:()=>void;onReady:(scene:SceneId)=>void;exiting?:boolean;onExit?:()=>void;onExitComplete?:()=>void}){
  const quality=useJourney(s=>s.quality),discovered=useJourney(s=>s.discovered);
@@ -112,9 +119,9 @@ export default function SceneStage({scene,selected,onSelect,onFallback,onReady,e
  const stageReady=useCallback((id:SceneId)=>{setReadyScene(id);onReady(id);},[onReady]);
  useScenePrefetch(scene,readyScene===scene);
  const fallback=<div className="xi-graphics-fallback"><p>3D graphics are unavailable on this device.</p><button onClick={onFallback}>Open real photo view</button></div>;
- return <div className="xi-stage"><Boundary fallback={fallback} scene={scene}><Canvas shadows dpr={quality==="ultra"?[1,2]:[1,1.25]} gl={{antialias:quality!=="ultra",powerPreference:"high-performance"}} camera={{position:path[scene].start,fov:fov(scene),near:.05,far:180}} fallback={fallback}>
+ return <div className="xi-stage"><Boundary fallback={fallback} scene={scene}><Canvas shadows frameloop={scene==="bus"?"demand":"always"} dpr={scene==="bus"?1:quality==="ultra"?[1,2]:[1,1.25]} gl={{antialias:scene==="bus"||quality!=="ultra",powerPreference:"high-performance"}} camera={{position:path[scene].start,fov:fov(scene),near:.05,far:180}} fallback={fallback}>
  {scene!=="pitch"&&<><color attach="background" args={["#151b20"]}/><RoomLighting scene={scene} high={quality==="ultra"}/>
- <Environment resolution={quality==="ultra"?256:64} frames={1} environmentIntensity={scene==="bus"?.57:.78}><Lightformer form="rect" position={[0,5,2]} rotation={[Math.PI/2,0,0]} scale={[9,6]} intensity={2.4} color="#f0ede5"/><Lightformer form="rect" position={[-5,2,1]} scale={[3,5]} intensity={1.4} color="#d9e1e7"/><Lightformer form="rect" position={[5,3,-4]} scale={[3,4]} intensity={1.2} color="#eeeae2"/><Lightformer form="rect" position={[0,1.5,-6]} scale={[7,1]} intensity={.9} color="#f4f1e7"/></Environment>
+ <Environment resolution={scene==="bus"?128:quality==="ultra"?256:64} frames={1} environmentIntensity={scene==="bus"?.57:.78}><Lightformer form="rect" position={[0,5,2]} rotation={[Math.PI/2,0,0]} scale={[9,6]} intensity={2.4} color="#f0ede5"/><Lightformer form="rect" position={[-5,2,1]} scale={[3,5]} intensity={1.4} color="#d9e1e7"/><Lightformer form="rect" position={[5,3,-4]} scale={[3,4]} intensity={1.2} color="#eeeae2"/><Lightformer form="rect" position={[0,1.5,-6]} scale={[7,1]} intensity={.9} color="#f4f1e7"/></Environment>
  </>}
  <Suspense fallback={null}>
  {scene!=="pitch"&&<InteriorMaterials>
@@ -125,6 +132,7 @@ export default function SceneStage({scene,selected,onSelect,onFallback,onReady,e
  {scene==="tunnel"&&<Tunnel onSelect={onSelect}/>}
  </InteriorMaterials>}
  {scene==="pitch"&&<PitchVista high={quality==="ultra"}/>}
+ {scene==="bus"&&<CoachShadowCache high={quality==="ultra"}/>}
  <CameraMotion scene={scene} selected={selected} exiting={exiting} onExitComplete={onExitComplete}/><SceneReady scene={scene} onReady={stageReady}/>
- </Suspense><AdaptiveDpr high={quality==="ultra"} supersample={scene!=="pitch"}/>{quality==="ultra"&&postReady&&<Suspense fallback={null}><MatchPost high interior={scene!=="pitch"}/></Suspense>}</Canvas></Boundary><Loading/></div>;
+ </Suspense><AdaptiveDpr high={quality==="ultra"} supersample={scene!=="pitch"&&scene!=="bus"} coach={scene==="bus"}/>{scene!=="bus"&&quality==="ultra"&&postReady&&<Suspense fallback={null}><MatchPost high interior={scene!=="pitch"}/></Suspense>}</Canvas></Boundary><Loading/></div>;
 }

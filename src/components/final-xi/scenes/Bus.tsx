@@ -4,7 +4,7 @@ import {ClubCrest} from "./FootballDecor";
 import {Structure,Bevel,Strip,Label,Floor,Glass,Signboard} from "./architecture";
 import {profile} from "../content";
 import {useCursor,useGLTF} from "@react-three/drei";
-import {useFrame} from "@react-three/fiber";
+import {useFrame,useThree} from "@react-three/fiber";
 import {useRef,useState,useMemo,useEffect} from "react";
 import {Group,MathUtils,Mesh,MeshStandardMaterial} from "three";
 import CoachSeatCushions from "./CoachSeatCushions";
@@ -56,8 +56,9 @@ function Seats(){
  return <><CoachSeatCushions positions={seats}/><CoachHeadrests positions={seats}/></>;
 }
 function ExitDoor({exiting,onExit}:{exiting:boolean;onExit?:()=>void}){
- const ref=useRef<Group>(null),[hover,setHover]=useState(false);useCursor(hover&&!exiting);
- useFrame((_,dt)=>{if(ref.current)ref.current.rotation.y=MathUtils.damp(ref.current.rotation.y,exiting?Math.PI*.58:0,6,dt);});
+ const ref=useRef<Group>(null),[hover,setHover]=useState(false);const invalidate=useThree(s=>s.invalidate);useCursor(hover&&!exiting);
+ useEffect(()=>{invalidate();},[exiting,invalidate]);
+ useFrame((_,dt)=>{const door=ref.current;if(!door)return;const target=exiting?Math.PI*.58:0;door.rotation.y=MathUtils.damp(door.rotation.y,target,6,Math.min(dt,.1));if(Math.abs(door.rotation.y-target)>.001)invalidate();else door.rotation.y=target;});
  return <group>
  <group position={[2.44,1.29,-8.89]} ref={ref} onClick={e=>{e.stopPropagation();if(!exiting)onExit?.();}} onPointerOver={()=>setHover(true)} onPointerOut={()=>setHover(false)}>
  <Bevel position={[0,-.53,.84]} size={[.12,1.30,1.68]} color={hover?"#65553a":"#303d43"} radius={.025} metal={.4}/>
@@ -96,8 +97,6 @@ export default function Bus({onOpen,exiting,onExit}:{onOpen:()=>void;exiting:boo
  <Strip position={[-side*.76,3.35,1.1]} size={[.13,.07,1.8]} color="#edf1ea"/>
  </group>)}
  <Structure position={[-side*1.5,4.1,0]} size={[3.5,.20,25]} color="#6c7377" metal={.30}/>
- <pointLight position={[-side*2.4,3.8,2]} color="#e6edf4" intensity={15} distance={17}/>
- <pointLight position={[-side*2.4,3.8,-7]} color="#e9eff3" intensity={12} distance={14}/>
  </group>)}
  <Seats/><ExitDoor exiting={exiting} onExit={onExit}/>
  <Floor width={10} length={12} color="#333d43" position={[7.5,-.6,-8.1]}/>
@@ -117,13 +116,10 @@ export default function Bus({onOpen,exiting,onExit}:{onOpen:()=>void;exiting:boo
  <Label position={[0,-.43,.077]} size={.10} color="#b3c1c7" width={1.95} maxHeight={.18} maxLines={2}>Software engineering · C++ · Cloud</Label>
  </group>
  <Signboard position={[1.78,2.16,-9.33]} width={.85} height={.23} size={.13} color="#b9e5b3">EXIT</Signboard>
- <pointLight position={[1.7,2.25,-7.8]} color="#f4dec3" intensity={2.8} distance={4}/>
- <pointLight position={[0,2.2,-7]} color="#fff0d9" intensity={4.5} distance={8}/>
+ <pointLight position={[0,2.2,-6.6]} color="#fff0d9" intensity={6.5} distance={9}/>
  <ClubCrest position={[0,1.68,7.20]} rotation={[0,Math.PI,0]} scale={.74}/>
  <PhotoFrame position={[-1.65,1.40,-9.24]} width={.92} height={.55}/><EquipmentCase position={[-1.45,0,-8.1]} scale={.65}/>
- <pointLight position={[0,2.2,2]} color="#fff0d9" intensity={5.1} distance={9}/>
- <pointLight position={[0,2.19,-3.35]} color="#fff0d9" intensity={4.5} distance={6}/>
- <pointLight position={[0,2.25,-.65]} color="#fff0d9" intensity={4.2} distance={5}/>
- <pointLight position={[0,2.19,5.8]} color="#fff0d9" intensity={4.2} distance={6}/>
+ <pointLight position={[0,2.2,3.3]} color="#fff0d9" intensity={7.2} distance={11}/>
+ <pointLight position={[0,2.19,-1.6]} color="#fff0d9" intensity={6.2} distance={8}/>
  </group>;
 }

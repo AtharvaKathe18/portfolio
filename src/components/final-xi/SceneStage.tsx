@@ -43,7 +43,7 @@ const path:Record<SceneId,{start:V;end:V;look:V}>={
 // Align the real destination's entrance frame to the outgoing doorway.
 // A keyed room survives promotion from preview to active world.
 const connections:Partial<Record<SceneId,{destination:SceneId;position:V;rotation:number;arrival:V}>>={
- bus:{destination:"entrance",position:[10.33,-.60,-6.83],rotation:-Math.PI/2,arrival:[0,1.65,7.18]},
+ bus:{destination:"entrance",position:[12.98,-.60,-6.83],rotation:-Math.PI/2,arrival:[0,1.65,6.68]},
  entrance:{destination:"museum",position:[0,0,-20.55],rotation:0,arrival:[0,1.72,6.40]},
  museum:{destination:"locker",position:[0,0,14.10],rotation:Math.PI,arrival:[0,1.72,6.35]},
  locker:{destination:"tunnel",position:[0,0,15.05],rotation:Math.PI,arrival:[0,1.72,7.30]},
@@ -62,12 +62,13 @@ function ConnectedRoomReady({id,ready,root,onPrepared}:{id:SceneId;ready:RefObje
  return null;
 }
 const fov=(scene:SceneId)=>scene==="pitch"?74:scene==="museum"?50:scene==="locker"?47:scene==="bus"?47:45;
-function CameraMotion({scene,selected,exiting,onExitComplete,walking,onWalkComplete,onDoorOpen,arrivedFrom,ready}:{scene:SceneId;selected:string|null;exiting:boolean;onExitComplete?:()=>void;walking:boolean;onWalkComplete?:()=>void;onDoorOpen:()=>void;arrivedFrom:SceneId|null;ready:boolean}){
+function CameraMotion({scene,selected,exiting,onExitComplete,walking,onWalkComplete,onDoorOpen,onStadiumDoorOpen,arrivedFrom,ready}:{scene:SceneId;selected:string|null;exiting:boolean;onExitComplete?:()=>void;walking:boolean;onWalkComplete?:()=>void;onDoorOpen:()=>void;onStadiumDoorOpen:()=>void;arrivedFrom:SceneId|null;ready:boolean}){
  const {camera,size,invalidate}=useThree();const guided=useJourney(s=>s.guided);
  const aim=useMemo(()=>new Vector3(),[]),base=useMemo(()=>new Vector3(),[]),lastScene=useRef<SceneId|null>(null);
  const activeTimeline=useRef<gsap.core.Timeline|null>(null);
  const orientation=useMemo(()=>new Quaternion(),[]),lastStep=useMemo(()=>new Vector3(),[]),steps=useRef({distance:0,index:0,arrival:false});
  const busFov=Math.min(exiting?53:47,2*Math.atan(Math.tan(Math.PI*46/180)/Math.max(1,size.width/Math.max(1,size.height)))*180/Math.PI);
+ const exteriorFov=Math.min(82,Math.max(54,2*Math.atan(Math.tan(Math.PI/6)/Math.max(.35,size.width/Math.max(1,size.height)))*180/Math.PI));
  const {apply,reset}=useExploreCamera(scene==="bus"?busFov:fov(scene));
  useFrame((_,dt)=>{
   const timeline=activeTimeline.current;
@@ -79,7 +80,7 @@ function CameraMotion({scene,selected,exiting,onExitComplete,walking,onWalkCompl
   camera.position.copy(base);
   // The walking camera has a fixed horizon. No per-frame head bob, damping,
   // or look-at vector crossing the camera; orientation comes from the timeline.
-  if(walking||exiting){camera.quaternion.copy(orientation);if(camera instanceof PerspectiveCamera){const target=scene==="tunnel"?74:scene==="bus"?busFov:fov(scene);if(Math.abs(camera.fov-target)>.05){camera.fov+= (target-camera.fov)*Math.min(dt*6,1);camera.updateProjectionMatrix();}}}
+  if(walking||exiting){camera.quaternion.copy(orientation);if(camera instanceof PerspectiveCamera){const target=scene==="tunnel"?74:scene==="bus"?(base.x>1.2?exteriorFov:busFov):fov(scene);if(Math.abs(camera.fov-target)>.05){camera.fov+= (target-camera.fov)*Math.min(dt*6,1);camera.updateProjectionMatrix();}}}
   else{camera.lookAt(aim);apply(dt);orientation.copy(camera.quaternion);}
  });
  useLayoutEffect(()=>{
@@ -112,8 +113,13 @@ function CameraMotion({scene,selected,exiting,onExitComplete,walking,onWalkCompl
     walk([0,1.65,-6.83]);
     turn(from,[2.0,1.95,-6.83],.55);
     pause(.18);tl.call(openWhenReady);pause(.75);
-    turn(from,[5.8,1.65,-6.83],.3);
+    // Descend onto the concourse, then approach the distinct stadium entrance.
+    turn(from,[5.65,1.65,-6.83],.3);
     walk([1.65,1.48,-6.83],false);walk([2.35,1.20,-6.83],false);walk([3.15,1.05,-6.83],false);
+    walk([3.65,1.05,-6.83],false);
+    // Stop outside the swing radius, show the named doorway, then open it.
+    turn(from,[5.65,1.60,-6.83],.38);pause(.2);tl.call(onStadiumDoorOpen);pause(.78);
+    turn(from,[6.30,1.05,-6.83],.35);walk([6.30,1.05,-6.83],false);
    }else{
     const approach:V=scene==="entrance"?[0,1.72,-10.65]:scene==="museum"?[0,1.72,4.15]:scene==="locker"?[0,1.72,4.55]:[0,1.72,-12.75];
     const threshold:V=scene==="entrance"?[0,1.72,-14.15]:scene==="tunnel"?[0,1.72,-16.1]:[0,1.72,7.75];
@@ -136,7 +142,7 @@ function CameraMotion({scene,selected,exiting,onExitComplete,walking,onWalkCompl
   const duration=reduced?0:guided?(selected?0.9:1.65):.45;
   const tl=gsap.timeline({paused:true,onComplete:()=>{steps.current.arrival=false;}});activeTimeline.current=tl;invalidate();tl.to(base,{x:to[0],y:to[1],z:to[2],duration,ease:"power2.inOut"},0).to(aim,{x:look[0],y:look[1],z:look[2],duration,ease:"power2.inOut"},0);
   return()=>{activeTimeline.current=null;tl.kill()};
- },[base,aim,scene,selected,guided,reset,exiting,onExitComplete,invalidate,walking,onWalkComplete,onDoorOpen,orientation,arrivedFrom,ready,camera,lastStep]);
+ },[base,aim,scene,selected,guided,reset,exiting,onExitComplete,invalidate,walking,onWalkComplete,onDoorOpen,onStadiumDoorOpen,orientation,arrivedFrom,ready,camera,lastStep]);
  return null;
 }
 class Boundary extends Component<{children:ReactNode;fallback:ReactNode;scene:SceneId},{failed:boolean}>{
@@ -173,17 +179,18 @@ function RoomLighting({scene,high}:{scene:Exclude<SceneId,"pitch">;high:boolean}
 }
 // Static rooms cache their shadow maps, including during camera-only movement.
 // The locker remains dynamic for interactive hinges and drawers.
-function RoomShadowCache({high,scene,moving,doorOpen,selected,ready}:{high:boolean;scene:SceneId;moving:boolean;doorOpen:boolean;selected:string|null;ready:boolean}){
+function RoomShadowCache({high,scene,moving,doorOpen,entryDoorOpen,selected,ready}:{high:boolean;scene:SceneId;moving:boolean;doorOpen:boolean;entryDoorOpen:boolean;selected:string|null;ready:boolean}){
  const {gl,invalidate}=useThree();
- useEffect(()=>{gl.shadowMap.autoUpdate=!moving&&scene==="locker";gl.shadowMap.needsUpdate=true;invalidate();return()=>{gl.shadowMap.autoUpdate=true;};},[gl,invalidate,high,scene,moving,doorOpen,selected,ready]);
+ useEffect(()=>{gl.shadowMap.autoUpdate=!moving&&scene==="locker";gl.shadowMap.needsUpdate=true;invalidate();return()=>{gl.shadowMap.autoUpdate=true;};},[gl,invalidate,high,scene,moving,doorOpen,entryDoorOpen,selected,ready]);
  return null;
 }
 export default function SceneStage({scene,selected,onSelect,onFallback,onReady,exiting=false,onExit,onExitComplete,walking=false,onWalkComplete,arrivedFrom=null}:{scene:SceneId;selected:string|null;onSelect:(id:string)=>void;onFallback:()=>void;onReady:(scene:SceneId)=>void;exiting?:boolean;onExit?:()=>void;onExitComplete?:()=>void;walking?:boolean;onWalkComplete?:()=>void;arrivedFrom?:SceneId|null}){
  const quality=useJourney(s=>s.quality),discovered=useJourney(s=>s.discovered);
  const [readyScene,setReadyScene]=useState<SceneId|null>(null),[prepared,setPrepared]=useState<SceneId|null>(null),[warmNext,setWarmNext]=useState<SceneId|null>(null);
- const [openedDoor,setOpenedDoor]=useState<SceneId|null>(null),[closedArrival,setClosedArrival]=useState<SceneId|null>(null);
+ const [openedDoor,setOpenedDoor]=useState<SceneId|null>(null),[closedArrival,setClosedArrival]=useState<SceneId|null>(null),[stadiumDoorOpen,setStadiumDoorOpen]=useState(false);
  const openDoor=useCallback(()=>{setOpenedDoor(scene);playStadiumCue("door",.60);},[scene]);
- useEffect(()=>{if(!walking&&!exiting)setOpenedDoor(null);},[scene,walking,exiting]);
+ const openStadiumDoor=useCallback(()=>{setStadiumDoorOpen(true);playStadiumCue("door",.65);},[]);
+ useEffect(()=>{if(!walking&&!exiting){setOpenedDoor(null);setStadiumDoorOpen(false);}},[scene,walking,exiting]);
  useEffect(()=>{setClosedArrival(null);},[scene]);
  useEffect(()=>{if(readyScene!==scene)return;const timer=window.setTimeout(()=>setClosedArrival(scene),2100);return()=>clearTimeout(timer);},[scene,readyScene]);
  const doorOpen=openedDoor===scene&&(walking||exiting),arriving=!!arrivedFrom&&closedArrival!==scene&&!walking&&!exiting;
@@ -207,7 +214,7 @@ export default function SceneStage({scene,selected,onSelect,onFallback,onReady,e
  {rooms.map(id=>{
   const preview=id!==scene,transform=preview?link:undefined;
   const select=preview?()=>undefined:onSelect;
-  const enter=preview||arriving,connected=!preview&&!!link,entryConnected=preview||arriving;
+  const enter=preview?(scene==="bus"&&id==="entrance"?stadiumDoorOpen:true):arriving,connected=!preview&&!!link,entryConnected=preview||arriving;
   return <Suspense key={id} fallback={null}><group ref={preview?previewRoot:undefined} visible={!preview||prepared===id} position={transform?.position??[0,0,0]} rotation={[0,transform?.rotation??0,0]}>
    {id==="bus"&&<Bus onOpen={()=>select("identity")} exiting={canWalk&&exiting} doorOpen={doorOpen} connected={connected} onExit={onExit}/>}
    {id==="entrance"&&<Entrance onSelect={select} walking={!preview&&doorOpen} arriving={enter} connected={connected} entryConnected={entryConnected}/>}
@@ -219,7 +226,7 @@ export default function SceneStage({scene,selected,onSelect,onFallback,onReady,e
   </group></Suspense>;
  })}
  </InteriorMaterials>}
- <RoomShadowCache high={quality==="ultra"} scene={scene} moving={motion} doorOpen={doorOpen} selected={selected} ready={readyScene===scene}/>
- <CameraMotion scene={scene} selected={selected} exiting={canWalk&&exiting} onExitComplete={onExitComplete} walking={canWalk&&walking} onWalkComplete={onWalkComplete} onDoorOpen={openDoor} arrivedFrom={arrivedFrom} ready={readyScene===scene&&(!motion||canWalk)}/>
+ <RoomShadowCache high={quality==="ultra"} scene={scene} moving={motion} doorOpen={doorOpen} entryDoorOpen={stadiumDoorOpen} selected={selected} ready={readyScene===scene}/>
+ <CameraMotion scene={scene} selected={selected} exiting={canWalk&&exiting} onExitComplete={onExitComplete} walking={canWalk&&walking} onWalkComplete={onWalkComplete} onDoorOpen={openDoor} onStadiumDoorOpen={openStadiumDoor} arrivedFrom={arrivedFrom} ready={readyScene===scene&&(!motion||canWalk)}/>
  </Suspense><AdaptiveDpr high={quality==="ultra"} supersample={scene==="pitch"} coach={scene==="bus"} moving={motion}/></Canvas></Boundary>{motion&&!canWalk?<div className="xi-room-preparing" role="status"><span className="xi-room-preparing-spinner" aria-hidden="true"/>Preparing the next room…</div>:readyScene!==scene?<Loading initial={readyScene===null}/>:null}</div>;
 }

@@ -1,7 +1,7 @@
 "use client";
 import {TrackLights,CeilingBaffles,WallBase,FloorRunner,PhotoFrame,EquipmentCase} from "./InteriorDetails";
 import {ClubCrest,Pennant,TacticsBoard,FramedKit} from "./FootballDecor";
-import {Structure,Strip,Label,Floor,WallPanel} from "./architecture";
+import {Structure,Strip,Label,Floor,WallPanel,Signboard} from "./architecture";
 import WalkDoor from "./WalkDoor";
 import {languageNames} from "../content";
 export default function Entrance({onSelect,walking=false,arriving=false,connected=false,entryConnected=false}:{onSelect:(id:string)=>void;walking?:boolean;arriving?:boolean;connected?:boolean;entryConnected?:boolean}){
@@ -9,7 +9,11 @@ export default function Entrance({onSelect,walking=false,arriving=false,connecte
  return <group><Floor width={10} length={21} color="#a4a49d" tileSize={1.2} position={[0,-.03,-3]}/>
  {[-1,1].map(side=><Structure key={side} position={[side*3.08,1.85,7.5]} size={[3.84,3.8,.25]} color="#343b41"/>)}
  <Structure position={[0,3.37,7.5]} size={[2.32,.84,.25]} color="#343b41"/>
- <WalkDoor position={[0,0,7.33]} rotation={Math.PI} open={arriving} through={entryConnected} label="TEAM BUS" arrivalLabel="STADIUM ENTRANCE"/>
+ <WalkDoor position={[0,0,7.33]} rotation={Math.PI} open={arriving} through={entryConnected} label="TEAM BUS" exteriorHandles/>
+ {/* The exterior sign is mounted beyond the front wall, not embedded into it. */}
+ <Signboard position={[0,3.26,7.68]} width={3.06} height={.38} size={.205} color="#ecf4e9">STADIUM ENTRANCE</Signboard>
+ <Strip position={[0,3.55,7.70]} size={[3.12,.055,.08]} color="#e9f1e5"/>
+ {[-1,1].map(side=><group key={side}><Structure position={[side*1.46,1.53,7.68]} size={[.21,3.06,.20]} color="#66716e" metal={.55}/><Strip position={[side*1.40,1.54,7.80]} size={[.035,2.68,.045]} color="#dbe5d6"/></group>)}
  {Array.from({length:11},(_,i)=>Math.abs(-4.5+i*.9)<1.4?null:<Structure key={i} position={[-4.5+i*.9,1.8,7.32]} size={[.035,3.4,.035]} color="#747675" metal={.32}/>)}
  <Structure position={[0,3.7,-3]} size={[10,.25,21]} color="#292c30"/>
  {[-1,1].map(side=><group key={side}><Structure position={[side*5,1.85,-3]} size={[.24,3.8,21]} color="#a29e94"/>

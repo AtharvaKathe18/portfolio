@@ -88,16 +88,20 @@ export default function Bus({onOpen,exiting,doorOpen=false,connected=false,onExi
  {/* Actual stadium service concourse outside the coach, visible with parallax
  through the windows rather than a repeating picture of the inside of a stadium. */}
  <Floor width={34} length={28} color="#555851" position={[0,-.62,-1]}/>
- {[-1,1].map(side=><group key={side} position={[side*16,0,-1]}>
- <Structure position={[0,3.2,0]} size={[.55,8,25]} color="#353d43"/>
- <Structure position={[-side*.42,2.1,0]} size={[.20,3.6,25]} color="#404b52" metal={.18}/>
- {Array.from({length:10},(_,i)=><group key={i} position={[0,0,-10.8+i*2.4]}>
+ {[-1,1].map(side=>{
+ // On the entrance side, leave an actual opening for the connected corridor
+ // rather than letting the bus concourse wall cross the next room.
+ const passage=connected&&side===1,length=passage?13.6:25,z=passage?5.7:0;
+ return <group key={side} position={[side*16,0,-1]}>
+ <Structure position={[0,3.2,z]} size={[.55,8,length]} color="#353d43"/>
+ <Structure position={[-side*.42,2.1,z]} size={[.20,3.6,length]} color="#404b52" metal={.18}/>
+ {Array.from({length:10},(_,i)=>passage&&i<5?null:<group key={i} position={[0,0,-10.8+i*2.4]}>
  <Structure position={[-side*.68,3.2,0]} size={[.7,8,.30]} color="#5c6265"/>
  <Structure position={[-side*.59,4.8,1.12]} size={[.14,2.4,2.04]} color="#263239" metal={.16}/>
  <Strip position={[-side*.76,3.35,1.1]} size={[.13,.07,1.8]} color="#edf1ea"/>
  </group>)}
- <Structure position={[-side*1.5,4.1,0]} size={[3.5,.20,25]} color="#6c7377" metal={.30}/>
- </group>)}
+ <Structure position={[-side*1.5,4.1,z]} size={[3.5,.20,length]} color="#6c7377" metal={.30}/>
+ </group>;})}
  <Seats/><ExitDoor exiting={exiting} open={doorOpen} onExit={onExit}/>
  <Floor width={10} length={12} color="#333d43" position={[7.5,-.6,-8.1]}/>
  {!connected&&<>

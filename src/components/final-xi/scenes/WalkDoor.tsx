@@ -5,7 +5,7 @@ import {Group,MathUtils} from "three";
 import {Structure,Strip,Signboard,Label} from "./architecture";
 type V=[number,number,number];
 /** Real threshold, twin hinged leaves, handles, and room names on both sides. */
-export default function WalkDoor({position,rotation=0,open,label,arrivalLabel,through=false}:{position:V;rotation?:number;open:boolean;label:string;arrivalLabel?:string;through?:boolean}){
+export default function WalkDoor({position,rotation=0,open,label,arrivalLabel,through=false,exteriorHandles=false}:{position:V;rotation?:number;open:boolean;label:string;arrivalLabel?:string;through?:boolean;exteriorHandles?:boolean}){
  const left=useRef<Group>(null),right=useRef<Group>(null),initial=useRef(open);
  const invalidate=useThree(s=>s.invalidate);
  useEffect(()=>{invalidate();},[open,invalidate]);
@@ -23,12 +23,14 @@ export default function WalkDoor({position,rotation=0,open,label,arrivalLabel,th
   <group position={[-1.11,0,0]} ref={left} rotation={[0,initial.current?1.48:0,0]}>
    <Structure position={[.55,1.42,0]} size={[1.10,2.82,.09]} color="#34464d" metal={.36}/>
    <Structure position={[.99,1.36,.08]} size={[.065,.34,.08]} color="#c3b8a5" metal={.75}/>
+   {exteriorHandles&&<Structure position={[.99,1.36,-.095]} size={[.065,.40,.12]} color="#bfc7c3" metal={.75}/>}
    <Structure position={[.55,1.92,.06]} size={[.58,.68,.025]} color="#17252e" metal={.45}/>
    <Label position={[.55,1.92,.08]} width={.52} size={.12} maxLines={1}>PUSH</Label>
   </group>
   <group position={[1.11,0,0]} ref={right} rotation={[0,initial.current?-1.48:0,0]}>
    <Structure position={[-.55,1.42,0]} size={[1.10,2.82,.09]} color="#34464d" metal={.36}/>
    <Structure position={[-.99,1.36,.08]} size={[.065,.34,.08]} color="#c3b8a5" metal={.75}/>
+   {exteriorHandles&&<Structure position={[-.99,1.36,-.095]} size={[.065,.40,.12]} color="#bfc7c3" metal={.75}/>}
    <Structure position={[-.55,1.92,.06]} size={[.58,.68,.025]} color="#17252e" metal={.45}/>
    <Label position={[-.55,1.92,.08]} width={.52} size={.12} maxLines={1}>PUSH</Label>
   </group>

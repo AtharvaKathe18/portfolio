@@ -113,10 +113,22 @@ function ring(offset:number):Ring {
 function ribbon(o1:number,y1:number,o2:number,y2:number,v1=0,v2=1,repeats=1) {
   const a=ring(o1),b=ring(o2),pos:number[]=[],uv:number[]=[],indices:number[]=[];
   const cum=[0];for(let i=1;i<a.length;i++)cum.push(cum[i-1]+Math.hypot(a[i][0]-a[i-1][0],a[i][1]-a[i-1][1]));
-  for(let i=0;i<a.length;i++){
-    pos.push(a[i][0],y1,a[i][1],b[i][0],y2,b[i][1]);
-    const u=cum[i]/cum[cum.length-1]*repeats;uv.push(u,v1,u,v2);
-    if(i<a.length-1){const j=i*2;indices.push(j,j+1,j+2,j+1,j+3,j+2);}
+  const quad=(i:number,from:number,to:number)=>{
+    const j=pos.length/3;
+    for(const t of [from,to]){
+      pos.push(a[i][0]+(a[i+1][0]-a[i][0])*t,y1,a[i][1]+(a[i+1][1]-a[i][1])*t,b[i][0]+(b[i+1][0]-b[i][0])*t,y2,b[i][1]+(b[i+1][1]-b[i][1])*t);
+      const u=(cum[i]+(cum[i+1]-cum[i])*t)/cum[a.length-1]*repeats;uv.push(u,v1,u,v2);
+    }
+    indices.push(j,j+1,j+2,j+1,j+3,j+2);
+  };
+  for(let i=0;i<a.length-1;i++){
+    // Opening through the west lower bowl, centered on the actual player
+    // tunnel at midfield. No opaque fascia or tier crosses the doorway.
+    const z0=a[i][1],z1=a[i+1][1];
+    if(y1<6.8&&y2<7.0&&a[i][0]<-38&&a[i+1][0]<-38&&Math.min(z0,z1)<46&&Math.max(z0,z1)>54){
+      const f=(46-z0)/(z1-z0),t=(54-z0)/(z1-z0);
+      quad(i,0,Math.min(f,t));quad(i,Math.max(f,t),1);
+    }else quad(i,0,1);
   }
   const g=new BufferGeometry();g.setAttribute("position",new Float32BufferAttribute(pos,3));g.setAttribute("uv",new Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();return g;
 }
@@ -166,9 +178,10 @@ export function Stadium(){
       const rr=ring(t.o-.03);
       for(let i=0;i<rr.length-1;i++){
         const a=new Vector3(rr[i][0],t.y+.70,rr[i][1]),b=new Vector3(rr[i+1][0],t.y+.70,rr[i+1][1]);
-        rail.push({a,b,width:.045});
+        const portal=k===0&&a.x<-38&&b.x<-38&&Math.min(a.z,b.z)<46&&Math.max(a.z,b.z)>54;
+        if(portal){const f=(46-a.z)/(b.z-a.z),t=(54-a.z)/(b.z-a.z);rail.push({a,b:a.clone().lerp(b,Math.min(f,t)),width:.045},{a:a.clone().lerp(b,Math.max(f,t)),b,width:.045});}else rail.push({a,b,width:.045});
         const length=a.distanceTo(b),n=Math.ceil(length/1.6);
-        for(let j=0;j<n;j++){const p=a.clone().lerp(b,j/n);rail.push({a:p.clone().add(new Vector3(0,-.7,0)),b:p,width:.045})}
+        for(let j=0;j<n;j++){const p=a.clone().lerp(b,j/n);if(portal&&p.z>46&&p.z<54)continue;rail.push({a:p.clone().add(new Vector3(0,-.7,0)),b:p,width:.045})}
       }
       // Real stair openings at each end of the field; stepped geometry breaks up the crowd.
       for(const x of [-23,-12,0,12,23]){
@@ -224,7 +237,7 @@ export function Stadium(){
       <mesh><boxGeometry args={[9.78,1.06,.17]}/><meshStandardMaterial color="#111927" metalness={.3} roughness={.54}/></mesh>
       <mesh position={[0,0,.09]}><planeGeometry args={[9.7,1.00]}/><meshBasicMaterial map={stadium.leds[i%3]} color="#d2d9e8" toneMapped={false}/></mesh>
     </group>)}
-    {[-1,1].map(side=><group key={side} position={[side*36.8,.60,37]} rotation={[0,-side*Math.PI/2,0]}>{Array.from({length:7},(_,i)=><mesh key={i} position={[(i-3)*12,0,0]}><planeGeometry args={[11.94,1.06]}/><meshBasicMaterial map={stadium.leds[i%3]} toneMapped={false}/></mesh>)}</group>)}
+    {[-1,1].map(side=><group key={side} position={[side*36.8,.60,37]} rotation={[0,-side*Math.PI/2,0]}>{Array.from({length:7},(_,i)=>side===-1&&i===2?null:<mesh key={i} position={[(i-3)*12,0,0]}><planeGeometry args={[11.94,1.06]}/><meshBasicMaterial map={stadium.leds[i%3]} toneMapped={false}/></mesh>)}</group>)}
   </group>;
 }
 

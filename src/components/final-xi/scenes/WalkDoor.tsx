@@ -1,13 +1,15 @@
 "use client";
-import {useFrame} from "@react-three/fiber";
-import {useRef} from "react";
+import {useFrame,useThree} from "@react-three/fiber";
+import {useEffect,useRef} from "react";
 import {Group,MathUtils} from "three";
 import {Structure,Strip,Signboard,Label} from "./architecture";
 type V=[number,number,number];
 /** Real threshold, twin hinged leaves, handles, and room names on both sides. */
 export default function WalkDoor({position,rotation=0,open,label,arrivalLabel,through=false}:{position:V;rotation?:number;open:boolean;label:string;arrivalLabel?:string;through?:boolean}){
  const left=useRef<Group>(null),right=useRef<Group>(null),initial=useRef(open);
- useFrame((_,dt)=>{const step=Math.min(dt,.1);if(left.current)left.current.rotation.y=MathUtils.damp(left.current.rotation.y,open?1.48:0,6,step);if(right.current)right.current.rotation.y=MathUtils.damp(right.current.rotation.y,open?-1.48:0,6,step);});
+ const invalidate=useThree(s=>s.invalidate);
+ useEffect(()=>{invalidate();},[open,invalidate]);
+ useFrame((_,dt)=>{const step=Math.min(dt,.1),angle=open?1.48:0;if(left.current){left.current.rotation.y=MathUtils.damp(left.current.rotation.y,angle,6,step);if(Math.abs(left.current.rotation.y-angle)>.001)invalidate();}if(right.current){right.current.rotation.y=MathUtils.damp(right.current.rotation.y,-angle,6,step);if(Math.abs(right.current.rotation.y+angle)>.001)invalidate();}});
  return <group position={position} rotation={[0,rotation,0]}>
   {through&&<Structure position={[0,-.026,-.24]} size={[2.30,.05,.70]} color="#394249"/>}
  {!through&&<><Structure position={[0,1.5,-2.55]} size={[3.1,3.4,.12]} color="#182329"/>

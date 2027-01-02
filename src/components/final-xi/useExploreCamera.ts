@@ -12,7 +12,7 @@ export function useExploreCamera(baseFov:number, gameplay=false){
  const reduced=useRef(false);
  const euler=useMemo(()=>new Euler(0,0,0,"YXZ"),[]);
  const offset=useMemo(()=>new Quaternion(),[]);
- const reset=useCallback(()=>{target.current={yaw:0,pitch:0,fov:baseFov};invalidate();},[baseFov,invalidate]);
+ const reset=useCallback((immediate=false)=>{target.current={yaw:0,pitch:0,fov:baseFov};if(immediate)view.current={...target.current};invalidate();},[baseFov,invalidate]);
  useEffect(()=>{
   const el=gl.domElement,parent=el.parentElement??el;
   reduced.current=window.matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -54,6 +54,14 @@ function PitchSurface({high,preview=false,extended=false,maps:[diffuse,normal,ro
         float paint=max(horizontal(x,z,0.0,34.0),max(horizontal(x,z,16.5,20.16),horizontal(x,z,5.5,9.16)));
         paint=max(paint,max(vertical(x,z,34.0,0.0,100.0),max(vertical(x,z,20.16,0.0,16.5),vertical(x,z,9.16,0.0,5.5))));
         paint=max(paint,1.0-smoothstep(.095,.12,d));
+        paint=max(paint,horizontal(x,z,50.0,34.0));
+        paint=max(paint,1.0-smoothstep(.04,.066,abs(length(vec2(x,z-50.0))-9.15)));
+        paint=max(paint,1.0-smoothstep(.095,.12,length(vec2(x,z-50.0))));
+        paint=max(paint,max(horizontal(x,z,100.0,34.0),max(horizontal(x,z,83.5,20.16),horizontal(x,z,94.5,9.16))));
+        paint=max(paint,max(vertical(x,z,20.16,83.5,100.0),vertical(x,z,9.16,94.5,100.0))));
+        float farD=length(vec2(x,z-89.0));
+        paint=max(paint,1.0-smoothstep(.095,.12,farD));
+        paint=max(paint,(1.0-smoothstep(83.46,83.51,z))*(1.0-smoothstep(.04,.066,abs(farD-9.15))));
         paint=max(paint,smoothstep(16.49,16.54,z)*(1.0-smoothstep(.04,.066,abs(d-9.15))));
         float grain=clamp(dot(diffuseColor.rgb,vec3(.299,.587,.114))*.7+.62,.68,.94);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.86,.78)*grain,paint*.96);

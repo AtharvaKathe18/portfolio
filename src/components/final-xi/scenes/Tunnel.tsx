@@ -1,6 +1,6 @@
 "use client";
 import WalkDoor from "./WalkDoor";
-import {TrackLights,CeilingBaffles,WallBase,FloorRunner,PhotoFrame,EquipmentCase,PortalPitch} from "./InteriorDetails";
+import {TrackLights,CeilingBaffles,WallBase,FloorRunner,PhotoFrame,EquipmentCase} from "./InteriorDetails";
 import {ClubCrest,Pennant,Scarf,FramedKit} from "./FootballDecor";
 import {Floor,Structure,Strip,Label,Bevel,Signboard} from "./architecture";
 export default function Tunnel({onSelect,walking=false,arriving=false,entryConnected=false}:{onSelect:(id:string)=>void;walking?:boolean;arriving?:boolean;entryConnected?:boolean}){
@@ -16,7 +16,7 @@ export default function Tunnel({onSelect,walking=false,arriving=false,entryConne
  <Structure position={[side*3.6,.88,-4]} size={[.032,.022,23.8]} color="#8f9691" metal={.72}/>
  {Array.from({length:8},(_,i)=><group key={i}><Structure position={[side*3.54,1.85,6-i*2.8]} size={[.24,3.65,.23]} color="#1d292d" metal={.18}/><Strip position={[side*3.4,3.45,6-i*2.8]} size={[.045,.035,2.35]}/></group>)}
  </group>)}
- <PortalPitch/>
+
  <Strip position={[0,3.56,-15.65]} size={[7.2,.08,.10]} color="#f0f3ff"/>
 
  {["resume","github","linkedin","contact"].map((id,i)=><group key={id} position={[i%2?3.43:-3.43,1.87,1-Math.floor(i/2)*5]} rotation={[0,i%2?-Math.PI/2:Math.PI/2,0]} onClick={()=>onSelect(id)}>

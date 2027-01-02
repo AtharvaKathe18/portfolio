@@ -3,7 +3,7 @@ import {playStadiumCue} from "../stadium-audio";
 import WalkDoor from "./WalkDoor";
 import {TrackLights,CeilingBaffles,FloorRunner,EquipmentCase,GearBench,BallStand} from "./InteriorDetails";
 import {Pennant,TacticsBoard,Scarf,FramedKit} from "./FootballDecor";
-import {useFrame} from "@react-three/fiber";
+import {useFrame,useThree} from "@react-three/fiber";
 import {useRef,useState,useMemo,useEffect} from "react";
 import {Group,MathUtils,Mesh,Vector3,CatmullRomCurve3,TubeGeometry} from "three";
 import {useCursor,useGLTF} from "@react-three/drei";
@@ -16,7 +16,9 @@ function Locker({project,index,active,onSelect}:{project:ProjectEntry;index:numb
  const title=project.lockerLabel??project.title.toUpperCase();
  const {scene}=useGLTF("/matchday/athlete-opt-v1.glb",false,true);const jersey=scene.getObjectByName("Jersey");
  useEffect(()=>{if(active)playStadiumCue("locker",.55);},[active]);
- useFrame((_,dt)=>{if(door.current)door.current.rotation.y=MathUtils.damp(door.current.rotation.y,active?-1.45:0,5,dt);if(drawer.current)drawer.current.position.z=MathUtils.damp(drawer.current.position.z,drawerOpen?1.46:.87,7,dt);});
+ const invalidate=useThree(s=>s.invalidate);
+ useEffect(()=>{invalidate();},[active,drawerOpen,invalidate]);
+ useFrame((_,dt)=>{const step=Math.min(dt,.1),angle=active?-1.45:0,z=drawerOpen?1.46:.87;if(door.current){door.current.rotation.y=MathUtils.damp(door.current.rotation.y,angle,5,step);if(Math.abs(door.current.rotation.y-angle)>.001)invalidate();}if(drawer.current){drawer.current.position.z=MathUtils.damp(drawer.current.position.z,z,7,step);if(Math.abs(drawer.current.position.z-z)>.001)invalidate();}});
  return <group position={lockerPosition(index)} scale={[.73,1,1]} onClick={e=>{e.stopPropagation();onSelect()}} onPointerOver={()=>setHover(true)} onPointerOut={()=>setHover(false)}>
  <Structure position={[0,0,-.37]} size={[2.47,2.87,.13]} color="#252628"/>
  {[-1,1].map(s=><Structure key={s} position={[s*1.2,0,0]} size={[.14,2.88,.90]} color="#6e5237"/>)}

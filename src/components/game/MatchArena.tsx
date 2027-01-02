@@ -37,7 +37,7 @@ function PitchSurface({high,preview=false,extended=false,maps:[diffuse,normal,ro
       const t=source.clone();t.wrapS=t.wrapT=RepeatWrapping;t.repeat.set(78/1.05,114/1.05);t.anisotropy=high?12:4;
       if(i===0)t.colorSpace=SRGBColorSpace;return t;
     });
-    const mat=new MeshStandardMaterial({map:maps[0],normalMap:maps[1],roughnessMap:maps[2],normalScale:new Vector2(.55,.55),roughness:.95,color:"#c0c5b7"});
+    const mat=new MeshStandardMaterial({map:maps[0],normalMap:maps[1],roughnessMap:maps[2],normalScale:new Vector2(.55,.55),roughness:.95,color:"#a9ca9a",emissive:"#27451b",emissiveIntensity:.08});
     mat.onBeforeCompile=shader=>{
       shader.vertexShader=shader.vertexShader.replace("#include <common>","#include <common>\nvarying vec2 matchPitch;").replace("#include <begin_vertex>","#include <begin_vertex>\nmatchPitch=vec2(position.x,48.0-position.y);");
       shader.fragmentShader=shader.fragmentShader.replace("#include <common>",`#include <common>
@@ -58,7 +58,7 @@ function PitchSurface({high,preview=false,extended=false,maps:[diffuse,normal,ro
         paint=max(paint,1.0-smoothstep(.04,.066,abs(length(vec2(x,z-50.0))-9.15)));
         paint=max(paint,1.0-smoothstep(.095,.12,length(vec2(x,z-50.0))));
         paint=max(paint,max(horizontal(x,z,100.0,34.0),max(horizontal(x,z,83.5,20.16),horizontal(x,z,94.5,9.16))));
-        paint=max(paint,max(vertical(x,z,20.16,83.5,100.0),vertical(x,z,9.16,94.5,100.0))));
+        paint=max(paint,max(vertical(x,z,20.16,83.5,100.0),vertical(x,z,9.16,94.5,100.0)));
         float farD=length(vec2(x,z-89.0));
         paint=max(paint,1.0-smoothstep(.095,.12,farD));
         paint=max(paint,(1.0-smoothstep(83.46,83.51,z))*(1.0-smoothstep(.04,.066,abs(farD-9.15))));
@@ -93,7 +93,7 @@ function PitchSurface({high,preview=false,extended=false,maps:[diffuse,normal,ro
     m.receiveShadow=false;m.computeBoundingSphere();return m;
   },[high,preview,extended]);
   useEffect(()=>()=>{blades.geometry.dispose();(blades.material as MeshStandardMaterial).dispose();blades.dispose();},[blades]);
-  return <group><mesh rotation={[-Math.PI/2,0,0]} position={[0,0,48]} receiveShadow material={turf.mat}><planeGeometry args={[78,114]}/></mesh><primitive object={blades}/></group>;
+  return <group><mesh rotation={[-Math.PI/2,0,0]} position={[0,-.02,48]}><planeGeometry args={[78,114]}/><meshBasicMaterial color="#477437"/></mesh><mesh rotation={[-Math.PI/2,0,0]} position={[0,0,48]} receiveShadow material={turf.mat}><planeGeometry args={[78,114]}/></mesh><primitive object={blades}/></group>;
 }
 
 // Stadium bowl: a true rounded-rectangle section with separate raked tiers, concrete

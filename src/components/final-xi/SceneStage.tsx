@@ -142,7 +142,7 @@ function CameraMotion({scene,selected,exiting,onExitComplete,walking,onWalkCompl
 class Boundary extends Component<{children:ReactNode;fallback:ReactNode;scene:SceneId},{failed:boolean}>{
  state={failed:false};static getDerivedStateFromError(){return {failed:true}};componentDidUpdate(previous:Readonly<{scene:SceneId}>){if(this.state.failed&&previous.scene!==this.props.scene)this.setState({failed:false});}render(){return this.state.failed?this.props.fallback:this.props.children;}
 }
-function Loading(){const {active,progress}=useProgress();return active?<div className="xi-loading" role="status">Preparing stadium <progress max={100} value={progress}/></div>:null;}
+function Loading({initial=true}:{initial?:boolean}){const {active,progress}=useProgress();return active?<div className={initial?"xi-loading":"xi-room-preparing"} role="status">Preparing stadium <progress max={100} value={progress}/></div>:null;}
 function SceneReady({scene,onReady}:{scene:SceneId;onReady:(scene:SceneId)=>void}){
 
  useEffect(()=>{let cancelled=false,frame=0;const done=()=>{if(!cancelled)frame=requestAnimationFrame(()=>{performance.mark("xi-ready:"+scene);onReady(scene);});};
@@ -221,5 +221,5 @@ export default function SceneStage({scene,selected,onSelect,onFallback,onReady,e
  </InteriorMaterials>}
  <RoomShadowCache high={quality==="ultra"} scene={scene} moving={motion} doorOpen={doorOpen} selected={selected} ready={readyScene===scene}/>
  <CameraMotion scene={scene} selected={selected} exiting={canWalk&&exiting} onExitComplete={onExitComplete} walking={canWalk&&walking} onWalkComplete={onWalkComplete} onDoorOpen={openDoor} arrivedFrom={arrivedFrom} ready={readyScene===scene&&(!motion||canWalk)}/>
- </Suspense><AdaptiveDpr high={quality==="ultra"} supersample={scene==="pitch"} coach={scene==="bus"} moving={motion}/></Canvas></Boundary>{motion&&!canWalk?<div className="xi-loading" role="status">Preparing the next room…</div>:readyScene!==scene?<Loading/>:null}</div>;
+ </Suspense><AdaptiveDpr high={quality==="ultra"} supersample={scene==="pitch"} coach={scene==="bus"} moving={motion}/></Canvas></Boundary>{motion&&!canWalk?<div className="xi-room-preparing" role="status"><span className="xi-room-preparing-spinner" aria-hidden="true"/>Preparing the next room…</div>:readyScene!==scene?<Loading initial={readyScene===null}/>:null}</div>;
 }

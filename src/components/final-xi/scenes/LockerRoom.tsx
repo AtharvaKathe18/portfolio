@@ -1,4 +1,5 @@
 "use client";
+import {playStadiumCue} from "../stadium-audio";
 import WalkDoor from "./WalkDoor";
 import {TrackLights,CeilingBaffles,FloorRunner,EquipmentCase,GearBench,BallStand} from "./InteriorDetails";
 import {Pennant,TacticsBoard,Scarf,FramedKit} from "./FootballDecor";
@@ -14,6 +15,7 @@ function Locker({project,index,active,onSelect}:{project:ProjectEntry;index:numb
  const hanger=useMemo(()=>new TubeGeometry(new CatmullRomCurve3([new Vector3(-.34,0,0),new Vector3(0,.19,0),new Vector3(.34,0,0)]),24,.017,8,false),[]);useEffect(()=>()=>hanger.dispose(),[hanger]);
  const title=project.lockerLabel??project.title.toUpperCase();
  const {scene}=useGLTF("/matchday/athlete-opt-v1.glb",false,true);const jersey=scene.getObjectByName("Jersey");
+ useEffect(()=>{if(active)playStadiumCue("locker",.55);},[active]);
  useFrame((_,dt)=>{if(door.current)door.current.rotation.y=MathUtils.damp(door.current.rotation.y,active?-1.45:0,5,dt);if(drawer.current)drawer.current.position.z=MathUtils.damp(drawer.current.position.z,drawerOpen?1.46:.87,7,dt);});
  return <group position={lockerPosition(index)} scale={[.73,1,1]} onClick={e=>{e.stopPropagation();onSelect()}} onPointerOver={()=>setHover(true)} onPointerOut={()=>setHover(false)}>
  <Structure position={[0,0,-.37]} size={[2.47,2.87,.13]} color="#252628"/>
@@ -50,7 +52,7 @@ function Locker({project,index,active,onSelect}:{project:ProjectEntry;index:numb
  </group>
  <Bevel position={[0,-1.25,1.03]} size={[2.38,.18,1.13]} color="#6f5239" radius={.04}/>
  <Structure position={[0,-1.38,.64]} size={[2.25,.28,.14]} color="#39302a"/>
- <group ref={drawer} position={[0,-1.40,.87]} onClick={e=>{e.stopPropagation();setDrawerOpen(v=>!v);}} onPointerOver={e=>{e.stopPropagation();setHover(true);}} onPointerOut={()=>setHover(false)}>
+ <group ref={drawer} position={[0,-1.40,.87]} onClick={e=>{e.stopPropagation();if(!drawerOpen)playStadiumCue("locker",.38,1.15);setDrawerOpen(v=>!v);}} onPointerOver={e=>{e.stopPropagation();setHover(true);}} onPointerOut={()=>setHover(false)}>
  <Structure position={[0,.07,.11]} size={[2.11,.065,.70]} color="#2d302f" surface="wood"/>
  {[-1,1].map(side=><Structure key={side} position={[side*1.03,.18,.11]} size={[.065,.18,.70]} color="#665342" surface="wood"/>)}
  <Bevel position={[0,.17,.48]} size={[2.20,.22,.10]} color="#ad906e" surface="wood" radius={.023}/>

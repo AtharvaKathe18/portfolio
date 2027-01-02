@@ -1,4 +1,5 @@
 "use client";
+import {playStadiumCue,matchImpact} from "./stadium-audio";
 import {useFrame,useThree} from "@react-three/fiber";
 import {RigidBody,BallCollider,CuboidCollider,type RapierRigidBody} from "@react-three/rapier";
 import {Line} from "@react-three/drei";
@@ -109,9 +110,9 @@ export default function ChallengeSimulation({mode,command,settings,onResult,onNo
  const {apply}=useExploreCamera(mode==="freekick"?38:portrait?60:43,true);
  useFrame(({camera},delta)=>{
   const b=ball.current;if(!b)return;const s=r.current,dt=Math.min(delta,.08);
-  const finish=(out:Result)=>{if(s.phase==="result")return;s.phase="result";s.buffered=null;s.result=out;s.resultAge=0;s.moving=false;if(out==="GOAL"){s.impact={position:copy(b.translation()),age:0};impact.current=s.impact;}if(out==="SAVED")b.setLinvel({x:s.keeperX>.1?1.5:-1.5,y:1.1,z:4},true);};
+  const finish=(out:Result)=>{if(s.phase==="result")return;matchImpact(out);s.phase="result";s.buffered=null;s.result=out;s.resultAge=0;s.moving=false;if(out==="GOAL"){s.impact={position:copy(b.translation()),age:0};impact.current=s.impact;}if(out==="SAVED")b.setLinvel({x:s.keeperX>.1?1.5:-1.5,y:1.1,z:4},true);};
   const launch=()=>{
-   if(!s.shot)return; const current=b.translation(),v=shotVelocity(current,s.shot);
+   if(!s.shot)return; playStadiumCue("kick",.82);const current=b.translation(),v=shotVelocity(current,s.shot);
    s.phase="flight";s.age=0;s.previous=copy(current);s.keeperContact=false;s.goalContact=false;
    // Commit keeper to a read (occasionally wrong); progressively reduce delay.
    const flightTime=current.z/Math.max(1,-v.z),prediction=current.x+v.x*flightTime+s.shot.curve*1.25*flightTime*flightTime;
@@ -128,7 +129,7 @@ export default function ChallengeSimulation({mode,command,settings,onResult,onNo
   };
   if(command&&command.id!==s.last){
    s.last=command.id;
-   if(command.type==="cross"&&mode==="final"&&s.phase==="ready"){s.phase="cross";s.age=0;b.setTranslation({x:-8,y:1.65,z:10},true);b.setLinvel({x:8.6,y:4.1,z:-.25},true);b.setAngvel({x:1,y:3,z:8},true);}
+   if(command.type==="cross"&&mode==="final"&&s.phase==="ready"){playStadiumCue("kick",.45,1.12);s.phase="cross";s.age=0;b.setTranslation({x:-8,y:1.65,z:10},true);b.setLinvel({x:8.6,y:4.1,z:-.25},true);b.setAngvel({x:1,y:3,z:8},true);}
    else if(command.type==="shoot"&&(s.phase==="ready"||s.phase==="cross")){
     const current=b.translation();
     if(!canFinish(mode,current,s.player,command.settings.technique)){

@@ -1,4 +1,5 @@
 "use client";
+import {playStadiumCue,matchImpact} from "@/components/final-xi/stadium-audio";
 
 import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import {useExploreCamera} from "@/components/final-xi/useExploreCamera";
@@ -322,7 +323,7 @@ function MatchDirector({state,shot,onResult}:{state:MutableRefObject<MatchState>
     const kick=soccer.kicks[s.kickIndex];
     if(s.phase==="runup"){
       s.kickTime+=dt;
-      if(s.kickTime>=kick.contact){s.phase="flight";s.time=s.kickTime-kick.contact;}
+      if(s.kickTime>=kick.contact){playStadiumCue("kick",.82);s.phase="flight";s.time=s.kickTime-kick.contact;}
     }else if(s.phase==="flight"||s.phase==="result"){s.time+=dt;s.kickTime+=dt;}
     if(s.phase==="flight"){
       s.previous.copy(s.ball);const t=s.time;
@@ -362,6 +363,7 @@ function MatchDirector({state,shot,onResult}:{state:MutableRefObject<MatchState>
   useFrame(()=>{
     const s=state.current;if(s.phase!=="flight")return;
     function finish(outcome:Outcome,p:Vector3){
+      matchImpact(outcome);
       s.outcome=outcome;s.phase="result";s.time=0;s.impact.copy(p);s.ball.copy(p);
       s.rebound.set(s.velocity.x*.25,Math.max(.8,s.velocity.y*.22),outcome==="GOAL"?-11:outcome==="WIDE"?-8:5.4);
       if(outcome==="SAVED")s.rebound.x=(p.x-s.chest.x)*2.8;

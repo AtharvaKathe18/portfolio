@@ -320,3 +320,6 @@ body:has(.xi-shell) .atmosphere-vignette,body:has(.xi-shell) .atmosphere-grain,b
 .xi-project-expand{position:absolute;bottom:8px;right:8px;background:#182627ed;color:#f0f7ef;padding:6px 8px;display:flex;align-items:center;gap:5px;font-size:11px;border-radius:4px}
 .xi-project-links a{min-height:41px;font-size:12px;background:#e8f2e6;color:#163326;border-color:#c6d8c9}
 .xi-project-links a:focus-visible,.xi-project-preview:focus-visible{outline:3px solid #f6d48a;outline-offset:3px}
+
+/* Sound remains reachable on compact screens and in the football challenges. */
+.xi-header-actions .xi-sound-toggle{display:inline-flex;align-items:center;gap:5px;flex-shrink:0}.xi-sound-toggle[aria-pressed="false"]{opacity:.72}.xi-sound-toggle:focus-visible{outline:2px solid #d4b97e;outline-offset:3px}@media(max-width:850px){.xi-header-actions .xi-sound-toggle span{display:none}.xi-header-actions .xi-sound-toggle{display:inline-flex!important;padding:7px}}

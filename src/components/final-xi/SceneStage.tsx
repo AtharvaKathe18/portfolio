@@ -3,6 +3,7 @@ import {Canvas,useThree,useFrame} from "@react-three/fiber";
 import {Environment,Lightformer,useProgress} from "@react-three/drei";
 import {Component, lazy,Suspense,useEffect,useLayoutEffect,useMemo,useRef,useState,useCallback,type ReactNode,type RefObject} from "react";
 import {Matrix4,Object3D,Quaternion,Vector3} from "three";
+import {playStadiumCue} from "./stadium-audio";
 import {useExploreCamera} from "./useExploreCamera";
 import AdaptiveDpr from "./AdaptiveDpr";
 import {useGLTF,useTexture} from "@react-three/drei";
@@ -55,10 +56,14 @@ const fov=(scene:SceneId)=>scene==="pitch"?46:scene==="museum"?50:scene==="locke
 function CameraMotion({scene,selected,exiting,onExitComplete,walking,onWalkComplete,onDoorOpen,previewReady,arrivedFrom,ready}:{scene:SceneId;selected:string|null;exiting:boolean;onExitComplete?:()=>void;walking:boolean;onWalkComplete?:()=>void;onDoorOpen:()=>void;previewReady:RefObject<SceneId|null>;arrivedFrom:SceneId|null;ready:boolean}){
  const {camera,size,invalidate}=useThree();const guided=useJourney(s=>s.guided);
  const aim=useMemo(()=>new Vector3(),[]),base=useMemo(()=>new Vector3(),[]),lastScene=useRef<SceneId|null>(null);
- const orientation=useMemo(()=>new Quaternion(),[]);
+ const orientation=useMemo(()=>new Quaternion(),[]),lastStep=useMemo(()=>new Vector3(),[]),steps=useRef({distance:0,index:0,arrival:false});
  const busFov=Math.min(exiting?53:47,2*Math.atan(Math.tan(Math.PI*46/180)/Math.max(1,size.width/Math.max(1,size.height)))*180/Math.PI);
  const {apply,reset}=useExploreCamera(scene==="bus"?busFov:fov(scene));
  useFrame((_,dt)=>{
+  const travel=Math.hypot(base.x-lastStep.x,base.z-lastStep.z);lastStep.copy(base);
+  const state=steps.current,stairs=scene==="bus"&&exiting&&base.x>1.30;
+  if((walking||exiting||state.arrival)&&travel>0&&travel<.75){state.distance+=travel;const stride=stairs?.44:.68;if(state.distance>=stride){state.distance%=stride;state.index++;playStadiumCue(stairs?"stairs":"step",stairs?.54:.37,state.index%2?.96:1.05);}}
+  else if(!walking&&!exiting&&!state.arrival)state.distance=0;
   camera.position.copy(base);
   // The walking camera has a fixed horizon. No per-frame head bob, damping,
   // or look-at vector crossing the camera; orientation comes from the timeline.
@@ -68,8 +73,10 @@ function CameraMotion({scene,selected,exiting,onExitComplete,walking,onWalkCompl
  useLayoutEffect(()=>{
   const spec=path[scene],reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fresh=lastScene.current!==scene;
-  if(fresh){const link=arrivedFrom?connections[arrivedFrom]:undefined;const entry=link?.destination===scene?link.arrival:spec.start;base.set(...entry);aim.set(...spec.look);camera.position.copy(base);camera.lookAt(aim);orientation.copy(camera.quaternion);lastScene.current=scene;invalidate();}
+  if(fresh){const link=arrivedFrom?connections[arrivedFrom]:undefined;const entry=link?.destination===scene?link.arrival:spec.start;base.set(...entry);lastStep.copy(base);steps.current.distance=0;steps.current.arrival=!!arrivedFrom&&scene!=="pitch"&&!reduced;aim.set(...spec.look);camera.position.copy(base);camera.lookAt(aim);orientation.copy(camera.quaternion);lastScene.current=scene;invalidate();}
   if(!ready)return;
+  if(walking||exiting)steps.current.arrival=false;
+  if(selected)steps.current.arrival=false;
   reset();
   if((scene==="bus"&&exiting)||(walking&&scene!=="bus"&&scene!=="pitch")){
    const complete=scene==="bus"?onExitComplete:onWalkComplete;
@@ -124,9 +131,9 @@ function CameraMotion({scene,selected,exiting,onExitComplete,walking,onWalkCompl
   if(scene==="entrance"&&selected){const i=["languages","systems","education","opensource"].indexOf(selected);if(i>=0){const side=i%2?1:-1,z=1.5-Math.floor(i/2)*5.5;to=[side*1.1,1.8,z+1.3];look=[side*4.72,1.85,z];}}
   if(scene==="tunnel"&&selected){const i=["resume","github","linkedin","contact"].indexOf(selected);if(i>=0){const side=i%2?1:-1,z=1-Math.floor(i/2)*5;to=[side*.35,1.85,z+1.6];look=[side*3.43,1.87,z];}}
   const duration=reduced?0:guided?(selected?0.9:1.65):.45;
-  const tl=gsap.timeline({onUpdate:()=>invalidate()});tl.to(base,{x:to[0],y:to[1],z:to[2],duration,ease:"power2.inOut"},0).to(aim,{x:look[0],y:look[1],z:look[2],duration,ease:"power2.inOut"},0);
+  const tl=gsap.timeline({onUpdate:()=>invalidate(),onComplete:()=>{steps.current.arrival=false;}});tl.to(base,{x:to[0],y:to[1],z:to[2],duration,ease:"power2.inOut"},0).to(aim,{x:look[0],y:look[1],z:look[2],duration,ease:"power2.inOut"},0);
   return()=>{tl.kill()};
- },[base,aim,scene,selected,guided,reset,exiting,onExitComplete,invalidate,walking,onWalkComplete,onDoorOpen,orientation,previewReady,arrivedFrom,ready,camera]);
+ },[base,aim,scene,selected,guided,reset,exiting,onExitComplete,invalidate,walking,onWalkComplete,onDoorOpen,orientation,previewReady,arrivedFrom,ready,camera,lastStep]);
  return null;
 }
 class Boundary extends Component<{children:ReactNode;fallback:ReactNode;scene:SceneId},{failed:boolean}>{
@@ -173,7 +180,7 @@ export default function SceneStage({scene,selected,onSelect,onFallback,onReady,e
  const quality=useJourney(s=>s.quality),discovered=useJourney(s=>s.discovered);
  const [readyScene,setReadyScene]=useState<SceneId|null>(null),[postReady,setPostReady]=useState(false);
  const [openedDoor,setOpenedDoor]=useState<SceneId|null>(null),[closedArrival,setClosedArrival]=useState<SceneId|null>(null);
- const openDoor=useCallback(()=>setOpenedDoor(scene),[scene]);
+ const openDoor=useCallback(()=>{setOpenedDoor(scene);playStadiumCue("door",.60);},[scene]);
  useEffect(()=>{if(!walking&&!exiting)setOpenedDoor(null);},[scene,walking,exiting]);
  useEffect(()=>{setClosedArrival(null);},[scene]);
  useEffect(()=>{if(readyScene!==scene)return;const timer=window.setTimeout(()=>setClosedArrival(scene),2100);return()=>clearTimeout(timer);},[scene,readyScene]);

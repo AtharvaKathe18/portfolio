@@ -1,7 +1,7 @@
 "use client";
-import {useLayoutEffect,useMemo,useRef} from "react";
+import {useEffect,useLayoutEffect,useMemo,useRef} from "react";
 import {useGLTF} from "@react-three/drei";
-import {InstancedMesh,Matrix4,Mesh,type BufferGeometry,type Material} from "three";
+import {InstancedMesh,Matrix4,Mesh,MeshStandardMaterial,type BufferGeometry,type Material} from "three";
 
 type V=[number,number,number];
 type SeatPart={geometry:BufferGeometry;material:Material|Material[];local:Matrix4;key:string};
@@ -20,10 +20,24 @@ function SeatInstances({part,positions}:{part:SeatPart;positions:V[]}){
  * same GPU geometry/texture allocations; it is not a photograph or a sprite. */
 export default function CoachSeatCushions({positions}:{positions:V[]}){
  const {scene}=useGLTF(SEAT_MODEL,false,false);
- const parts=useMemo(()=>{
+ const {parts,finishes}=useMemo(()=>{
   scene.updateMatrixWorld(true);
-  const list:SeatPart[]=[];scene.traverse(node=>{if(node instanceof Mesh){list.push({geometry:node.geometry,material:node.material,local:node.matrixWorld.clone(),key:node.uuid})}});
-  return list;
+  const list:SeatPart[]=[],finishes=new Map<Material,Material>();
+  const finish=(source:Material)=>{
+   if(!(source instanceof MeshStandardMaterial)||!source.name.toLowerCase().includes("leather"))return source;
+   const previous=finishes.get(source);if(previous)return previous;
+   // Keep the original scanned grain and saddle pigmentation, with a more
+   // realistic satin leather highlight under the coach's diffused lighting.
+   const material=source.clone();material.roughness=.58;
+   material.normalScale.multiplyScalar(1.15);finishes.set(source,material);
+   return material;
+  };
+  scene.traverse(node=>{if(node instanceof Mesh){
+   const material=Array.isArray(node.material)?node.material.map(finish):finish(node.material);
+   list.push({geometry:node.geometry,material,local:node.matrixWorld.clone(),key:node.uuid});
+  }});
+  return {parts:list,finishes};
  },[scene]);
+ useEffect(()=>()=>finishes.forEach(material=>material.dispose()),[finishes]);
  return <group dispose={null}>{parts.map(part=><SeatInstances key={part.key} part={part} positions={positions}/>)}</group>
 }

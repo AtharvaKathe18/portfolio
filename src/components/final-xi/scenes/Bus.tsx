@@ -5,14 +5,39 @@ import {Structure,Bevel,Strip,Label,Floor,Glass,Signboard} from "./architecture"
 import {profile} from "../content";
 import {useCursor,useGLTF} from "@react-three/drei";
 import {useFrame} from "@react-three/fiber";
-import {useRef,useState,useMemo} from "react";
-import {Group,MathUtils,Mesh} from "three";
+import {useRef,useState,useMemo,useEffect} from "react";
+import {Group,MathUtils,Mesh,MeshStandardMaterial} from "three";
 import CoachSeatCushions from "./CoachSeatCushions";
+import CoachHeadrests from "./CoachHeadrests";
+import CoachCabinFinishes from "./CoachCabinFinishes";
 
 const CABIN_MODEL="/matchday/coach-cabin-v1.glb";
 function CoachCabin(){
  const {scene}=useGLTF(CABIN_MODEL,false,false);
- const cabin=useMemo(()=>{const copy=scene.clone(true);copy.traverse(node=>{if(node instanceof Mesh){node.receiveShadow=true;node.castShadow=true;}});return copy;},[scene]);
+ const {cabin,materials}=useMemo(()=>{
+  const copy=scene.clone(true),materials=new Map<MeshStandardMaterial,MeshStandardMaterial>();
+  const palette:Record<string,string>={
+   "Warm ivory moulded ceiling":"#d5cfc2","Luggage bin satin taupe":"#9f9b91",
+   "Warm anthracite moulded trim":"#343b40","Textured lower trim":"#4f565a",
+   "Transit rubber floor":"#30363b","Woven dark aisle carpet":"#353b42",
+   "Anodised champagne rail":"#b5a17d","EPDM window gasket":"#182127",
+  };
+  const finish=(source:MeshStandardMaterial)=>{
+   const previous=materials.get(source);if(previous)return previous;
+   const m=source.clone(),color=palette[m.name];if(color)m.color.set(color);
+   if(m.name.includes("light strip"))m.emissiveIntensity=1.7;
+   materials.set(source,m);return m;
+  };
+  copy.traverse(node=>{
+   if(node instanceof Mesh){
+    node.receiveShadow=true;node.castShadow=true;
+    if(Array.isArray(node.material))node.material=node.material.map(m=>m instanceof MeshStandardMaterial?finish(m):m);
+    else if(node.material instanceof MeshStandardMaterial)node.material=finish(node.material);
+   }
+  });
+  return {cabin:copy,materials};
+ },[scene]);
+ useEffect(()=>()=>materials.forEach(m=>m.dispose()),[materials]);
  return <primitive object={cabin} dispose={null}/>;
 }
 type V=[number,number,number];
@@ -28,7 +53,7 @@ function Seats(){
   }
   return result;
  },[]);
- return <CoachSeatCushions positions={seats}/>;
+ return <><CoachSeatCushions positions={seats}/><CoachHeadrests positions={seats}/></>;
 }
 function ExitDoor({exiting,onExit}:{exiting:boolean;onExit?:()=>void}){
  const ref=useRef<Group>(null),[hover,setHover]=useState(false);useCursor(hover&&!exiting);
@@ -56,7 +81,8 @@ function ExitDoor({exiting,onExit}:{exiting:boolean;onExit?:()=>void}){
 export default function Bus({onOpen,exiting,onExit}:{onOpen:()=>void;exiting:boolean;onExit?:()=>void}){
  return <group scale={[.66,1,.85]}>
  <CoachCabin/>
- {[-1,1].map(side=><group key={side}>{Array.from({length:8},(_,i)=>side===1&&i===7?null:<mesh key={i} position={[side*2.43,1.50,5.9-i*1.83]} rotation={[0,-side*Math.PI/2,0]}><planeGeometry args={[1.57,1.28]}/><meshBasicMaterial color="#91a9b3" transparent opacity={.055} depthWrite={false}/></mesh>)}</group>)}
+ <CoachCabinFinishes/>
+ {[-1,1].map(side=><group key={side}>{Array.from({length:8},(_,i)=>side===1&&i===7?null:<mesh key={i} position={[side*2.43,1.50,5.9-i*1.83]} rotation={[0,-side*Math.PI/2,0]}><planeGeometry args={[1.57,1.28]}/><meshBasicMaterial color="#a9c7da" transparent opacity={.075} depthWrite={false}/></mesh>)}</group>)}
  <Signboard position={[0,2.36,7.21]} rotation={[0,Math.PI,0]} width={2.45} height={.25} size={.145}>FINAL XI · TEAM TRANSPORT</Signboard>
  {/* Actual stadium service concourse outside the coach, visible with parallax
  through the windows rather than a repeating picture of the inside of a stadium. */}
@@ -92,12 +118,12 @@ export default function Bus({onOpen,exiting,onExit}:{onOpen:()=>void;exiting:boo
  </group>
  <Signboard position={[1.78,2.16,-9.33]} width={.85} height={.23} size={.13} color="#b9e5b3">EXIT</Signboard>
  <pointLight position={[1.7,2.25,-7.8]} color="#f4dec3" intensity={2.8} distance={4}/>
- <pointLight position={[0,2.2,-7]} color="#ffdfb5" intensity={3.8} distance={8}/>
+ <pointLight position={[0,2.2,-7]} color="#fff0d9" intensity={4.5} distance={8}/>
  <ClubCrest position={[0,1.68,7.20]} rotation={[0,Math.PI,0]} scale={.74}/>
  <PhotoFrame position={[-1.65,1.40,-9.24]} width={.92} height={.55}/><EquipmentCase position={[-1.45,0,-8.1]} scale={.65}/>
- <pointLight position={[0,2.2,2]} color="#ffdfb5" intensity={4.2} distance={9}/>
- <pointLight position={[0,2.19,-3.35]} color="#ffdfb5" intensity={3.8} distance={6}/>
- <pointLight position={[0,2.25,-.65]} color="#ffdfb5" intensity={3.6} distance={5}/>
- <pointLight position={[0,2.19,5.8]} color="#ffdfb5" intensity={3.6} distance={6}/>
+ <pointLight position={[0,2.2,2]} color="#fff0d9" intensity={5.1} distance={9}/>
+ <pointLight position={[0,2.19,-3.35]} color="#fff0d9" intensity={4.5} distance={6}/>
+ <pointLight position={[0,2.25,-.65]} color="#fff0d9" intensity={4.2} distance={5}/>
+ <pointLight position={[0,2.19,5.8]} color="#fff0d9" intensity={4.2} distance={6}/>
  </group>;
 }
